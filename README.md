@@ -3,7 +3,7 @@
 单机中世纪王国经营 + 塔防 + RPG。Phaser 3 + TypeScript + Vite，Capacitor 打包 Android，网页版为 PWA。
 不需要账号、服务器、网络；所有进度保存在手机本地。
 
-当前进度：**Phase 1 已通过**（详见 `TASKS.md`、`TEST_REPORT.md`）。
+当前进度：**Phase 2 已通过**（详见 `TASKS.md`、`TEST_REPORT.md`）。
 
 ## 环境要求
 

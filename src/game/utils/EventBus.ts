@@ -8,6 +8,8 @@ export interface GameEvents {
   'player.changed': { name: string; level: number };
   'settings.changed': { key: string; value: unknown };
   'scene.changed': { scene: string };
+  'city.select': { instanceId: string | null };
+  'city.mode': { active: boolean; kind?: 'move' | 'place'; valid?: boolean; buildingId?: string; flippable?: boolean };
   'resource.changed': { type: string; amount: number; total: number };
   'building.built': { buildingId: string; instanceId: string };
   'building.upgraded': { buildingId: string; instanceId: string; level: number };

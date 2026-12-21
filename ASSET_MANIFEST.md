@@ -23,8 +23,11 @@
 |---|---|---|---|
 | tile_grass / tile_grass2 / tile_highlight | 地块 | 128×64 | 🟨 运行时生成 |
 | icon-192 / icon-512 / icon-512-maskable | 应用图标 | | ✅ |
-| castle, town_hall, lumber_mill, farm, quarry, iron_mine, warehouse, house, barracks, blacksmith, academy, hero_hall, infirmary, arrow_tower, wall | 建筑 ×15 | 见上 | ⬜ Phase 2 |
-| road, tree_*, water_*, deco_* | 场景 | | ⬜ Phase 2 |
+| castle, town_hall, lumber_mill, farm, quarry, iron_mine, warehouse, house, barracks, blacksmith, academy, hero_hall, infirmary, arrow_tower, wall（各 _t1/_t2/_t3） | 建筑 ×45 | 1.5x 渲染 | ✅ tools/buildings.py |
+| scaffold_1–3, foundation_1–3 | 建造状态 | | ✅ |
+| grass_1–3, water, sand, road, hl_ok/hl_bad/hl_sel | 地块 | 192×96 | ✅ |
+| tree_1, tree_2, pine_1, rock_1, bush_1, flowers_1 | 装饰 | | ✅ |
+| res_* / nav_* / ui_* | 图标 ×14 | 128 | ✅ tools/ui_icons.py |
 | resident_* (6 职业) | 居民 | 64×64 | ⬜ Phase 3 |
 | enemy_footman, enemy_runner, enemy_brute, enemy_archer, enemy_elite, boss_* | 敌人 ×6 | 64/128 | ⬜ Phase 4 |
 | tower_arrow, tower_ballista, tower_cannon, tower_mage, barricade | 防御 ×5 | 128×160 | ⬜ Phase 4 |

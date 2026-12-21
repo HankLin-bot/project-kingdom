@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { TILE_W, TILE_H } from '@/game/utils/IsoMath';
+import art from '@/data/art/manifest.json';
 
 const ICONS = ['res_wood', 'res_food', 'res_stone', 'res_iron', 'res_gold', 'res_gem',
   'nav_build', 'nav_hero', 'nav_world', 'nav_tech', 'nav_quest', 'nav_city', 'ui_gear', 'ui_gift'];
@@ -22,12 +23,22 @@ export class LoadingScene extends Phaser.Scene {
     this.load.on('loaderror', (f: Phaser.Loader.File) => console.error('[Loading] 素材加载失败', f.key, f.src));
 
     for (const k of ICONS) this.load.image(k, `assets/icons/${k}.png`);
+    for (const k of Object.keys(art.buildings)) this.load.image(k, `assets/buildings/${k}.png`);
+    for (const k of Object.keys(art.overlays)) this.load.image(k, `assets/buildings/${k}.png`);
+    for (const k of Object.keys(art.tiles)) this.load.image(k, `assets/maps/${k}.png`);
+    for (const k of Object.keys(art.decor)) this.load.image(k, `assets/maps/${k}.png`);
   }
 
   create() {
     this.makeTileTexture('tile_grass', 0x7fbf4d, 0x5f9a37);
     this.makeTileTexture('tile_grass2', 0x86c653, 0x64a03b);
     this.makeTileTexture('tile_highlight', 0xfff2a8, 0xffd84a, 0.55);
+    // 烟雾粒子
+    if (!this.textures.exists('puff')) {
+      const g = this.make.graphics({ x: 0, y: 0 }, false);
+      for (let r = 16; r > 0; r -= 2) g.fillStyle(0xffffff, 0.08).fillCircle(16, 16, r);
+      g.generateTexture('puff', 32, 32); g.destroy();
+    }
     this.game.events.emit('loading.done');
   }
 

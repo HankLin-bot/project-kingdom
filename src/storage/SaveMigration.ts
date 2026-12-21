@@ -1,4 +1,4 @@
-import { SAVE_VERSION, createNewGameState, type GameState } from '@/game/config/GameState';
+import { SAVE_VERSION, createNewGameState, starterBuildings, type GameState } from '@/game/config/GameState';
 
 /**
  * 存档版本迁移。每次 SAVE_VERSION +1，就在 MIGRATIONS 中加入 “从 v(n) 升到 v(n+1)” 的函数。
@@ -7,7 +7,18 @@ import { SAVE_VERSION, createNewGameState, type GameState } from '@/game/config/
 type Migration = (s: any) => any;
 
 export const MIGRATIONS: Record<number, Migration> = {
-  // 例：1: (s) => ({ ...s, newField: default, save_version: 2 }),
+  /**
+   * v1 → v2（Phase 2）：建筑增加 flipped/busyStart/busyType；
+   * v1 的主城只有一座 2×2 临时城堡，替换为新地图的起始村庄（城堡沿用原等级）。
+   */
+  1: (s) => {
+    const old: any[] = Array.isArray(s.buildings) ? s.buildings : [];
+    const onlyCastle = old.length <= 1 && old.every((b) => b.buildingId === 'castle');
+    const buildings = onlyCastle
+      ? starterBuildings().map((b) => (b.buildingId === 'castle' ? { ...b, level: old[0]?.level ?? 1 } : b))
+      : old.map((b) => ({ busyStart: null, busyType: b.busyUntil ? 'build' : null, ...b, flipped: !!b.flipped }));
+    return { ...s, buildings };
+  },
 };
 
 export class SaveVersionError extends Error {}

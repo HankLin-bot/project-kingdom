@@ -2,7 +2,9 @@ import type Phaser from 'phaser';
 import { UIManager, pickTextFile } from './UIManager';
 import { buildTitleScreen, askLordName } from './screens/TitleScreen';
 import { HUD, type NavKey } from './panels/HUD';
-import { openSettings, openProfile, openBuildList, openComingSoon, openEvents } from './panels/Panels';
+import { openSettings, openProfile, openComingSoon, openEvents } from './panels/Panels';
+import { CityPanels } from './panels/CityPanels';
+import type { MainCityScene } from '@/game/scenes/MainCityScene';
 import { GameManager } from '@/game/managers/GameManager';
 import { SceneRouter } from '@/game/utils/SceneRouter';
 
@@ -13,9 +15,12 @@ export class App {
   readonly ui = new UIManager();
   readonly router: SceneRouter;
   private hud: HUD | null = null;
+  private city: CityPanels | null = null;
+  private game: Phaser.Game;
 
   constructor(private gm: GameManager, game: Phaser.Game) {
     this.router = new SceneRouter(game);
+    this.game = game;
     window.addEventListener('pk:back', () => void this.back());
     window.addEventListener('keydown', (e) => { if (e.key === 'Escape') void this.back(); });
     window.addEventListener('pk:update-available', () => this.offerUpdate());
@@ -25,8 +30,10 @@ export class App {
   /* ---------------- 开始画面 ---------------- */
 
   showTitle() {
+    this.city?.destroy(); this.city = null;
     this.hud?.destroy(); this.hud = null;
     this.ui.dialogs.closeAll();
+    this.gm.stopTimers();
     this.ui.setScreen(buildTitleScreen(this.ui, this.gm, {
       onContinue: () => this.continueGame(),
       onNewGame: () => void this.newGame(),
@@ -98,6 +105,7 @@ export class App {
         onQuest: () => this.onNav('quest'),
       });
     }
+    if (!this.city) this.city = new CityPanels(this.ui, this.gm, this.hud.el, () => this.cityScene());
     this.hud.refreshAll();
     this.hud.setInWorld(false);
     this.ui.setScreen(this.hud.el);
@@ -114,7 +122,9 @@ export class App {
 
   private onNav(k: NavKey) {
     switch (k) {
-      case 'build': return openBuildList(this.ui, this.gm);
+      case 'build':
+        if (this.router.current !== 'MainCity') { this.hud?.setInWorld(false); void this.router.go('MainCity').then(() => setTimeout(() => this.city?.openBuildList(), 450)); return; }
+        return this.city?.openBuildList();
       case 'world': {
         const toWorld = this.router.current !== 'WorldMap';
         this.hud?.setInWorld(toWorld);
@@ -129,12 +139,18 @@ export class App {
   /** 返回键 / Esc：关弹窗 → 世界地图回主城 → 主城询问退出 */
   async back() {
     if (this.ui.handleBack()) return;
+    if (this.router.current === 'MainCity' && this.city?.handleBack()) return;
     if (this.router.current === 'WorldMap') { this.hud?.setInWorld(false); return void this.router.go('MainCity'); }
     if (this.gm.platform.platform !== 'android') return;
     if (await this.ui.confirm('退出游戏', '进度已自动保存。确定要退出吗？', '退出', 'red')) {
       await this.gm.saveNow();
       await this.gm.platform.exitApp();
     }
+  }
+
+  private cityScene(): MainCityScene | null {
+    const s = this.game.scene.getScene('MainCity') as MainCityScene | null;
+    return s && s.sys.isActive() ? s : null;
   }
 
   private offerUpdate() {

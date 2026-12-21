@@ -2,7 +2,6 @@ import { h, button, toggle, icon } from '../components/dom';
 import type { UIManager } from '../UIManager';
 import type { GameManager } from '@/game/managers/GameManager';
 import { formatDateTime, sanitizeName } from '@/game/utils/format';
-import buildings from '@/data/buildings/buildings.json';
 
 export interface SettingsActions {
   onExport: () => void;
@@ -58,25 +57,6 @@ export function openProfile(ui: UIManager, gm: GameManager) {
         ui.toast('名称已保存', 'ok');
       },
     }],
-  });
-}
-
-const CATEGORY: Record<string, string> = { core: '核心', resource: '资源', economy: '经济', military: '军事', development: '发展', defense: '防御' };
-
-export function openBuildList(ui: UIManager, gm: GameManager) {
-  const town = gm.townLevel;
-  const grid = h('div', { class: 'pk-grid' });
-  for (const b of buildings) {
-    const locked = b.unlock_town_level > town;
-    grid.append(h('div', { class: 'pk-card' + (locked ? ' locked' : '') },
-      h('div', { class: 't' }, b.building_name),
-      h('div', { class: 'd' }, `${CATEGORY[b.category]} · ${b.footprint[0]}×${b.footprint[1]}`),
-      h('div', { class: 'd' }, b.desc),
-      locked ? h('div', { class: 'lock' }, `城镇${b.unlock_town_level}级解锁`) : null));
-  }
-  ui.dialog({
-    title: '建造', id: 'pk-build',
-    body: h('div', {}, h('div', { class: 'pk-note', style: 'margin-bottom:10px' }, '建筑摆放、移动和升级将在下一阶段（Phase 2–3）开放。下面是全部 15 种建筑与解锁等级。'), grid),
   });
 }
 

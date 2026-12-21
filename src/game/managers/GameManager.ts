@@ -4,6 +4,7 @@ import { SaveManager, MAIN_SLOT, type LoadResult } from './SaveManager';
 import { createNewGameState, type GameState } from '@/game/config/GameState';
 import { eventBus, type EventBus, type GameEvents } from '@/game/utils/EventBus';
 import { exportFileName, sanitizeName } from '@/game/utils/format';
+import { BuildingManager } from './BuildingManager';
 
 export interface Settings { sfx: boolean; music: boolean }
 const SETTINGS_KEY = 'settings';
@@ -24,6 +25,8 @@ export class GameManager {
   settings: Settings = { ...DEFAULT_SETTINGS };
   private autosaveTimer: ReturnType<typeof setInterval> | null = null;
   private dirty = false;
+  private tickTimer: ReturnType<typeof setInterval> | null = null;
+  buildings!: BuildingManager;
 
   constructor(public platform: PlatformAdapter, readonly bus: EventBus<GameEvents> = eventBus) {}
 
@@ -128,7 +131,30 @@ export class GameManager {
     }
   }
 
+  /** 进入游戏状态后初始化各系统（新游戏 / 继续 / 导入都会调用） */
+  private initSystems() {
+    const s = this.state!;
+    this.buildings = new BuildingManager(s, this.bus, () => { this.markDirty(); this.saveSoon(); });
+    if (this.tickTimer) clearInterval(this.tickTimer);
+    this.tickTimer = setInterval(() => this.tick(), 1000);
+    this.tick();
+  }
+
+  /** 每秒推进计时类系统（建造/升级；Phase 3 起加入资源生产） */
+  tick(now = Date.now()) {
+    if (!this.state) return;
+    this.buildings.tick(now);
+  }
+
+  private saveTimer: ReturnType<typeof setTimeout> | null = null;
+  /** 合并短时间内的多次修改，1 秒后保存一次 */
+  saveSoon() {
+    if (this.saveTimer) return;
+    this.saveTimer = setTimeout(() => { this.saveTimer = null; void this.saveNow(); }, 1000);
+  }
+
   private startAutosave() {
+    this.initSystems();
     if (this.autosaveTimer) clearInterval(this.autosaveTimer);
     this.autosaveTimer = setInterval(() => { if (this.dirty) void this.saveNow(); }, AUTOSAVE_MS);
   }
@@ -136,5 +162,12 @@ export class GameManager {
   /** 城镇等级 = 城堡等级 */
   get townLevel(): number {
     return this.state?.buildings.find((b) => b.buildingId === 'castle')?.level ?? 1;
+  }
+
+  /** 单元测试 / 返回开始画面时停止计时器 */
+  stopTimers() {
+    for (const t of [this.autosaveTimer, this.tickTimer]) if (t) clearInterval(t);
+    if (this.saveTimer) clearTimeout(this.saveTimer);
+    this.autosaveTimer = this.tickTimer = this.saveTimer = null;
   }
 }

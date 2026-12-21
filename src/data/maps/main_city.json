@@ -1,0 +1,58 @@
+{
+ "id": "main_city",
+ "cols": 24,
+ "rows": 24,
+ "terrain": [
+  "PPPPTTTTPPTTTTTTPTTPTPTT",
+  "TPTTTPPT.T..PPPTTTPPTTTT",
+  "TTPP.........TPT:::::..P",
+  "PPT....bf......:~~~~~:.T",
+  "TT.f........f.:~~~~~~~:T",
+  "PT.......R...f:~~~~~~~:T",
+  "PT............:~~~~~~~:T",
+  "P..............:~~~~~:TT",
+  "PTT.............:::::TPP",
+  "TTTf........f........TTT",
+  "TPPP.................TTT",
+  "TPP.........============",
+  "PTT........=....R...Rf.P",
+  "TP........b=........f..T",
+  "T.fR.......=........f.TP",
+  "P.........R=f...f...fPTP",
+  "PP.........=....R.b..TTT",
+  "TT.b.......=f..f.....PTT",
+  "TPPT.......=........TPTT",
+  "PTP........=........TTTT",
+  "TTP.....Rb.=..P..T.....T",
+  "PTT........=TPTTTTT....P",
+  "PPTT..PPPTT=TTTTPTT...TT",
+  "TPTPTPTPPTP=PPPTTTTTPPTP"
+ ],
+ "start_buildings": [
+  {
+   "buildingId": "castle",
+   "col": 9,
+   "row": 9
+  },
+  {
+   "buildingId": "house",
+   "col": 8,
+   "row": 13
+  },
+  {
+   "buildingId": "house",
+   "col": 13,
+   "row": 13
+  },
+  {
+   "buildingId": "farm",
+   "col": 6,
+   "row": 9
+  },
+  {
+   "buildingId": "lumber_mill",
+   "col": 13,
+   "row": 7
+  }
+ ]
+}
