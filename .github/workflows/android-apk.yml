@@ -20,12 +20,12 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      # GitHub 的 Ubuntu 构建机自带 Android SDK，只需补装本项目用到的平台版本
-      - name: Android SDK platform
+      # GitHub 的 Ubuntu 构建机自带 Android SDK；接受许可后，缺少的平台由 Gradle 自动下载
+      - name: Android SDK licenses
         run: |
           SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKM" --licenses > /dev/null || true
-          "$SDKM" "platforms;android-37"
+          "$SDKM" --list 2>/dev/null | grep -oE "platforms;android-3[6-9][^ |]*" | sort -u || true
       - run: npm ci
       - run: npm test
       - run: npm run build
