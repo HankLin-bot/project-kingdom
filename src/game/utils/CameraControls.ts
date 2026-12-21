@@ -8,8 +8,8 @@ export interface CameraControlOpts {
   center: { x: number; y: number };
   /** 未发生拖动/缩放/长按的轻点 */
   onTap?: (worldX: number, worldY: number, p: Phaser.Input.Pointer) => void;
-  /** 按住不动超过 LONG_PRESS_MS */
-  onLongPress?: (worldX: number, worldY: number) => void;
+  /** 按住不动超过 LONG_PRESS_MS。返回 true 表示接管本次手势的后续拖动（例如长按后直接拖动建筑） */
+  onLongPress?: (worldX: number, worldY: number) => boolean | void;
   /**
    * 手指按下时询问：返回 true 表示这次拖动由调用方处理（例如拖动建筑），相机不平移。
    */
@@ -76,7 +76,11 @@ export function attachCameraControls(scene: Phaser.Scene, o: CameraControlOpts) 
         if (moved || pinch || !p.isDown) return;
         longFired = true;
         const w = cam.getWorldPoint(p.x, p.y);
-        o.onLongPress!(w.x, w.y);
+        if (o.onLongPress!(w.x, w.y)) {
+          // 同一根手指继续拖动时交给物体，而不是平移地图
+          claimed = true;
+          vel = { x: 0, y: 0 };
+        }
       }, LONG_PRESS_MS);
     }
   });
@@ -120,7 +124,7 @@ export function attachCameraControls(scene: Phaser.Scene, o: CameraControlOpts) 
     if (claimed) {
       claimed = false;
       if (moved) o.onDragEnd?.(wp.x, wp.y);
-      else o.onTap?.(wp.x, wp.y, p);
+      else if (!longFired) o.onTap?.(wp.x, wp.y, p);
     } else if (!moved && drag && !longFired) {
       o.onTap?.(wp.x, wp.y, p);
     }

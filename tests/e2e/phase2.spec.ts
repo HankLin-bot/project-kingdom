@@ -122,6 +122,28 @@ test('长按建筑直接进入移动模式', async ({ page }) => {
   await expect(page.locator('#pk-movebar')).toHaveCount(0);
 });
 
+test('长按后同一根手指直接拖动：建筑移动，地图不动', async ({ page }) => {
+  await page.goto('/'); await waitTitle(page); await newGame(page, '长按拖动');
+  const lm = await find(page, 'lumber_mill');
+  await page.evaluate(([c, r]) => (window as any).__PK_CITY__.centerOnCell(c, r), [lm.col, lm.row]);
+  await page.waitForTimeout(100);
+  const cam = () => page.evaluate(() => { const c = (window as any).__PK_CITY__.cameras.main; return [c.scrollX, c.scrollY]; });
+  const p = await cellXY(page, lm.col, lm.row);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y }] });
+  await page.waitForTimeout(650);
+  const before = await cam();
+  // 向左下拖动约 2 格（不放开手指）
+  for (let i = 1; i <= 10; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: p.x - i * 12, y: p.y + i * 6 }] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.waitForTimeout(200);
+  expect(await cam()).toEqual(before);
+  const mode = await page.evaluate(() => { const m = (window as any).__PK_CITY__.mode; return m && { col: m.col, row: m.row }; });
+  expect(mode).not.toBeNull();
+  expect(mode!.row).toBeGreaterThan(lm.row);
+  await expect(page.locator('#pk-movebar')).toBeVisible();
+});
+
 test('拆除民居；数量上限与锁定在建造列表中生效', async ({ page }) => {
   await page.goto('/'); await waitTitle(page); await newGame(page, '拆迁');
   const house = await find(page, 'house');

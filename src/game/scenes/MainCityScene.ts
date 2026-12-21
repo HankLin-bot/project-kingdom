@@ -291,10 +291,15 @@ export class MainCityScene extends Phaser.Scene {
     this.select(id === this.selected ? null : id);
   }
 
-  private onLongPress(wx: number, wy: number) {
-    if (this.mode) return;
+  /** 长按建筑：进入移动模式，并让这根手指直接拖动建筑 */
+  private onLongPress(wx: number, wy: number): boolean {
+    if (this.mode) return false;
     const id = this.hitTest(wx, wy);
-    if (id) { this.select(id); this.startMove(id); }
+    if (!id) return false;
+    this.select(id);
+    this.startMove(id);
+    if (navigator.vibrate) try { navigator.vibrate(15); } catch { /* 不支持时忽略 */ }
+    return this.claimDrag(wx, wy) || true;
   }
 
   /* =================== 移动 / 放置模式 =================== */
