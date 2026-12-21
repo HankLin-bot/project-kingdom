@@ -11,6 +11,8 @@ export interface StorageAdapter {
   init(): Promise<void>;
   get(key: string): Promise<string | null>;
   set(key: string, value: string): Promise<void>;
+  /** 原子写入多个键：要么全部成功，要么全部不生效 */
+  setMany(entries: Record<string, string>): Promise<void>;
   remove(key: string): Promise<void>;
   keys(): Promise<string[]>;
 }
@@ -22,6 +24,7 @@ export class MemoryStorageAdapter implements StorageAdapter {
   async init() {}
   async get(key: string) { return this.data.has(key) ? this.data.get(key)! : null; }
   async set(key: string, value: string) { this.data.set(key, value); }
+  async setMany(entries: Record<string, string>) { for (const [k, v] of Object.entries(entries)) this.data.set(k, v); }
   async remove(key: string) { this.data.delete(key); }
   async keys() { return [...this.data.keys()]; }
 }

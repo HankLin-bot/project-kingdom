@@ -13,11 +13,13 @@ export type LoadResult =
   | { status: 'corrupt'; error: string };
 
 /**
- * 存档读写。写入顺序：当前主档（若可解码）→ 备份，再写新主档，
- * 因此任何一步中断都至少保留一份可用存档。
+ * 存档读写。每次保存在同一个事务中写入：备份 = 上一次可用的存档，主档 = 新存档。
+ * 写入中断时事务整体回滚，因此任何时候都至少保留一份可用存档。
  */
 export class SaveManager {
   private writing: Promise<void> = Promise.resolve();
+  /** 每个存档位最近一次确认可用的存档文本（作为下次保存的备份） */
+  private lastGood = new Map<string, string>();
 
   constructor(private storage: StorageAdapter, private bus?: EventBus<GameEvents>) {}
 
@@ -29,7 +31,9 @@ export class SaveManager {
       return this.tryBackup(slot, '主存档丢失');
     }
     try {
-      return { status: 'ok', state: decodeSave(main) };
+      const state = decodeSave(main);
+      this.lastGood.set(slot, main);
+      return { status: 'ok', state };
     } catch (e) {
       return this.tryBackup(slot, (e as Error).message);
     }
@@ -39,7 +43,9 @@ export class SaveManager {
     const bak = await this.storage.get(slot + BACKUP_SUFFIX);
     if (bak == null) return { status: 'corrupt', error: reason };
     try {
-      return { status: 'recovered', state: decodeSave(bak), error: reason };
+      const state = decodeSave(bak);
+      this.lastGood.set(slot, bak);
+      return { status: 'recovered', state, error: reason };
     } catch (e) {
       return { status: 'corrupt', error: `${reason}；备份也不可用: ${(e as Error).message}` };
     }
@@ -58,12 +64,14 @@ export class SaveManager {
       state.last_save_time = now;
       const text = encodeSave(state, now);
       decodeSave(text); // 写前自检
-      const current = await this.storage.get(slot);
-      if (current != null) {
-        try { decodeSave(current); await this.storage.set(slot + BACKUP_SUFFIX, current); }
-        catch { /* 当前主档已坏，不覆盖旧备份 */ }
+      let prev = this.lastGood.get(slot);
+      if (prev === undefined) {
+        const current = await this.storage.get(slot);
+        if (current != null) { try { decodeSave(current); prev = current; } catch { /* 当前主档已坏，不覆盖旧备份 */ } }
       }
-      await this.storage.set(slot, text);
+      if (prev !== undefined) await this.storage.setMany({ [slot + BACKUP_SUFFIX]: prev, [slot]: text });
+      else await this.storage.set(slot, text);
+      this.lastGood.set(slot, text);
       this.bus?.emit('save.completed', { at: now });
     } catch (e) {
       this.bus?.emit('save.failed', { error: (e as Error).message });

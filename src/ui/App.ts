@@ -1,0 +1,147 @@
+import type Phaser from 'phaser';
+import { UIManager, pickTextFile } from './UIManager';
+import { buildTitleScreen, askLordName } from './screens/TitleScreen';
+import { HUD, type NavKey } from './panels/HUD';
+import { openSettings, openProfile, openBuildList, openComingSoon, openEvents } from './panels/Panels';
+import { GameManager } from '@/game/managers/GameManager';
+import { SceneRouter } from '@/game/utils/SceneRouter';
+
+/**
+ * 应用流程：开始画面 ⇄ 游戏（主城 / 世界地图），以及存档的新建、继续、导入、导出和返回键。
+ */
+export class App {
+  readonly ui = new UIManager();
+  readonly router: SceneRouter;
+  private hud: HUD | null = null;
+
+  constructor(private gm: GameManager, game: Phaser.Game) {
+    this.router = new SceneRouter(game);
+    window.addEventListener('pk:back', () => void this.back());
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') void this.back(); });
+    window.addEventListener('pk:update-available', () => this.offerUpdate());
+    gm.bus.on('save.failed', ({ error }) => this.ui.toast(`存档失败：${error}`, 'error'));
+  }
+
+  /* ---------------- 开始画面 ---------------- */
+
+  showTitle() {
+    this.hud?.destroy(); this.hud = null;
+    this.ui.dialogs.closeAll();
+    this.ui.setScreen(buildTitleScreen(this.ui, this.gm, {
+      onContinue: () => this.continueGame(),
+      onNewGame: () => void this.newGame(),
+      onImport: () => void this.importSave(),
+    }));
+    void this.router.go('Title');
+  }
+
+  private continueGame() {
+    try {
+      this.gm.continueGame();
+      this.enterGame();
+    } catch (e) {
+      this.ui.toast((e as Error).message, 'error');
+    }
+  }
+
+  private async newGame() {
+    const name = await askLordName(this.ui, this.gm.canContinue || !!this.gm.state);
+    if (name == null) return;
+    try {
+      await this.gm.newGame(name);
+      this.enterGame();
+      this.ui.toast(`欢迎，${this.gm.state!.player.name}！王国由你守护。`, 'ok');
+    } catch (e) {
+      this.ui.alert('无法创建存档', (e as Error).message);
+    }
+  }
+
+  private async importSave() {
+    const text = await pickTextFile();
+    if (text == null) return;
+    if (this.gm.state && !(await this.ui.confirm('导入存档', '导入会替换当前进度，确定继续吗？', '导入', 'red'))) return;
+    try {
+      await this.gm.importSave(text);
+      this.enterGame();
+      this.ui.toast('存档导入成功', 'ok');
+    } catch (e) {
+      this.ui.alert('导入失败', `${(e as Error).message}\n\n当前存档没有被修改。`);
+    }
+  }
+
+  private async exportSave() {
+    try {
+      const { filename, content } = this.gm.exportSave();
+      await this.gm.platform.exportFile(filename, content);
+      this.ui.toast(`已导出 ${filename}`, 'ok');
+    } catch (e) {
+      if ((e as Error)?.message?.includes('cancel')) return;
+      this.ui.alert('导出失败', (e as Error).message);
+    }
+  }
+
+  /* ---------------- 游戏内 ---------------- */
+
+  private enterGame() {
+    this.ui.dialogs.closeAll();
+    if (!this.hud) {
+      this.hud = new HUD(this.gm, {
+        onNav: (k) => this.onNav(k),
+        onSettings: () => openSettings(this.ui, this.gm, {
+          onExport: () => void this.exportSave(),
+          onImport: () => void this.importSave(),
+          onNewGame: () => void this.newGame(),
+          onTitle: () => void this.toTitle(),
+        }),
+        onProfile: () => openProfile(this.ui, this.gm),
+        onEvents: () => openEvents(this.ui),
+        onQuest: () => this.onNav('quest'),
+      });
+    }
+    this.hud.refreshAll();
+    this.hud.setInWorld(false);
+    this.ui.setScreen(this.hud.el);
+    // 重新进入主城（新档/导入后需要按新状态重建场景）
+    if (this.router.current === 'MainCity') { this.router.current = null; }
+    void this.router.go('MainCity');
+  }
+
+  private async toTitle() {
+    await this.gm.saveNow();
+    this.gm.lastLoad = this.gm.state ? { status: 'ok', state: this.gm.state } : this.gm.lastLoad;
+    this.showTitle();
+  }
+
+  private onNav(k: NavKey) {
+    switch (k) {
+      case 'build': return openBuildList(this.ui, this.gm);
+      case 'world': {
+        const toWorld = this.router.current !== 'WorldMap';
+        this.hud?.setInWorld(toWorld);
+        return void this.router.go(toWorld ? 'WorldMap' : 'MainCity');
+      }
+      case 'hero': return openComingSoon(this.ui, '英雄', 'nav_hero', 'Phase 5', ['6 名原创英雄：战士、骑士、射手、法师、辅助', '招募、升级、升星、装备与技能', '编队出战，影响塔防与野外战斗']);
+      case 'tech': return openComingSoon(this.ui, '科技', 'nav_tech', 'Phase 6', ['经济、军事、防御、发展四大科技树', '20 项科技，有前置条件和研究时间']);
+      case 'quest': return openComingSoon(this.ui, '任务', 'nav_quest', 'Phase 7', ['30 个主线任务、20 个成就、每日任务', '由建造、战斗等游戏事件自动推进']);
+    }
+  }
+
+  /** 返回键 / Esc：关弹窗 → 世界地图回主城 → 主城询问退出 */
+  async back() {
+    if (this.ui.handleBack()) return;
+    if (this.router.current === 'WorldMap') { this.hud?.setInWorld(false); return void this.router.go('MainCity'); }
+    if (this.gm.platform.platform !== 'android') return;
+    if (await this.ui.confirm('退出游戏', '进度已自动保存。确定要退出吗？', '退出', 'red')) {
+      await this.gm.saveNow();
+      await this.gm.platform.exitApp();
+    }
+  }
+
+  private offerUpdate() {
+    void this.ui.confirm('发现新版本', '新版本已下载完成。现在重新加载吗？进度会先保存。', '更新', 'green').then(async (ok) => {
+      if (!ok) return;
+      await this.gm.saveNow();
+      window.dispatchEvent(new CustomEvent('pk:apply-update'));
+    });
+  }
+}

@@ -1,0 +1,98 @@
+import { h, button, toggle, icon } from '../components/dom';
+import type { UIManager } from '../UIManager';
+import type { GameManager } from '@/game/managers/GameManager';
+import { formatDateTime, sanitizeName } from '@/game/utils/format';
+import buildings from '@/data/buildings/buildings.json';
+
+export interface SettingsActions {
+  onExport: () => void;
+  onImport: () => void;
+  onNewGame: () => void;
+  onTitle: () => void;
+}
+
+export function openSettings(ui: UIManager, gm: GameManager, a: SettingsActions) {
+  const s = gm.state!;
+  const lastSave = h('span', { id: 'pk-last-save' }, formatDateTime(s.last_save_time));
+  const off = gm.bus.on('save.completed', ({ at }) => { lastSave.textContent = formatDateTime(at); });
+
+  const body = h('div', {},
+    h('div', { class: 'pk-section' }, '声音'),
+    h('div', { class: 'pk-row' }, h('div', { class: 'grow label' }, '音效'), toggle(gm.settings.sfx, (v) => gm.setSetting('sfx', v), 'pk-toggle-sfx')),
+    h('div', { class: 'pk-row' }, h('div', { class: 'grow label' }, '音乐'), toggle(gm.settings.music, (v) => gm.setSetting('music', v), 'pk-toggle-music')),
+    h('div', { class: 'pk-note', style: 'margin-top:4px' }, '音效与音乐将在 Phase 8 加入，开关设置会先保存。'),
+
+    h('div', { class: 'pk-section' }, '存档'),
+    h('div', { class: 'pk-row' }, h('div', { class: 'grow' }, h('div', { class: 'label' }, '自动存档'), h('div', { class: 'sub' }, '上次保存：', lastSave))),
+    h('div', { class: 'pk-row' },
+      h('div', { class: 'grow' }, h('div', { class: 'label' }, '导出存档'), h('div', { class: 'sub' }, '保存为文件，可在手机与网页版之间迁移')),
+      button('导出', a.onExport, { variant: 'blue', id: 'pk-export' })),
+    h('div', { class: 'pk-row' },
+      h('div', { class: 'grow' }, h('div', { class: 'label' }, '导入存档'), h('div', { class: 'sub' }, '用存档文件替换当前进度')),
+      button('导入', a.onImport, { variant: 'wood', id: 'pk-settings-import' })),
+
+    h('div', { class: 'pk-section' }, '其他'),
+    h('div', { class: 'pk-row' }, h('div', { class: 'grow label' }, '返回开始画面'), button('返回', a.onTitle, { variant: 'wood', id: 'pk-to-title' })),
+    h('div', { class: 'pk-row' }, h('div', { class: 'grow label' }, '开始新游戏'), button('新游戏', a.onNewGame, { variant: 'red', id: 'pk-settings-new' })),
+    h('div', { class: 'pk-row' }, h('div', { class: 'grow sub' }, `存储：${gm.storage.name} · 平台：${gm.platform.platform}`)),
+  );
+  ui.dialog({ title: '设置', body, id: 'pk-settings', onClose: off });
+}
+
+export function openProfile(ui: UIManager, gm: GameManager) {
+  const s = gm.state!;
+  const input = h('input', { class: 'pk-input', id: 'pk-rename-input', maxlength: '12', value: s.player.name }) as HTMLInputElement;
+  const body = h('div', {},
+    h('div', { class: 'pk-row' }, h('div', { class: 'grow' }, h('div', { class: 'label' }, '领主等级'), h('div', { class: 'sub' }, `Lv.${s.player.level} · 经验 ${s.player.exp}`))),
+    h('div', { class: 'pk-row' }, h('div', { class: 'grow' }, h('div', { class: 'label' }, '城镇等级'), h('div', { class: 'sub' }, `Lv.${gm.townLevel}（等于城堡等级）`))),
+    h('div', { class: 'pk-row' }, h('div', { class: 'grow' }, h('div', { class: 'label' }, '建国时间'), h('div', { class: 'sub' }, formatDateTime(s.created_at)))),
+    h('div', { class: 'pk-section' }, '领主名称'),
+    input,
+  );
+  ui.dialog({
+    title: '领主信息', body, id: 'pk-profile',
+    buttons: [{
+      label: '保存名称', variant: 'green', id: 'pk-rename-ok', onClick: () => {
+        if (!sanitizeName(input.value)) { ui.toast('名称需为 1–12 个字', 'error'); return false; }
+        gm.rename(input.value);
+        ui.toast('名称已保存', 'ok');
+      },
+    }],
+  });
+}
+
+const CATEGORY: Record<string, string> = { core: '核心', resource: '资源', economy: '经济', military: '军事', development: '发展', defense: '防御' };
+
+export function openBuildList(ui: UIManager, gm: GameManager) {
+  const town = gm.townLevel;
+  const grid = h('div', { class: 'pk-grid' });
+  for (const b of buildings) {
+    const locked = b.unlock_town_level > town;
+    grid.append(h('div', { class: 'pk-card' + (locked ? ' locked' : '') },
+      h('div', { class: 't' }, b.building_name),
+      h('div', { class: 'd' }, `${CATEGORY[b.category]} · ${b.footprint[0]}×${b.footprint[1]}`),
+      h('div', { class: 'd' }, b.desc),
+      locked ? h('div', { class: 'lock' }, `城镇${b.unlock_town_level}级解锁`) : null));
+  }
+  ui.dialog({
+    title: '建造', id: 'pk-build',
+    body: h('div', {}, h('div', { class: 'pk-note', style: 'margin-bottom:10px' }, '建筑摆放、移动和升级将在下一阶段（Phase 2–3）开放。下面是全部 15 种建筑与解锁等级。'), grid),
+  });
+}
+
+export function openComingSoon(ui: UIManager, title: string, iconName: string, phase: string, lines: string[]) {
+  ui.dialog({
+    title, id: 'pk-coming',
+    body: h('div', { style: 'text-align:center' },
+      h('img', { src: `assets/icons/${iconName}.png`, style: 'width:88px;height:88px', alt: '' }),
+      h('div', { style: 'font-weight:900;margin:6px 0' }, `${phase} 开放`),
+      h('div', { style: 'text-align:left' }, ...lines.map((l) => h('div', { class: 'pk-row' }, l)))),
+  });
+}
+
+export function openEvents(ui: UIManager) {
+  ui.dialog({
+    title: '事件与奖励', id: 'pk-events',
+    body: h('div', { style: 'text-align:center' }, icon('ui_gift'), h('div', { style: 'margin-top:8px' }, '暂时没有新的事件。\n完成任务、战斗胜利和成就达成的奖励会在这里领取。')),
+  });
+}

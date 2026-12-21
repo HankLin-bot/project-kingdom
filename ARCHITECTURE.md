@@ -90,6 +90,17 @@ SaveManager → StorageAdapter (IndexedDB / SQLite / Memory)
 读取流程：主档解码失败（截断/校验不符）→ 读备份（状态 `recovered`）→ 都失败则 `corrupt`，不覆盖原数据。
 版本迁移：`SaveMigration.MIGRATIONS[n]` 把 v(n) 升到 v(n+1)，最后用新档默认值补全缺失字段；拒绝比游戏更新的存档。
 
-## 6. 性能策略（Phase 4/8 落实）
+## 6. UI 方案
+- Phaser 只负责世界渲染（地图、建筑、单位）；文字类界面（HUD、弹窗、菜单）用 DOM + CSS（`src/ui/`）。
+  原因：中文在相机缩放下保持清晰；`env(safe-area-inset-*)` 直接适配刘海和手势条；可访问性好。
+- DOM 只在事件触发时更新（`resource.changed`、`player.changed`…），不随帧刷新，避免性能损耗。
+- 弹窗栈 `DialogStack` 统一处理 Android 返回键与 Esc。
+- 主题：木框 + 羊皮纸 + 金色，按钮最小 44×44 px，全部为自定义样式，不使用浏览器默认控件外观。
+
+## 7. Service Worker
+自写 `src/sw.ts`（vite-plugin-pwa `injectManifest` 模式）：所有监听器同步注册；预缓存构建产物；导航回落到 index.html；
+新版本安装完成后进入 waiting，由游戏内弹窗确认后 `SKIP_WAITING` 接管；安装失败时旧版本继续工作。
+
+## 8. 性能策略（Phase 4/8 落实）
 对象池（敌人、子弹、特效）、纹理图集（每类一张 atlas，WebP）、世界地图按区块加载、后台 `game.loop.sleep()`、
 UI 尽量用 Phaser 对象，DOM 只用于少量弹窗。

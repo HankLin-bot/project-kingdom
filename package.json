@@ -1,6 +1,6 @@
 {
   "name": "project-kingdom",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Project Kingdom - 单机中世纪王国经营 + 塔防 (Phaser 3 + TypeScript + Capacitor)",
@@ -23,6 +23,8 @@
     "@capacitor/android": "9.2.0",
     "@capacitor/app": "9.0.2",
     "@capacitor/core": "9.2.0",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/share": "9.0.2",
     "idb": "8.0.4",
     "phaser": "3.90.0"
   },
@@ -32,6 +34,8 @@
     "typescript": "5.9.3",
     "vite": "8.4.4",
     "vite-plugin-pwa": "2.0.0",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "workbox-precaching": "7.4.1",
+    "workbox-routing": "7.4.1"
   }
 }

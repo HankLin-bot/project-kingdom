@@ -24,6 +24,10 @@ export class IndexedDBAdapter implements StorageAdapter {
 
   async get(key: string) { return ((await this.store.get(STORE, key)) as string | undefined) ?? null; }
   async set(key: string, value: string) { await this.store.put(STORE, value, key); }
+  async setMany(entries: Record<string, string>) {
+    const tx = this.store.transaction(STORE, 'readwrite');
+    await Promise.all([...Object.entries(entries).map(([k, v]) => tx.store.put(v, k)), tx.done]);
+  }
   async remove(key: string) { await this.store.delete(STORE, key); }
   async keys() { return (await this.store.getAllKeys(STORE)).map(String); }
 }

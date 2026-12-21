@@ -17,5 +17,6 @@
     "baseUrl": ".",
     "paths": { "@/*": ["src/*"] }
   },
-  "include": ["src", "tests/unit", "tests/integration"]
+  "include": ["src", "tests/unit", "tests/integration"],
+  "exclude": ["src/sw.ts"]
 }

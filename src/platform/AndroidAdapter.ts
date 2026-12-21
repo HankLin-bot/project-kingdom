@@ -13,7 +13,7 @@ export class AndroidAdapter implements PlatformAdapter {
     await App.addListener('appStateChange', ({ isActive }) => {
       (isActive ? this.resumeFns : this.pauseFns).forEach((f) => f());
     });
-    // 返回键：交给游戏处理（Phase 1 起由场景决定关闭弹窗或询问退出）
+    // 返回键交给游戏：关闭弹窗 / 返回主城 / 询问退出
     await App.addListener('backButton', () => window.dispatchEvent(new CustomEvent('pk:back')));
   }
 
@@ -23,7 +23,6 @@ export class AndroidAdapter implements PlatformAdapter {
       await s.init();
       return s;
     } catch (e) {
-      // SQLite 插件异常时退回 WebView 的 IndexedDB，保证仍可存档
       console.error('[Storage] SQLite 初始化失败，改用 IndexedDB', e);
       const s = new IndexedDBAdapter();
       await s.init();
@@ -34,11 +33,25 @@ export class AndroidAdapter implements PlatformAdapter {
   onPause(fn: () => void) { this.pauseFns.push(fn); }
   onResume(fn: () => void) { this.resumeFns.push(fn); }
 
+  /**
+   * 写入应用缓存目录后调起系统分享面板，玩家可选择「保存到文件」、网盘或发给自己。
+   * 不需要存储权限。
+   */
   async exportFile(filename: string, content: string) {
-    // Phase 8 接入 Filesystem/Share 插件；Phase 0 先用 WebView 下载兜底
-    const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }));
-    const a = document.createElement('a');
-    a.href = url; a.download = filename; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const { Filesystem, Directory, Encoding } = await import('@capacitor/filesystem');
+    const { Share } = await import('@capacitor/share');
+    const res = await Filesystem.writeFile({ path: `exports/${filename}`, data: content, directory: Directory.Cache, encoding: Encoding.UTF8, recursive: true });
+    try {
+      await Share.share({ title: '王国物语存档', text: filename, files: [res.uri], dialogTitle: '保存或发送存档' });
+    } catch (e) {
+      const msg = String((e as Error)?.message ?? e);
+      if (/cancel/i.test(msg)) throw new Error('cancelled');
+      throw e;
+    }
+  }
+
+  async exitApp() {
+    const { App } = await import('@capacitor/app');
+    await App.exitApp();
   }
 }

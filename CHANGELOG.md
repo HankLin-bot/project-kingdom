@@ -1,5 +1,14 @@
 # 更新日志
 
+## 0.2.0 — Phase 1（2026-12-21）
+- 开始画面、加载进度、主城 HUD、底部导航、设置、领主信息、建造列表、事件中心
+- 新游戏 / 继续 / 导入 / 导出；损坏存档提示、自动从备份恢复、新建前保留损坏数据
+- 存档改为原子写入（修复：保存后立刻关闭页面可能丢失最后一次修改）
+- 修复 PWA 离线缓存：预缓存列表出现重复条目导致 Service Worker 无法安装；改用自写 src/sw.ts
+- 修复：选择文件时浏览器先触发焦点事件可能导致导入被当作取消
+- 原创 UI 图标 14 个（tools/ui_icons.py 程序化绘制）
+- Android：返回键处理、系统分享导出（@capacitor/filesystem、@capacitor/share）
+
 ## 0.1.0 — Phase 0（2026-12-21）
 - 新建项目：Phaser 3.90 + TypeScript 5.9 + Vite 8 + Capacitor 9.2 + vite-plugin-pwa 2.0
 - 平台适配层（Web/Android）与存储适配层（IndexedDB/SQLite/内存）

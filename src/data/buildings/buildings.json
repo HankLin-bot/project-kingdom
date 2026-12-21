@@ -1,0 +1,17 @@
+[
+  { "building_id": "castle",      "building_name": "城堡",     "category": "core",       "footprint": [3, 3], "unlock_town_level": 1, "desc": "王国核心，等级决定城镇等级" },
+  { "building_id": "town_hall",   "building_name": "市政厅",   "category": "core",       "footprint": [2, 2], "unlock_town_level": 1, "desc": "管理城镇发展与税收" },
+  { "building_id": "lumber_mill", "building_name": "伐木场",   "category": "resource",   "footprint": [2, 2], "unlock_town_level": 1, "desc": "生产木材" },
+  { "building_id": "farm",        "building_name": "农场",     "category": "resource",   "footprint": [2, 2], "unlock_town_level": 1, "desc": "生产粮食" },
+  { "building_id": "quarry",      "building_name": "采石场",   "category": "resource",   "footprint": [2, 2], "unlock_town_level": 2, "desc": "生产石料" },
+  { "building_id": "iron_mine",   "building_name": "铁矿场",   "category": "resource",   "footprint": [2, 2], "unlock_town_level": 3, "desc": "生产铁矿" },
+  { "building_id": "warehouse",   "building_name": "仓库",     "category": "economy",    "footprint": [2, 2], "unlock_town_level": 1, "desc": "提高资源存储上限" },
+  { "building_id": "house",       "building_name": "民居",     "category": "economy",    "footprint": [1, 1], "unlock_town_level": 1, "desc": "增加人口容量" },
+  { "building_id": "barracks",    "building_name": "兵营",     "category": "military",   "footprint": [2, 2], "unlock_town_level": 2, "desc": "训练士兵" },
+  { "building_id": "blacksmith",  "building_name": "铁匠铺",   "category": "military",   "footprint": [2, 2], "unlock_town_level": 3, "desc": "制造装备" },
+  { "building_id": "academy",     "building_name": "学院",     "category": "development","footprint": [2, 2], "unlock_town_level": 3, "desc": "研究科技" },
+  { "building_id": "hero_hall",   "building_name": "英雄大厅", "category": "development","footprint": [2, 2], "unlock_town_level": 2, "desc": "招募与培养英雄" },
+  { "building_id": "infirmary",   "building_name": "医务室",   "category": "economy",    "footprint": [1, 1], "unlock_town_level": 2, "desc": "治疗居民与伤兵" },
+  { "building_id": "arrow_tower", "building_name": "防御塔",   "category": "defense",    "footprint": [1, 1], "unlock_town_level": 2, "desc": "城镇防御" },
+  { "building_id": "wall",        "building_name": "城墙",     "category": "defense",    "footprint": [1, 1], "unlock_town_level": 4, "desc": "阻挡敌人" }
+]

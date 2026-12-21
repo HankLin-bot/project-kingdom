@@ -10,12 +10,13 @@ export class WebAdapter implements PlatformAdapter {
     if (import.meta.env.PROD && 'serviceWorker' in navigator) {
       try {
         const { registerSW } = await import('virtual:pwa-register');
-        registerSW({
+        const updateSW = registerSW({
           immediate: true,
           // 新版本资源全部下载成功后才会出现；失败时旧 SW 和旧缓存继续生效（即回滚）
           onNeedRefresh() { window.dispatchEvent(new CustomEvent('pk:update-available')); },
           onOfflineReady() { console.info('[PWA] 已可离线运行'); },
         });
+        window.addEventListener('pk:apply-update', () => void updateSW(true));
       } catch (e) {
         console.warn('[PWA] Service Worker 注册失败，游戏仍可在线运行', e);
       }
@@ -48,4 +49,6 @@ export class WebAdapter implements PlatformAdapter {
     a.href = url; a.download = filename; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+
+  async exitApp() { /* 网页无法自行关闭 */ }
 }

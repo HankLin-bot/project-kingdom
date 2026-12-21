@@ -1,44 +1,140 @@
 import type { PlatformAdapter } from '@/platform/PlatformAdapter';
-import { SaveManager, type LoadResult } from './SaveManager';
+import type { StorageAdapter } from '@/storage/StorageAdapter';
+import { SaveManager, MAIN_SLOT, type LoadResult } from './SaveManager';
 import { createNewGameState, type GameState } from '@/game/config/GameState';
-import { eventBus } from '@/game/utils/EventBus';
+import { eventBus, type EventBus, type GameEvents } from '@/game/utils/EventBus';
+import { exportFileName, sanitizeName } from '@/game/utils/format';
+
+export interface Settings { sfx: boolean; music: boolean }
+const SETTINGS_KEY = 'settings';
+const DEFAULT_SETTINGS: Settings = { sfx: true, music: true };
+export const AUTOSAVE_MS = 30_000;
 
 /**
- * 全局初始化与状态持有者。场景通过 GameManager.instance 访问，不各自创建存储。
+ * 全局初始化与存档会话。
+ * state 为 null 表示还在开始画面（尚未选择 新游戏 / 继续）。
  */
 export class GameManager {
   static instance: GameManager;
 
-  state!: GameState;
+  state: GameState | null = null;
   saves!: SaveManager;
+  storage!: StorageAdapter;
   lastLoad: LoadResult = { status: 'none' };
-  readonly bus = eventBus;
+  settings: Settings = { ...DEFAULT_SETTINGS };
+  private autosaveTimer: ReturnType<typeof setInterval> | null = null;
+  private dirty = false;
 
-  private constructor(public platform: PlatformAdapter) {}
+  constructor(public platform: PlatformAdapter, readonly bus: EventBus<GameEvents> = eventBus) {}
 
   static async boot(platform: PlatformAdapter): Promise<GameManager> {
     const gm = new GameManager(platform);
     GameManager.instance = gm;
     await platform.init();
-    const storage = await platform.createStorage();
-    gm.saves = new SaveManager(storage, eventBus);
-
-    gm.lastLoad = await gm.saves.load();
-    if (gm.lastLoad.status === 'ok' || gm.lastLoad.status === 'recovered') {
-      gm.state = gm.lastLoad.state;
-    } else {
-      // 'none' 或无法恢复的 'corrupt'：新建存档（corrupt 情况下原始数据保留在存储中不覆盖，见 newGame）
-      gm.state = createNewGameState();
-    }
-
-    platform.onPause(() => { eventBus.emit('app.pause'); void gm.saveNow(); });
-    platform.onResume(() => eventBus.emit('app.resume'));
-    console.info(`[GameManager] platform=${platform.platform} storage=${storage.name} load=${gm.lastLoad.status}`);
+    await gm.attachStorage(await platform.createStorage());
+    platform.onPause(() => { gm.bus.emit('app.pause'); void gm.saveNow(); });
+    platform.onResume(() => gm.bus.emit('app.resume'));
+    console.info(`[GameManager] platform=${platform.platform} storage=${gm.storage.name} load=${gm.lastLoad.status}`);
     return gm;
   }
 
-  async saveNow() {
-    try { await this.saves.save(this.state); }
-    catch (e) { console.error('[GameManager] 存档失败', e); }
+  /** 绑定存储并读取已有存档（单元测试可直接调用） */
+  async attachStorage(storage: StorageAdapter) {
+    this.storage = storage;
+    this.saves = new SaveManager(storage, this.bus);
+    this.lastLoad = await this.saves.load();
+    try {
+      const raw = await storage.get(SETTINGS_KEY);
+      if (raw) this.settings = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+    } catch { /* 设置损坏时用默认值 */ }
+  }
+
+  /** 是否有可继续的存档 */
+  get canContinue() { return this.lastLoad.status === 'ok' || this.lastLoad.status === 'recovered'; }
+
+  continueGame(): GameState {
+    if (this.lastLoad.status !== 'ok' && this.lastLoad.status !== 'recovered') throw new Error('没有可继续的存档');
+    this.state = this.lastLoad.state;
+    // 从备份恢复时立即写回主档，修复损坏的主档
+    if (this.lastLoad.status === 'recovered') void this.saveNow();
+    this.bus.emit('state.loaded', { reason: 'continue' });
+    this.startAutosave();
+    return this.state;
+  }
+
+  async newGame(name = '领主'): Promise<GameState> {
+    // 原存档无法读取时，先把原始数据另存一份，避免新档覆盖后彻底丢失
+    if (this.lastLoad.status === 'corrupt') await this.preserveCorrupt();
+    const s = createNewGameState();
+    s.player.name = sanitizeName(name) ?? '领主';
+    this.state = s;
+    await this.saves.save(s);
+    this.lastLoad = { status: 'ok', state: s };
+    this.bus.emit('state.loaded', { reason: 'new' });
+    this.startAutosave();
+    return s;
+  }
+
+  private async preserveCorrupt() {
+    const ts = Date.now();
+    for (const suffix of ['', '.backup']) {
+      const raw = await this.storage.get(MAIN_SLOT + suffix);
+      if (raw != null) await this.storage.set(`corrupt.${ts}${suffix}`, raw);
+    }
+  }
+
+  async importSave(text: string): Promise<GameState> {
+    if (this.lastLoad.status === 'corrupt') await this.preserveCorrupt();
+    const s = await this.saves.importSave(text);
+    this.state = s;
+    this.lastLoad = { status: 'ok', state: s };
+    this.bus.emit('state.loaded', { reason: 'import' });
+    this.startAutosave();
+    return s;
+  }
+
+  exportSave(): { filename: string; content: string } {
+    if (!this.state) throw new Error('当前没有进行中的游戏');
+    return { filename: exportFileName(Date.now()), content: this.saves.exportSave(this.state) };
+  }
+
+  rename(raw: string): boolean {
+    const name = sanitizeName(raw);
+    if (!name || !this.state) return false;
+    this.state.player.name = name;
+    this.markDirty();
+    this.bus.emit('player.changed', { name, level: this.state.player.level });
+    void this.saveNow();
+    return true;
+  }
+
+  async setSetting<K extends keyof Settings>(key: K, value: Settings[K]) {
+    this.settings[key] = value;
+    this.bus.emit('settings.changed', { key, value });
+    try { await this.storage.set(SETTINGS_KEY, JSON.stringify(this.settings)); } catch (e) { console.error('[Settings] 保存失败', e); }
+  }
+
+  markDirty() { this.dirty = true; }
+
+  async saveNow(): Promise<boolean> {
+    if (!this.state) return false;
+    try {
+      await this.saves.save(this.state);
+      this.dirty = false;
+      return true;
+    } catch (e) {
+      console.error('[GameManager] 存档失败', e);
+      return false;
+    }
+  }
+
+  private startAutosave() {
+    if (this.autosaveTimer) clearInterval(this.autosaveTimer);
+    this.autosaveTimer = setInterval(() => { if (this.dirty) void this.saveNow(); }, AUTOSAVE_MS);
+  }
+
+  /** 城镇等级 = 城堡等级 */
+  get townLevel(): number {
+    return this.state?.buildings.find((b) => b.buildingId === 'castle')?.level ?? 1;
   }
 }

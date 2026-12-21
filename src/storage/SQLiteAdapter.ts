@@ -35,6 +35,10 @@ export class SQLiteAdapter implements StorageAdapter {
   async set(key: string, value: string) {
     await this.conn.run('INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?);', [key, value]);
   }
+  async setMany(entries: Record<string, string>) {
+    const set = Object.entries(entries).map(([k, v]) => ({ statement: 'INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?);', values: [k, v] }));
+    await this.conn.executeSet(set, true); // true = 在同一个事务中执行
+  }
   async remove(key: string) { await this.conn.run('DELETE FROM kv WHERE k = ?;', [key]); }
   async keys() {
     const res = await this.conn.query('SELECT k FROM kv;');
