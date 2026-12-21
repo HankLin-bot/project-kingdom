@@ -179,3 +179,39 @@
 .pk-card .cnt { font-size: 11px; font-weight: 800; color: var(--green-3); margin-top: 2px; }
 .pk-card.full .cnt { color: var(--red-3); }
 @keyframes pk-sheet { from { transform: translateY(30px); opacity: 0; } }
+
+/* ---------- 经营（Phase 3） ---------- */
+.pk-cost { display: inline-flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.pk-cost span { display: inline-flex; align-items: center; gap: 1px; font-weight: 800; font-size: 13px; font-variant-numeric: tabular-nums; }
+.pk-cost img { width: 22px; height: 22px; }
+.pk-cost .lack { color: var(--red-2); }
+.pk-sheet-reason { font-size: 12px; color: var(--red-3); font-weight: 700; margin: -2px 0 6px; }
+.pk-sheet-grid .up { color: var(--green-3); font-weight: 800; }
+.pk-mini { display: inline-block; padding: 0 6px; border-radius: 8px; font-size: 11px; font-weight: 800; background: #0001; }
+.pk-mini.green { background: #8fd16a55; color: var(--green-3); }
+.pk-mini.red { background: #f08a7a55; color: var(--red-3); }
+.pk-mini.blue { background: #8ec5ff55; color: var(--blue-3); }
+.pk-bar { height: 7px; border-radius: 4px; background: #0002; overflow: hidden; width: 64px; display: inline-block; vertical-align: middle; }
+.pk-bar > i { display: block; height: 100%; border-radius: 4px; }
+.pk-res-row { display: flex; align-items: center; gap: 8px; padding: 8px 2px; border-bottom: 2px dashed #b08a5266; }
+.pk-res-row:last-child { border-bottom: 0; }
+.pk-res-row .avatar { width: 38px; height: 38px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; border: 2px solid var(--wood-edge); }
+.pk-res-row .info { flex: 1; min-width: 0; }
+.pk-res-row .info .n { font-weight: 900; }
+.pk-res-row .info .m { font-size: 12px; color: var(--ink-soft); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pk-res-row .acts { display: flex; gap: 4px; flex: none; }
+.pk-res-row .acts .pk-btn { min-height: 36px; min-width: 44px; padding: 4px 8px; font-size: 13px; border-radius: 10px; }
+.pk-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+.pk-stats > div { background: #fffaf0; border: 2px solid var(--parch-edge); border-radius: 10px; padding: 6px; text-align: center; }
+.pk-stats b { display: block; font-size: 18px; }
+.pk-stats small { color: var(--ink-soft); font-size: 11px; }
+.pk-tabs { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.pk-tabs button { flex: 1; min-height: 36px; border-radius: 10px; border: 2px solid var(--parch-edge); background: #fffaf0; font: inherit; font-size: 13px; font-weight: 800; color: var(--ink); cursor: pointer; }
+.pk-tabs button.on { background: var(--gold-2); border-color: var(--gold-3); }
+.pk-res.full span { color: #ffb0a0; }
+.pk-res { cursor: pointer; }
+.pk-offline .big { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 10px 0; }
+.pk-offline .big > div { display: flex; align-items: center; gap: 6px; background: #fffaf0; border: 2px solid var(--parch-edge); border-radius: 10px; padding: 6px 10px; font-weight: 900; font-size: 16px; }
+.pk-offline .big img { width: 32px; height: 32px; }
+.pk-side-btn .pk-badge.green { background: var(--green-2); }
+.pk-queue { font-size: 11px; font-weight: 900; color: #fff4d0; text-align: center; margin-top: -6px; text-shadow: 0 1px 0 #000; }

@@ -2,22 +2,16 @@
  * 主城地图逻辑（纯 TypeScript，不依赖 Phaser，可单元测试）。
  * 负责：地形查询、占地表、放置合法性、移动、空位搜索、数量上限。
  */
-import buildingDefs from '@/data/buildings/buildings.json';
+import { allBuildingDefs, getBuildingDef, type BuildingConfig } from '@/game/config/buildingData';
 import type { BuildingInstance } from '@/game/config/GameState';
+
+export { allBuildingDefs, getBuildingDef };
 
 export type Terrain = '.' | 'b' | 'f' | '~' | ':' | '=' | 'T' | 'P' | 'R';
 export interface MapDef { id: string; cols: number; rows: number; terrain: string[]; start_buildings: Array<{ buildingId: string; col: number; row: number }> }
-export type BuildingDef = (typeof buildingDefs)[number];
+export type BuildingDef = BuildingConfig;
 
 const BUILDABLE = new Set(['.', 'b', 'f']);
-const DEFS = new Map(buildingDefs.map((d) => [d.building_id, d]));
-
-export function getBuildingDef(id: string): BuildingDef {
-  const d = DEFS.get(id);
-  if (!d) throw new Error(`未知建筑: ${id}`);
-  return d;
-}
-export const allBuildingDefs = buildingDefs;
 
 export function footprintOf(buildingId: string): { w: number; h: number } {
   const [w, h] = getBuildingDef(buildingId).footprint;

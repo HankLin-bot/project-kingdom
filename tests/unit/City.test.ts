@@ -103,8 +103,8 @@ describe('主城地图配置', () => {
 describe('数量上限与解锁', () => {
   it('城镇等级不足时锁定，达到数量上限时禁止', () => {
     const list = [B('c', 'castle', 0, 0)];
-    expect(buildBlockReason(list, 'quarry', 1)).toBe('locked');
-    expect(buildBlockReason(list, 'quarry', 2)).toBeNull();
+    expect(buildBlockReason(list, 'iron_mine', 1)).toBe('locked');
+    expect(buildBlockReason(list, 'iron_mine', 2)).toBeNull();
     expect(buildBlockReason(list, 'castle', 5)).toBe('max_count');
     const houses = Array.from({ length: 8 }, (_, i) => B('h' + i, 'house', i, 0));
     expect(buildBlockReason(houses, 'house', 1)).toBe('max_count');

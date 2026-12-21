@@ -1,0 +1,123 @@
+{
+ "building_id": "wall",
+ "building_name": "城墙",
+ "category": "defense",
+ "width": 1,
+ "height": 1,
+ "footprint": [
+  1,
+  1
+ ],
+ "max_level": 10,
+ "max_count": 40,
+ "removable": true,
+ "unlock_town_level": 1,
+ "unlock_condition": {
+  "town_level": 1
+ },
+ "sprite_id": "wall",
+ "build_time": 5,
+ "desc": "阻挡敌人，可翻转方向",
+ "levels": [
+  {
+   "level": 1,
+   "upgrade_cost": {
+    "wood": 10,
+    "stone": 20
+   },
+   "upgrade_duration": 5,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 2,
+   "upgrade_cost": {
+    "wood": 15,
+    "stone": 30
+   },
+   "upgrade_duration": 8,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 3,
+   "upgrade_cost": {
+    "wood": 20,
+    "stone": 45
+   },
+   "upgrade_duration": 13,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 4,
+   "upgrade_cost": {
+    "wood": 35,
+    "stone": 70
+   },
+   "upgrade_duration": 22,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 5,
+   "upgrade_cost": {
+    "wood": 50,
+    "stone": 100
+   },
+   "upgrade_duration": 37,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 6,
+   "upgrade_cost": {
+    "wood": 75,
+    "stone": 150
+   },
+   "upgrade_duration": 61,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 7,
+   "upgrade_cost": {
+    "wood": 115,
+    "stone": 230
+   },
+   "upgrade_duration": 100,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 8,
+   "upgrade_cost": {
+    "wood": 170,
+    "stone": 340
+   },
+   "upgrade_duration": 166,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 9,
+   "upgrade_cost": {
+    "wood": 255,
+    "stone": 515
+   },
+   "upgrade_duration": 274,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 10,
+   "upgrade_cost": {
+    "wood": 385,
+    "stone": 770
+   },
+   "upgrade_duration": 453,
+   "production_type": null,
+   "production_rate": 0
+  }
+ ]
+}

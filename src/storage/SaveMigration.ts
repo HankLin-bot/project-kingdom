@@ -1,4 +1,4 @@
-import { SAVE_VERSION, createNewGameState, starterBuildings, type GameState } from '@/game/config/GameState';
+import { SAVE_VERSION, createNewGameState, starterBuildings, starterResidents, type GameState } from '@/game/config/GameState';
 
 /**
  * 存档版本迁移。每次 SAVE_VERSION +1，就在 MIGRATIONS 中加入 “从 v(n) 升到 v(n+1)” 的函数。
@@ -19,6 +19,18 @@ export const MIGRATIONS: Record<number, Migration> = {
       : old.map((b) => ({ busyStart: null, busyType: b.busyUntil ? 'build' : null, ...b, flipped: !!b.flipped }));
     return { ...s, buildings };
   },
+  /**
+   * v2 → v3（Phase 3）：加入居民、生产结算时间、资源记录。
+   * 起始居民分配到已有的第一座农场和伐木场；从上次保存时间开始结算离线收益。
+   */
+  2: (s) => ({
+    ...s,
+    residents: Array.isArray(s.residents) && s.residents.length ? s.residents : starterResidents(s.buildings ?? []),
+    last_tick_time: s.last_save_time ?? Date.now(),
+    arrival_progress: 0,
+    resident_seq: 4,
+    resource_log: [],
+  }),
 };
 
 export class SaveVersionError extends Error {}

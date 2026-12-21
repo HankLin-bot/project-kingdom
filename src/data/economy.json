@@ -1,0 +1,19 @@
+{
+  "offline_cap_hours": 12,
+  "builder_slots": 2,
+  "speedup_minutes_per_gem": 3,
+  "food_per_resident_hour": 6,
+  "resident_arrival_sec": 120,
+  "arrival_min_happiness": 40,
+  "output_without_workers": 0.2,
+  "profession_bonus": 1.25,
+  "health": { "work_drain_h": 2, "idle_gain_h": 4, "rest_gain_h": 12, "heal_gain_h": 30, "doctor_heal_bonus": 1.5, "sick_below": 25 },
+  "happiness": { "fed_target": 80, "starving_target": 15, "drift_h": 15 },
+  "profession_weights": { "farmer": 30, "worker": 35, "cook": 12, "blacksmith": 8, "doctor": 8, "soldier": 7 },
+  "preferred_profession": {
+    "farm": "farmer", "lumber_mill": "worker", "quarry": "worker", "iron_mine": "worker",
+    "blacksmith": "blacksmith", "infirmary": "doctor", "town_hall": "cook"
+  },
+  "simulation_step_sec": 600,
+  "time_anomaly_tolerance_sec": 300
+}

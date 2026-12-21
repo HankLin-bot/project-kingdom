@@ -1,0 +1,217 @@
+{
+ "building_id": "castle",
+ "building_name": "城堡",
+ "category": "core",
+ "width": 3,
+ "height": 3,
+ "footprint": [
+  3,
+  3
+ ],
+ "max_level": 10,
+ "max_count": 1,
+ "removable": false,
+ "unlock_town_level": 1,
+ "unlock_condition": {
+  "town_level": 1
+ },
+ "sprite_id": "castle",
+ "build_time": 0,
+ "desc": "王国核心，等级决定城镇等级和其他建筑的等级上限",
+ "levels": [
+  {
+   "level": 1,
+   "upgrade_cost": {},
+   "upgrade_duration": 0,
+   "production_type": "gold",
+   "production_rate": 30,
+   "storage": {
+    "wood": 1000,
+    "food": 1000,
+    "stone": 1000,
+    "iron": 1000,
+    "gold": 2000
+   },
+   "population": 4
+  },
+  {
+   "level": 2,
+   "upgrade_cost": {
+    "wood": 400,
+    "stone": 250,
+    "gold": 200
+   },
+   "upgrade_duration": 60,
+   "production_type": "gold",
+   "production_rate": 35,
+   "storage": {
+    "wood": 1300,
+    "food": 1300,
+    "stone": 1300,
+    "iron": 1300,
+    "gold": 2600
+   },
+   "population": 6
+  },
+  {
+   "level": 3,
+   "upgrade_cost": {
+    "wood": 600,
+    "stone": 375,
+    "gold": 300,
+    "iron": 50
+   },
+   "upgrade_duration": 99,
+   "production_type": "gold",
+   "production_rate": 45,
+   "storage": {
+    "wood": 1700,
+    "food": 1700,
+    "stone": 1700,
+    "iron": 1700,
+    "gold": 3400
+   },
+   "population": 8
+  },
+  {
+   "level": 4,
+   "upgrade_cost": {
+    "wood": 900,
+    "stone": 560,
+    "gold": 450,
+    "iron": 75
+   },
+   "upgrade_duration": 163,
+   "production_type": "gold",
+   "production_rate": 55,
+   "storage": {
+    "wood": 2200,
+    "food": 2200,
+    "stone": 2200,
+    "iron": 2200,
+    "gold": 4400
+   },
+   "population": 10
+  },
+  {
+   "level": 5,
+   "upgrade_cost": {
+    "wood": 1350,
+    "stone": 845,
+    "gold": 675,
+    "iron": 110
+   },
+   "upgrade_duration": 269,
+   "production_type": "gold",
+   "production_rate": 65,
+   "storage": {
+    "wood": 2850,
+    "food": 2850,
+    "stone": 2850,
+    "iron": 2850,
+    "gold": 5700
+   },
+   "population": 12
+  },
+  {
+   "level": 6,
+   "upgrade_cost": {
+    "wood": 2025,
+    "stone": 1265,
+    "gold": 1010,
+    "iron": 170
+   },
+   "upgrade_duration": 444,
+   "production_type": "gold",
+   "production_rate": 80,
+   "storage": {
+    "wood": 3700,
+    "food": 3700,
+    "stone": 3700,
+    "iron": 3700,
+    "gold": 7450
+   },
+   "population": 14
+  },
+  {
+   "level": 7,
+   "upgrade_cost": {
+    "wood": 3040,
+    "stone": 1900,
+    "gold": 1520,
+    "iron": 255
+   },
+   "upgrade_duration": 733,
+   "production_type": "gold",
+   "production_rate": 100,
+   "storage": {
+    "wood": 4850,
+    "food": 4850,
+    "stone": 4850,
+    "iron": 4850,
+    "gold": 9650
+   },
+   "population": 16
+  },
+  {
+   "level": 8,
+   "upgrade_cost": {
+    "wood": 4555,
+    "stone": 2850,
+    "gold": 2280,
+    "iron": 380
+   },
+   "upgrade_duration": 1210,
+   "production_type": "gold",
+   "production_rate": 120,
+   "storage": {
+    "wood": 6250,
+    "food": 6250,
+    "stone": 6250,
+    "iron": 6250,
+    "gold": 12550
+   },
+   "population": 18
+  },
+  {
+   "level": 9,
+   "upgrade_cost": {
+    "wood": 6835,
+    "stone": 4270,
+    "gold": 3415,
+    "iron": 570
+   },
+   "upgrade_duration": 1997,
+   "production_type": "gold",
+   "production_rate": 145,
+   "storage": {
+    "wood": 8150,
+    "food": 8150,
+    "stone": 8150,
+    "iron": 8150,
+    "gold": 16300
+   },
+   "population": 20
+  },
+  {
+   "level": 10,
+   "upgrade_cost": {
+    "wood": 10250,
+    "stone": 6405,
+    "gold": 5125,
+    "iron": 855
+   },
+   "upgrade_duration": 3296,
+   "production_type": "gold",
+   "production_rate": 180,
+   "storage": {
+    "wood": 10600,
+    "food": 10600,
+    "stone": 10600,
+    "iron": 10600,
+    "gold": 21200
+   },
+   "population": 22
+  }
+ ]
+}

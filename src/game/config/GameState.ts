@@ -4,7 +4,7 @@
  */
 import mainCity from '@/data/maps/main_city.json';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export type ResourceType = 'wood' | 'food' | 'stone' | 'iron' | 'gold' | 'gem';
 
@@ -24,6 +24,15 @@ export interface BuildingInstance {
   flipped: boolean;
 }
 
+/** 起始居民：两名农民在农场、两名工人在伐木场 */
+export function starterResidents(buildings: BuildingInstance[] = starterBuildings()): Resident[] {
+  const farm = buildings.find((b) => b.buildingId === 'farm')?.instanceId ?? null;
+  const mill = buildings.find((b) => b.buildingId === 'lumber_mill')?.instanceId ?? null;
+  const mk = (i: number, name: string, profession: Profession, workplace: string | null): Resident =>
+    ({ id: `r${i}`, name, profession, health: 100, happiness: 70, workplace, status: workplace ? 'working' : 'idle' });
+  return [mk(1, '艾伦', 'farmer', farm), mk(2, '玛莎', 'farmer', farm), mk(3, '布鲁诺', 'worker', mill), mk(4, '汉斯', 'worker', mill)];
+}
+
 /** 新游戏的起始建筑（来自主城地图配置） */
 export function starterBuildings(): BuildingInstance[] {
   return mainCity.start_buildings.map((s, i) => ({
@@ -33,6 +42,24 @@ export function starterBuildings(): BuildingInstance[] {
   }));
 }
 
+export type Profession = 'farmer' | 'worker' | 'blacksmith' | 'doctor' | 'cook' | 'soldier';
+export type ResidentStatus = 'idle' | 'working' | 'resting' | 'sick' | 'healing';
+
+export interface Resident {
+  id: string;
+  name: string;
+  profession: Profession;
+  /** 0–100 */
+  health: number;
+  /** 0–100 */
+  happiness: number;
+  /** 工作地点（建筑 instanceId） */
+  workplace: string | null;
+  status: ResidentStatus;
+}
+
+export interface ResourceLogEntry { t: number; type: ResourceType; amount: number; reason: string }
+
 export interface GameState {
   save_version: number;
   created_at: number;
@@ -40,7 +67,15 @@ export interface GameState {
   player: { name: string; level: number; exp: number };
   resources: Record<ResourceType, number>;
   buildings: BuildingInstance[];
-  residents: unknown[];
+  residents: Resident[];
+  /** v3：上次结算生产的时间（ms） */
+  last_tick_time: number;
+  /** v3：新居民到来的累计进度（秒） */
+  arrival_progress: number;
+  /** v3：居民编号序列 */
+  resident_seq: number;
+  /** v3：资源获取/消耗记录（最近 60 条） */
+  resource_log: ResourceLogEntry[];
   heroes: unknown[];
   technologies: Record<string, number>;
   military: Record<string, number>;
@@ -57,7 +92,11 @@ export function createNewGameState(now = Date.now()): GameState {
     player: { name: '领主', level: 1, exp: 0 },
     resources: { wood: 500, food: 500, stone: 200, iron: 50, gold: 300, gem: 20 },
     buildings: starterBuildings(),
-    residents: [],
+    residents: starterResidents(),
+    last_tick_time: now,
+    arrival_progress: 0,
+    resident_seq: 4,
+    resource_log: [],
     heroes: [],
     technologies: {},
     military: {},

@@ -13,6 +13,11 @@ export interface GameEvents {
   'resource.changed': { type: string; amount: number; total: number };
   'building.built': { buildingId: string; instanceId: string };
   'building.upgraded': { buildingId: string; instanceId: string; level: number };
+  'building.upgrade_started': { buildingId: string; instanceId: string; level: number };
+  'building.removed': { buildingId: string; instanceId: string };
+  'resident.changed': { residentId: string | null };
+  'economy.tick': { at: number };
+  'offline.summary': import('@/game/managers/TimeManager').AdvanceResult;
   'hero.level_up': { heroId: string; level: number };
   'battle.completed': { levelId: string; victory: boolean };
   'quest.completed': { questId: string };

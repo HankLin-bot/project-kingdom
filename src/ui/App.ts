@@ -4,7 +4,9 @@ import { buildTitleScreen, askLordName } from './screens/TitleScreen';
 import { HUD, type NavKey } from './panels/HUD';
 import { openSettings, openProfile, openComingSoon, openEvents } from './panels/Panels';
 import { CityPanels } from './panels/CityPanels';
+import { openResidents, openResourceDetail, showOfflineSummary } from './panels/EconomyPanels';
 import type { MainCityScene } from '@/game/scenes/MainCityScene';
+import { getBuildingDef } from '@/game/config/buildingData';
 import { GameManager } from '@/game/managers/GameManager';
 import { SceneRouter } from '@/game/utils/SceneRouter';
 
@@ -25,6 +27,9 @@ export class App {
     window.addEventListener('keydown', (e) => { if (e.key === 'Escape') void this.back(); });
     window.addEventListener('pk:update-available', () => this.offerUpdate());
     gm.bus.on('save.failed', ({ error }) => this.ui.toast(`存档失败：${error}`, 'error'));
+    gm.bus.on('offline.summary', (r) => { if (this.hud) showOfflineSummary(this.ui, this.gm, r); });
+    gm.bus.on('building.built', ({ buildingId }) => { if (this.hud) this.ui.toast(`${getBuildingDef(buildingId).building_name}建造完成`, 'ok'); });
+    gm.bus.on('building.upgraded', ({ buildingId, level }) => { if (this.hud) this.ui.toast(`${getBuildingDef(buildingId).building_name}升到 ${level} 级`, 'ok'); });
   }
 
   /* ---------------- 开始画面 ---------------- */
@@ -103,6 +108,8 @@ export class App {
         onProfile: () => openProfile(this.ui, this.gm),
         onEvents: () => openEvents(this.ui),
         onQuest: () => this.onNav('quest'),
+        onResource: (t) => openResourceDetail(this.ui, this.gm, t),
+        onResidents: () => openResidents(this.ui, this.gm),
       });
     }
     if (!this.city) this.city = new CityPanels(this.ui, this.gm, this.hud.el, () => this.cityScene());
@@ -112,6 +119,9 @@ export class App {
     // 重新进入主城（新档/导入后需要按新状态重建场景）
     if (this.router.current === 'MainCity') { this.router.current = null; }
     void this.router.go('MainCity');
+    const off = this.gm.lastOffline;
+    this.gm.lastOffline = null;
+    if (off && (off.elapsedSec >= 60 || off.anomaly)) setTimeout(() => showOfflineSummary(this.ui, this.gm, off), 500);
   }
 
   private async toTitle() {

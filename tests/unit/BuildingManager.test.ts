@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { BuildingManager, BuildError, tierForLevel } from '@/game/managers/BuildingManager';
 import { createNewGameState } from '@/game/config/GameState';
+import { ResourceManager } from '@/game/managers/ResourceManager';
 import { EventBus, type GameEvents } from '@/game/utils/EventBus';
 
 function setup() {
   const state = createNewGameState(0);
   const bus = new EventBus<GameEvents>();
   let changes = 0;
-  const bm = new BuildingManager(state, bus, () => changes++);
+  const rm = new ResourceManager(state, bus);
+  const bm = new BuildingManager(state, bus, rm, () => changes++);
   return { state, bus, bm, changes: () => changes };
 }
 
@@ -30,7 +32,7 @@ describe('BuildingManager', () => {
   it('非法位置、锁定、数量上限都会拒绝', () => {
     const { bm } = setup();
     expect(() => bm.placeNew('house', 0, 0)).toThrow(BuildError);           // 森林
-    expect(() => bm.placeNew('quarry', 3, 16)).toThrowError(/城镇 2 级/);   // 锁定
+    expect(() => bm.placeNew('iron_mine', 3, 16)).toThrowError(/城镇 2 级/); // 锁定
     expect(() => bm.placeNew('castle', 3, 16)).toThrowError(/上限/);
   });
 

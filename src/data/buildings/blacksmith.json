@@ -1,0 +1,143 @@
+{
+ "building_id": "blacksmith",
+ "building_name": "铁匠铺",
+ "category": "military",
+ "width": 2,
+ "height": 2,
+ "footprint": [
+  2,
+  2
+ ],
+ "max_level": 10,
+ "max_count": 1,
+ "removable": true,
+ "unlock_town_level": 3,
+ "unlock_condition": {
+  "town_level": 3
+ },
+ "sprite_id": "blacksmith",
+ "build_time": 40,
+ "desc": "制造装备（Phase 5 开放）",
+ "levels": [
+  {
+   "level": 1,
+   "upgrade_cost": {
+    "wood": 200,
+    "stone": 200,
+    "iron": 60
+   },
+   "upgrade_duration": 40,
+   "production_type": null,
+   "production_rate": 0,
+   "workers": 1
+  },
+  {
+   "level": 2,
+   "upgrade_cost": {
+    "wood": 300,
+    "stone": 300,
+    "iron": 90
+   },
+   "upgrade_duration": 66,
+   "production_type": null,
+   "production_rate": 0,
+   "workers": 1
+  },
+  {
+   "level": 3,
+   "upgrade_cost": {
+    "wood": 450,
+    "stone": 450,
+    "iron": 135
+   },
+   "upgrade_duration": 108,
+   "production_type": null,
+   "production_rate": 0,
+   "workers": 1
+  },
+  {
+   "level": 4,
+   "upgrade_cost": {
+    "wood": 675,
+    "stone": 675,
+    "iron": 200
+   },
+   "upgrade_duration": 179,
+   "production_type": null,
+   "production_rate": 0,
+   "workers": 1
+  },
+  {
+   "level": 5,
+   "upgrade_cost": {
+    "wood": 1010,
+    "stone": 1010,
+    "iron": 305
+   },
+   "upgrade_duration": 296,
+   "production_type": null,
+   "production_rate": 0,
+   "workers": 2
+  },
+  {
+   "level": 6,
+   "upgrade_cost": {
+    "wood": 1520,
+    "stone": 1520,
+    "iron": 455
+   },
+   "upgrade_duration": 489,
+   "production_type": null,
+   "production_rate": 0,
+   "workers": 2
+  },
+  {
+   "level": 7,
+   "upgrade_cost": {
+    "wood": 2280,
+    "stone": 2280,
+    "iron": 685
+   },
+   "upgrade_duration": 807,
+   "production_type": null,
+   "production_rate": 0,
+   "workers": 2
+  },
+  {
+   "level": 8,
+   "upgrade_cost": {
+    "wood": 3415,
+    "stone": 3415,
+    "iron": 1025
+   },
+   "upgrade_duration": 1331,
+   "production_type": null,
+   "production_rate": 0,
+   "workers": 2
+  },
+  {
+   "level": 9,
+   "upgrade_cost": {
+    "wood": 5125,
+    "stone": 5125,
+    "iron": 1540
+   },
+   "upgrade_duration": 2197,
+   "production_type": null,
+   "production_rate": 0,
+   "workers": 3
+  },
+  {
+   "level": 10,
+   "upgrade_cost": {
+    "wood": 7690,
+    "stone": 7690,
+    "iron": 2305
+   },
+   "upgrade_duration": 3625,
+   "production_type": null,
+   "production_rate": 0,
+   "workers": 3
+  }
+ ]
+}

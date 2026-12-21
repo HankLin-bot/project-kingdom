@@ -1,0 +1,153 @@
+{
+ "building_id": "infirmary",
+ "building_name": "医务室",
+ "category": "economy",
+ "width": 1,
+ "height": 1,
+ "footprint": [
+  1,
+  1
+ ],
+ "max_level": 10,
+ "max_count": 2,
+ "removable": true,
+ "unlock_town_level": 2,
+ "unlock_condition": {
+  "town_level": 2
+ },
+ "sprite_id": "infirmary",
+ "build_time": 20,
+ "desc": "治疗生病的居民，需要医生",
+ "levels": [
+  {
+   "level": 1,
+   "upgrade_cost": {
+    "wood": 120,
+    "stone": 60,
+    "food": 50
+   },
+   "upgrade_duration": 20,
+   "production_type": null,
+   "production_rate": 0,
+   "workers": 1,
+   "heal_slots": 2
+  },
+  {
+   "level": 2,
+   "upgrade_cost": {
+    "wood": 180,
+    "stone": 90,
+    "food": 75
+   },
+   "upgrade_duration": 33,
+   "production_type": null,
+   "production_rate": 0,
+   "workers": 1,
+   "heal_slots": 3
+  },
+  {
+   "level": 3,
+   "upgrade_cost": {
+    "wood": 270,
+    "stone": 135,
+    "food": 110
+   },
+   "upgrade_duration": 54,
+   "production_type": null,
+   "production_rate": 0,
+   "workers": 1,
+   "heal_slots": 4
+  },
+  {
+   "level": 4,
+   "upgrade_cost": {
+    "wood": 405,
+    "stone": 200,
+    "food": 170
+   },
+   "upgrade_duration": 89,
+   "production_type": null,
+   "production_rate": 0,
+   "workers": 1,
+   "heal_slots": 5
+  },
+  {
+   "level": 5,
+   "upgrade_cost": {
+    "wood": 610,
+    "stone": 305,
+    "food": 255
+   },
+   "upgrade_duration": 148,
+   "production_type": null,
+   "production_rate": 0,
+   "workers": 2,
+   "heal_slots": 6
+  },
+  {
+   "level": 6,
+   "upgrade_cost": {
+    "wood": 910,
+    "stone": 455,
+    "food": 380
+   },
+   "upgrade_duration": 244,
+   "production_type": null,
+   "production_rate": 0,
+   "workers": 2,
+   "heal_slots": 7
+  },
+  {
+   "level": 7,
+   "upgrade_cost": {
+    "wood": 1365,
+    "stone": 685,
+    "food": 570
+   },
+   "upgrade_duration": 403,
+   "production_type": null,
+   "production_rate": 0,
+   "workers": 2,
+   "heal_slots": 8
+  },
+  {
+   "level": 8,
+   "upgrade_cost": {
+    "wood": 2050,
+    "stone": 1025,
+    "food": 855
+   },
+   "upgrade_duration": 665,
+   "production_type": null,
+   "production_rate": 0,
+   "workers": 2,
+   "heal_slots": 9
+  },
+  {
+   "level": 9,
+   "upgrade_cost": {
+    "wood": 3075,
+    "stone": 1540,
+    "food": 1280
+   },
+   "upgrade_duration": 1098,
+   "production_type": null,
+   "production_rate": 0,
+   "workers": 3,
+   "heal_slots": 10
+  },
+  {
+   "level": 10,
+   "upgrade_cost": {
+    "wood": 4615,
+    "stone": 2305,
+    "food": 1920
+   },
+   "upgrade_duration": 1812,
+   "production_type": null,
+   "production_rate": 0,
+   "workers": 3,
+   "heal_slots": 11
+  }
+ ]
+}

@@ -1,0 +1,133 @@
+{
+ "building_id": "barracks",
+ "building_name": "兵营",
+ "category": "military",
+ "width": 2,
+ "height": 2,
+ "footprint": [
+  2,
+  2
+ ],
+ "max_level": 10,
+ "max_count": 1,
+ "removable": true,
+ "unlock_town_level": 2,
+ "unlock_condition": {
+  "town_level": 2
+ },
+ "sprite_id": "barracks",
+ "build_time": 40,
+ "desc": "训练士兵（Phase 6 开放）",
+ "levels": [
+  {
+   "level": 1,
+   "upgrade_cost": {
+    "wood": 250,
+    "stone": 150,
+    "iron": 30
+   },
+   "upgrade_duration": 40,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 2,
+   "upgrade_cost": {
+    "wood": 375,
+    "stone": 225,
+    "iron": 45
+   },
+   "upgrade_duration": 66,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 3,
+   "upgrade_cost": {
+    "wood": 560,
+    "stone": 340,
+    "iron": 70
+   },
+   "upgrade_duration": 108,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 4,
+   "upgrade_cost": {
+    "wood": 845,
+    "stone": 505,
+    "iron": 100
+   },
+   "upgrade_duration": 179,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 5,
+   "upgrade_cost": {
+    "wood": 1265,
+    "stone": 760,
+    "iron": 150
+   },
+   "upgrade_duration": 296,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 6,
+   "upgrade_cost": {
+    "wood": 1900,
+    "stone": 1140,
+    "iron": 230
+   },
+   "upgrade_duration": 489,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 7,
+   "upgrade_cost": {
+    "wood": 2850,
+    "stone": 1710,
+    "iron": 340
+   },
+   "upgrade_duration": 807,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 8,
+   "upgrade_cost": {
+    "wood": 4270,
+    "stone": 2565,
+    "iron": 515
+   },
+   "upgrade_duration": 1331,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 9,
+   "upgrade_cost": {
+    "wood": 6405,
+    "stone": 3845,
+    "iron": 770
+   },
+   "upgrade_duration": 2197,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 10,
+   "upgrade_cost": {
+    "wood": 9610,
+    "stone": 5765,
+    "iron": 1155
+   },
+   "upgrade_duration": 3625,
+   "production_type": null,
+   "production_rate": 0
+  }
+ ]
+}

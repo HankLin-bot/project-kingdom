@@ -6,7 +6,7 @@ import { MAIN_SLOT } from '@/game/managers/SaveManager';
 import { MemoryStorageAdapter } from '@/storage/StorageAdapter';
 import { EventBus, type GameEvents } from '@/game/utils/EventBus';
 import type { PlatformAdapter } from '@/platform/PlatformAdapter';
-import buildings from '@/data/buildings/buildings.json';
+import { allBuildingDefs as buildings } from '@/game/config/buildingData';
 
 const fakePlatform: PlatformAdapter = {
   platform: 'web', init: async () => {}, createStorage: async () => new MemoryStorageAdapter(),

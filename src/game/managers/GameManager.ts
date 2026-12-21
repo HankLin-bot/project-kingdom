@@ -5,6 +5,9 @@ import { createNewGameState, type GameState } from '@/game/config/GameState';
 import { eventBus, type EventBus, type GameEvents } from '@/game/utils/EventBus';
 import { exportFileName, sanitizeName } from '@/game/utils/format';
 import { BuildingManager } from './BuildingManager';
+import { ResourceManager } from './ResourceManager';
+import { PopulationManager } from './PopulationManager';
+import { TimeManager, type AdvanceResult } from './TimeManager';
 
 export interface Settings { sfx: boolean; music: boolean }
 const SETTINGS_KEY = 'settings';
@@ -27,6 +30,11 @@ export class GameManager {
   private dirty = false;
   private tickTimer: ReturnType<typeof setInterval> | null = null;
   buildings!: BuildingManager;
+  resources!: ResourceManager;
+  population!: PopulationManager;
+  time!: TimeManager;
+  /** 最近一次进入游戏时的离线结算（UI 用来弹出离线收益） */
+  lastOffline: AdvanceResult | null = null;
 
   constructor(public platform: PlatformAdapter, readonly bus: EventBus<GameEvents> = eventBus) {}
 
@@ -134,16 +142,27 @@ export class GameManager {
   /** 进入游戏状态后初始化各系统（新游戏 / 继续 / 导入都会调用） */
   private initSystems() {
     const s = this.state!;
-    this.buildings = new BuildingManager(s, this.bus, () => { this.markDirty(); this.saveSoon(); });
+    const changed = () => { this.markDirty(); this.saveSoon(); };
+    this.resources = new ResourceManager(s, this.bus);
+    this.buildings = new BuildingManager(s, this.bus, this.resources, changed);
+    this.population = new PopulationManager(s, this.bus, changed);
+    this.time = new TimeManager(s, this.resources, this.buildings);
+    // 离线收益结算（新游戏时为 0）
+    this.lastOffline = this.time.advance(Date.now(), true);
+    if (this.lastOffline.elapsedSec > 0 || this.lastOffline.anomaly) changed();
     if (this.tickTimer) clearInterval(this.tickTimer);
     this.tickTimer = setInterval(() => this.tick(), 1000);
-    this.tick();
   }
 
-  /** 每秒推进计时类系统（建造/升级；Phase 3 起加入资源生产） */
+  /** 每秒结算：生产、吃粮、居民、工程计时。应用切到后台再回来时会一次性补算（同离线规则） */
   tick(now = Date.now()) {
     if (!this.state) return;
-    this.buildings.tick(now);
+    const before = this.state.last_tick_time;
+    const long = now - before > 5 * 60_000;
+    const r = this.time.advance(now, long);
+    this.markDirty();
+    this.bus.emit('economy.tick', { at: now });
+    if (long || r.anomaly) { this.bus.emit('offline.summary', r); this.saveSoon(); }
   }
 
   private saveTimer: ReturnType<typeof setTimeout> | null = null;

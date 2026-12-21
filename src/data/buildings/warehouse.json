@@ -1,0 +1,193 @@
+{
+ "building_id": "warehouse",
+ "building_name": "仓库",
+ "category": "economy",
+ "width": 2,
+ "height": 2,
+ "footprint": [
+  2,
+  2
+ ],
+ "max_level": 10,
+ "max_count": 2,
+ "removable": true,
+ "unlock_town_level": 1,
+ "unlock_condition": {
+  "town_level": 1
+ },
+ "sprite_id": "warehouse",
+ "build_time": 25,
+ "desc": "提高木材、粮食、石料、铁矿和金币的存储上限",
+ "levels": [
+  {
+   "level": 1,
+   "upgrade_cost": {
+    "wood": 150,
+    "stone": 80
+   },
+   "upgrade_duration": 25,
+   "production_type": null,
+   "production_rate": 0,
+   "storage": {
+    "wood": 1500,
+    "food": 1500,
+    "stone": 1500,
+    "iron": 1500,
+    "gold": 500
+   }
+  },
+  {
+   "level": 2,
+   "upgrade_cost": {
+    "wood": 225,
+    "stone": 120
+   },
+   "upgrade_duration": 41,
+   "production_type": null,
+   "production_rate": 0,
+   "storage": {
+    "wood": 2050,
+    "food": 2050,
+    "stone": 2050,
+    "iron": 2050,
+    "gold": 700
+   }
+  },
+  {
+   "level": 3,
+   "upgrade_cost": {
+    "wood": 340,
+    "stone": 180
+   },
+   "upgrade_duration": 68,
+   "production_type": null,
+   "production_rate": 0,
+   "storage": {
+    "wood": 2750,
+    "food": 2750,
+    "stone": 2750,
+    "iron": 2750,
+    "gold": 900
+   }
+  },
+  {
+   "level": 4,
+   "upgrade_cost": {
+    "wood": 505,
+    "stone": 270
+   },
+   "upgrade_duration": 112,
+   "production_type": null,
+   "production_rate": 0,
+   "storage": {
+    "wood": 3700,
+    "food": 3700,
+    "stone": 3700,
+    "iron": 3700,
+    "gold": 1250
+   }
+  },
+  {
+   "level": 5,
+   "upgrade_cost": {
+    "wood": 760,
+    "stone": 405
+   },
+   "upgrade_duration": 185,
+   "production_type": null,
+   "production_rate": 0,
+   "storage": {
+    "wood": 5000,
+    "food": 5000,
+    "stone": 5000,
+    "iron": 5000,
+    "gold": 1650
+   }
+  },
+  {
+   "level": 6,
+   "upgrade_cost": {
+    "wood": 1140,
+    "stone": 610
+   },
+   "upgrade_duration": 305,
+   "production_type": null,
+   "production_rate": 0,
+   "storage": {
+    "wood": 6750,
+    "food": 6750,
+    "stone": 6750,
+    "iron": 6750,
+    "gold": 2250
+   }
+  },
+  {
+   "level": 7,
+   "upgrade_cost": {
+    "wood": 1710,
+    "stone": 910
+   },
+   "upgrade_duration": 504,
+   "production_type": null,
+   "production_rate": 0,
+   "storage": {
+    "wood": 9100,
+    "food": 9100,
+    "stone": 9100,
+    "iron": 9100,
+    "gold": 3050
+   }
+  },
+  {
+   "level": 8,
+   "upgrade_cost": {
+    "wood": 2565,
+    "stone": 1365
+   },
+   "upgrade_duration": 832,
+   "production_type": null,
+   "production_rate": 0,
+   "storage": {
+    "wood": 12250,
+    "food": 12250,
+    "stone": 12250,
+    "iron": 12250,
+    "gold": 4100
+   }
+  },
+  {
+   "level": 9,
+   "upgrade_cost": {
+    "wood": 3845,
+    "stone": 2050
+   },
+   "upgrade_duration": 1373,
+   "production_type": null,
+   "production_rate": 0,
+   "storage": {
+    "wood": 16550,
+    "food": 16550,
+    "stone": 16550,
+    "iron": 16550,
+    "gold": 5500
+   }
+  },
+  {
+   "level": 10,
+   "upgrade_cost": {
+    "wood": 5765,
+    "stone": 3075
+   },
+   "upgrade_duration": 2266,
+   "production_type": null,
+   "production_rate": 0,
+   "storage": {
+    "wood": 22350,
+    "food": 22350,
+    "stone": 22350,
+    "iron": 22350,
+    "gold": 7450
+   }
+  }
+ ]
+}

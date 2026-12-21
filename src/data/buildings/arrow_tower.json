@@ -1,0 +1,123 @@
+{
+ "building_id": "arrow_tower",
+ "building_name": "防御塔",
+ "category": "defense",
+ "width": 1,
+ "height": 1,
+ "footprint": [
+  1,
+  1
+ ],
+ "max_level": 10,
+ "max_count": 6,
+ "removable": true,
+ "unlock_town_level": 2,
+ "unlock_condition": {
+  "town_level": 2
+ },
+ "sprite_id": "arrow_tower",
+ "build_time": 25,
+ "desc": "城镇防御（Phase 4 塔防战斗中使用）",
+ "levels": [
+  {
+   "level": 1,
+   "upgrade_cost": {
+    "wood": 150,
+    "stone": 80
+   },
+   "upgrade_duration": 25,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 2,
+   "upgrade_cost": {
+    "wood": 225,
+    "stone": 120
+   },
+   "upgrade_duration": 41,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 3,
+   "upgrade_cost": {
+    "wood": 340,
+    "stone": 180
+   },
+   "upgrade_duration": 68,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 4,
+   "upgrade_cost": {
+    "wood": 505,
+    "stone": 270
+   },
+   "upgrade_duration": 112,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 5,
+   "upgrade_cost": {
+    "wood": 760,
+    "stone": 405
+   },
+   "upgrade_duration": 185,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 6,
+   "upgrade_cost": {
+    "wood": 1140,
+    "stone": 610
+   },
+   "upgrade_duration": 305,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 7,
+   "upgrade_cost": {
+    "wood": 1710,
+    "stone": 910
+   },
+   "upgrade_duration": 504,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 8,
+   "upgrade_cost": {
+    "wood": 2565,
+    "stone": 1365
+   },
+   "upgrade_duration": 832,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 9,
+   "upgrade_cost": {
+    "wood": 3845,
+    "stone": 2050
+   },
+   "upgrade_duration": 1373,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 10,
+   "upgrade_cost": {
+    "wood": 5765,
+    "stone": 3075
+   },
+   "upgrade_duration": 2266,
+   "production_type": null,
+   "production_rate": 0
+  }
+ ]
+}

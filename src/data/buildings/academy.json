@@ -1,0 +1,133 @@
+{
+ "building_id": "academy",
+ "building_name": "学院",
+ "category": "development",
+ "width": 2,
+ "height": 2,
+ "footprint": [
+  2,
+  2
+ ],
+ "max_level": 10,
+ "max_count": 1,
+ "removable": true,
+ "unlock_town_level": 3,
+ "unlock_condition": {
+  "town_level": 3
+ },
+ "sprite_id": "academy",
+ "build_time": 45,
+ "desc": "研究科技（Phase 6 开放）",
+ "levels": [
+  {
+   "level": 1,
+   "upgrade_cost": {
+    "wood": 300,
+    "stone": 250,
+    "gold": 100
+   },
+   "upgrade_duration": 45,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 2,
+   "upgrade_cost": {
+    "wood": 450,
+    "stone": 375,
+    "gold": 150
+   },
+   "upgrade_duration": 74,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 3,
+   "upgrade_cost": {
+    "wood": 675,
+    "stone": 560,
+    "gold": 225
+   },
+   "upgrade_duration": 122,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 4,
+   "upgrade_cost": {
+    "wood": 1010,
+    "stone": 845,
+    "gold": 340
+   },
+   "upgrade_duration": 202,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 5,
+   "upgrade_cost": {
+    "wood": 1520,
+    "stone": 1265,
+    "gold": 505
+   },
+   "upgrade_duration": 333,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 6,
+   "upgrade_cost": {
+    "wood": 2280,
+    "stone": 1900,
+    "gold": 760
+   },
+   "upgrade_duration": 550,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 7,
+   "upgrade_cost": {
+    "wood": 3415,
+    "stone": 2850,
+    "gold": 1140
+   },
+   "upgrade_duration": 908,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 8,
+   "upgrade_cost": {
+    "wood": 5125,
+    "stone": 4270,
+    "gold": 1710
+   },
+   "upgrade_duration": 1498,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 9,
+   "upgrade_cost": {
+    "wood": 7690,
+    "stone": 6405,
+    "gold": 2565
+   },
+   "upgrade_duration": 2472,
+   "production_type": null,
+   "production_rate": 0
+  },
+  {
+   "level": 10,
+   "upgrade_cost": {
+    "wood": 11535,
+    "stone": 9610,
+    "gold": 3845
+   },
+   "upgrade_duration": 4079,
+   "production_type": null,
+   "production_rate": 0
+  }
+ ]
+}

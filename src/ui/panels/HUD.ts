@@ -10,6 +10,8 @@ export interface HUDActions {
   onProfile: () => void;
   onEvents: () => void;
   onQuest: () => void;
+  onResource: (t: ResourceType) => void;
+  onResidents: () => void;
 }
 
 const RES_ROW1: ResourceType[] = ['gold', 'gem'];
@@ -28,11 +30,13 @@ export class HUD {
   private townEl!: HTMLElement;
   private worldBtn!: HTMLButtonElement;
   private unsub: Array<() => void> = [];
+  private idleBadge = h('span', { class: 'pk-badge pk-hidden', id: 'pk-idle-badge' });
+  private queueText = h('div', { class: 'pk-queue', id: 'pk-queue-text' });
 
   constructor(private gm: GameManager, a: HUDActions) {
     const res = (t: ResourceType, compact = false) => {
       const val = h('span', {}, '0');
-      const chip = h('div', { class: 'pk-res' + (compact ? ' compact' : ''), title: RES_NAME[t], 'data-res': t }, icon(`res_${t}`, RES_NAME[t]), val);
+      const chip = h('div', { class: 'pk-res' + (compact ? ' compact' : ''), title: RES_NAME[t], 'data-res': t, onClick: () => a.onResource(t) }, icon(`res_${t}`, RES_NAME[t]), val);
       this.resEls.set(t, val);
       return chip;
     };
@@ -50,6 +54,9 @@ export class HUD {
 
     const side = h('div', { class: 'pk-hud-side' },
       h('div', { class: 'pk-quest-card', id: 'pk-quest-card', onClick: a.onQuest }, h('b', {}, '主线任务'), '重建家园：熟悉你的王国'),
+      h('div', { class: 'pk-side-btn', id: 'pk-residents-btn', onClick: a.onResidents, title: '居民' }, icon('ui_people', '居民'), this.idleBadge),
+      h('div', { class: 'pk-side-btn', id: 'pk-queue', title: '建造队列', style: 'cursor:default' }, icon('ui_clock', '建造队列')),
+      this.queueText,
       h('div', { class: 'pk-side-btn', id: 'pk-events-btn', onClick: a.onEvents, title: '事件与奖励' }, icon('ui_gift', '事件与奖励')),
     );
 
@@ -75,6 +82,8 @@ export class HUD {
       gm.bus.on('player.changed', () => this.refreshPlayer()),
       gm.bus.on('building.upgraded', () => this.refreshPlayer()),
       gm.bus.on('state.loaded', () => this.refreshAll()),
+      gm.bus.on('economy.tick', () => this.refreshSlow()),
+      gm.bus.on('resident.changed', () => this.refreshSlow()),
     );
   }
 
@@ -87,6 +96,18 @@ export class HUD {
   refreshAll() {
     this.refreshPlayer();
     for (const t of this.resEls.keys()) this.refreshRes(t);
+    this.refreshSlow();
+  }
+
+  /** 空闲居民数、建造队列、仓库满载提示 */
+  private refreshSlow() {
+    const s = this.gm.state;
+    if (!s || !this.gm.buildings) return;
+    const idle = s.residents.filter((r) => r.status === 'idle' || r.status === 'sick').length;
+    this.idleBadge.textContent = String(idle);
+    this.idleBadge.classList.toggle('pk-hidden', idle === 0);
+    this.queueText.textContent = `${this.gm.buildings.busyCount}/${this.gm.buildings.builderSlots}`;
+    for (const t of this.resEls.keys()) this.resEls.get(t)!.parentElement!.classList.toggle('full', this.gm.resources.isFull(t));
   }
 
   private refreshPlayer() {
@@ -101,7 +122,7 @@ export class HUD {
     const s = this.gm.state;
     const el = this.resEls.get(t);
     if (!s || !el) return;
-    el.textContent = formatNum(s.resources[t]);
+    el.textContent = formatNum(Math.floor(s.resources[t] + 1e-6));
   }
 
   destroy() { this.unsub.forEach((f) => f()); this.el.remove(); }

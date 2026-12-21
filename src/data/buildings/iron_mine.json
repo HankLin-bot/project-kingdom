@@ -1,0 +1,133 @@
+{
+ "building_id": "iron_mine",
+ "building_name": "铁矿场",
+ "category": "resource",
+ "width": 2,
+ "height": 2,
+ "footprint": [
+  2,
+  2
+ ],
+ "max_level": 10,
+ "max_count": 2,
+ "removable": true,
+ "unlock_town_level": 2,
+ "unlock_condition": {
+  "town_level": 2
+ },
+ "sprite_id": "iron_mine",
+ "build_time": 40,
+ "desc": "生产铁矿，需要工人",
+ "levels": [
+  {
+   "level": 1,
+   "upgrade_cost": {
+    "wood": 200,
+    "stone": 120
+   },
+   "upgrade_duration": 40,
+   "production_type": "iron",
+   "production_rate": 50,
+   "workers": 2
+  },
+  {
+   "level": 2,
+   "upgrade_cost": {
+    "wood": 300,
+    "stone": 180
+   },
+   "upgrade_duration": 66,
+   "production_type": "iron",
+   "production_rate": 60,
+   "workers": 2
+  },
+  {
+   "level": 3,
+   "upgrade_cost": {
+    "wood": 450,
+    "stone": 270
+   },
+   "upgrade_duration": 108,
+   "production_type": "iron",
+   "production_rate": 75,
+   "workers": 3
+  },
+  {
+   "level": 4,
+   "upgrade_cost": {
+    "wood": 675,
+    "stone": 405
+   },
+   "upgrade_duration": 179,
+   "production_type": "iron",
+   "production_rate": 90,
+   "workers": 3
+  },
+  {
+   "level": 5,
+   "upgrade_cost": {
+    "wood": 1010,
+    "stone": 610
+   },
+   "upgrade_duration": 296,
+   "production_type": "iron",
+   "production_rate": 110,
+   "workers": 4
+  },
+  {
+   "level": 6,
+   "upgrade_cost": {
+    "wood": 1520,
+    "stone": 910
+   },
+   "upgrade_duration": 489,
+   "production_type": "iron",
+   "production_rate": 135,
+   "workers": 4
+  },
+  {
+   "level": 7,
+   "upgrade_cost": {
+    "wood": 2280,
+    "stone": 1365
+   },
+   "upgrade_duration": 807,
+   "production_type": "iron",
+   "production_rate": 165,
+   "workers": 5
+  },
+  {
+   "level": 8,
+   "upgrade_cost": {
+    "wood": 3415,
+    "stone": 2050
+   },
+   "upgrade_duration": 1331,
+   "production_type": "iron",
+   "production_rate": 200,
+   "workers": 5
+  },
+  {
+   "level": 9,
+   "upgrade_cost": {
+    "wood": 5125,
+    "stone": 3075
+   },
+   "upgrade_duration": 2197,
+   "production_type": "iron",
+   "production_rate": 245,
+   "workers": 6
+  },
+  {
+   "level": 10,
+   "upgrade_cost": {
+    "wood": 7690,
+    "stone": 4615
+   },
+   "upgrade_duration": 3625,
+   "production_type": "iron",
+   "production_rate": 300,
+   "workers": 6
+  }
+ ]
+}

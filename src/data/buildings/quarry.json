@@ -1,0 +1,133 @@
+{
+ "building_id": "quarry",
+ "building_name": "采石场",
+ "category": "resource",
+ "width": 2,
+ "height": 2,
+ "footprint": [
+  2,
+  2
+ ],
+ "max_level": 10,
+ "max_count": 2,
+ "removable": true,
+ "unlock_town_level": 1,
+ "unlock_condition": {
+  "town_level": 1
+ },
+ "sprite_id": "quarry",
+ "build_time": 30,
+ "desc": "生产石料，需要工人",
+ "levels": [
+  {
+   "level": 1,
+   "upgrade_cost": {
+    "wood": 120,
+    "food": 40
+   },
+   "upgrade_duration": 30,
+   "production_type": "stone",
+   "production_rate": 90,
+   "workers": 2
+  },
+  {
+   "level": 2,
+   "upgrade_cost": {
+    "wood": 180,
+    "food": 60
+   },
+   "upgrade_duration": 49,
+   "production_type": "stone",
+   "production_rate": 110,
+   "workers": 2
+  },
+  {
+   "level": 3,
+   "upgrade_cost": {
+    "wood": 270,
+    "food": 90
+   },
+   "upgrade_duration": 81,
+   "production_type": "stone",
+   "production_rate": 135,
+   "workers": 3
+  },
+  {
+   "level": 4,
+   "upgrade_cost": {
+    "wood": 405,
+    "food": 135
+   },
+   "upgrade_duration": 134,
+   "production_type": "stone",
+   "production_rate": 165,
+   "workers": 3
+  },
+  {
+   "level": 5,
+   "upgrade_cost": {
+    "wood": 610,
+    "food": 200
+   },
+   "upgrade_duration": 222,
+   "production_type": "stone",
+   "production_rate": 200,
+   "workers": 4
+  },
+  {
+   "level": 6,
+   "upgrade_cost": {
+    "wood": 910,
+    "food": 305
+   },
+   "upgrade_duration": 366,
+   "production_type": "stone",
+   "production_rate": 245,
+   "workers": 4
+  },
+  {
+   "level": 7,
+   "upgrade_cost": {
+    "wood": 1365,
+    "food": 455
+   },
+   "upgrade_duration": 605,
+   "production_type": "stone",
+   "production_rate": 295,
+   "workers": 5
+  },
+  {
+   "level": 8,
+   "upgrade_cost": {
+    "wood": 2050,
+    "food": 685
+   },
+   "upgrade_duration": 998,
+   "production_type": "stone",
+   "production_rate": 360,
+   "workers": 5
+  },
+  {
+   "level": 9,
+   "upgrade_cost": {
+    "wood": 3075,
+    "food": 1025
+   },
+   "upgrade_duration": 1648,
+   "production_type": "stone",
+   "production_rate": 440,
+   "workers": 6
+  },
+  {
+   "level": 10,
+   "upgrade_cost": {
+    "wood": 4615,
+    "food": 1540
+   },
+   "upgrade_duration": 2719,
+   "production_type": "stone",
+   "production_rate": 540,
+   "workers": 6
+  }
+ ]
+}

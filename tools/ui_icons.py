@@ -245,6 +245,25 @@ def ui_gift():
     save(s, 'ui_gift')
 
 
-for f in [wood, food, stone, iron, gold, gem, nav_build, nav_hero, nav_world, nav_tech, nav_quest, nav_city, ui_gear, ui_gift]:
+def ui_people():
+    s, c = new(); shadow(c)
+    for (x, y, col, sc) in [(84, 40, '#3e6fb0', 0.85), (46, 46, '#c2433a', 1.0)]:
+        k = sc
+        shade(c, lambda c, x=x, y=y, k=k: (c.move_to(x - 30 * k, y + 64 * k), c.curve_to(x - 30 * k, y + 30 * k, x + 30 * k, y + 30 * k, x + 30 * k, y + 64 * k), c.close_path()), rgb(col))
+        shade(c, lambda c, x=x, y=y, k=k: c.arc(x, y + 8 * k, 18 * k, 0, 2 * math.pi), rgb('#f2c9a0'))
+        highlight(c, x - 6 * k, y, 5 * k, 3 * k, 0.6)
+    save(s, 'ui_people')
+
+
+def ui_queue():
+    s, c = new(); shadow(c)
+    shade(c, lambda c: c.arc(64, 62, 44, 0, 2 * math.pi), rgb('#ead7a6'))
+    c.set_source_rgb(*rgb('#6b4220')); c.set_line_width(8)
+    c.move_to(64, 62); c.line_to(64, 32); c.stroke(); c.move_to(64, 62); c.line_to(86, 74); c.stroke()
+    c.arc(64, 62, 5, 0, 2 * math.pi); c.fill()
+    save(s, 'ui_clock')
+
+
+for f in [wood, food, stone, iron, gold, gem, nav_build, nav_hero, nav_world, nav_tech, nav_quest, nav_city, ui_gear, ui_gift, ui_people, ui_queue]:
     f()
 print('done', len(os.listdir(OUT)))

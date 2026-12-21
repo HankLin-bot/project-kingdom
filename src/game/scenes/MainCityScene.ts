@@ -7,6 +7,7 @@ import { isoSort, type SortItem } from '@/game/city/isoSort';
 import { footprintOf, getBuildingDef } from '@/game/city/CityMap';
 import type { BuildingInstance } from '@/game/config/GameState';
 import art from '@/data/art/manifest.json';
+import { buildingOutput } from '@/game/systems/EconomySystem';
 
 type ArtInfo = { w: number; h: number; ox: number; oy: number; smoke?: number[] };
 const ART = art as unknown as { scale: number; buildings: Record<string, ArtInfo>; tiles: Record<string, ArtInfo>; decor: Record<string, ArtInfo>; overlays: Record<string, ArtInfo> };
@@ -110,7 +111,10 @@ export class MainCityScene extends Phaser.Scene {
     const offs = [
       this.gm.bus.on('building.built', ({ instanceId }) => this.refreshView(instanceId, true)),
       this.gm.bus.on('building.upgraded', ({ instanceId }) => this.refreshView(instanceId, true)),
+      this.gm.bus.on('building.upgrade_started', ({ instanceId }) => this.refreshView(instanceId)),
+      this.gm.bus.on('resident.changed', () => this.updateSmoke()),
     ];
+    this.time.addEvent({ delay: 3000, loop: true, callback: () => this.updateSmoke() });
     this.time.addEvent({ delay: 250, loop: true, callback: () => this.updateTimers() });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { offs.forEach((f) => f()); this.mode = null; this.selected = null; this.gm.bus.emit('city.mode', { active: false }); this.gm.bus.emit('city.select', { instanceId: null }); });
 
@@ -432,6 +436,23 @@ export class MainCityScene extends Phaser.Scene {
   }
 
   get inMode() { return !!this.mode; }
+
+  refreshBuilding(id: string) { this.refreshView(id); }
+
+  /** 生产状态：只有在实际生产（有产出）的建筑烟囱才冒烟 */
+  private updateSmoke() {
+    const s = this.gm.state;
+    if (!s) return;
+    for (const [id, v] of this.views) {
+      if (!v.smoke) continue;
+      const b = this.bm.get(id);
+      if (!b) continue;
+      const out = buildingOutput(s, b);
+      const producing = !out.paused && (out.type ? out.perHour > 0 && out.workers > 0 : true);
+      if (producing && !v.smoke.emitting) v.smoke.start();
+      else if (!producing && v.smoke.emitting) v.smoke.stop();
+    }
+  }
 
   removeSelected(): string | null {
     const id = this.selected;

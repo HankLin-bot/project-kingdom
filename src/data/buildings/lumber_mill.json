@@ -1,0 +1,133 @@
+{
+ "building_id": "lumber_mill",
+ "building_name": "伐木场",
+ "category": "resource",
+ "width": 2,
+ "height": 2,
+ "footprint": [
+  2,
+  2
+ ],
+ "max_level": 10,
+ "max_count": 2,
+ "removable": true,
+ "unlock_town_level": 1,
+ "unlock_condition": {
+  "town_level": 1
+ },
+ "sprite_id": "lumber_mill",
+ "build_time": 20,
+ "desc": "生产木材，需要工人",
+ "levels": [
+  {
+   "level": 1,
+   "upgrade_cost": {
+    "wood": 50,
+    "stone": 20
+   },
+   "upgrade_duration": 20,
+   "production_type": "wood",
+   "production_rate": 120,
+   "workers": 2
+  },
+  {
+   "level": 2,
+   "upgrade_cost": {
+    "wood": 75,
+    "stone": 30
+   },
+   "upgrade_duration": 33,
+   "production_type": "wood",
+   "production_rate": 145,
+   "workers": 2
+  },
+  {
+   "level": 3,
+   "upgrade_cost": {
+    "wood": 110,
+    "stone": 45
+   },
+   "upgrade_duration": 54,
+   "production_type": "wood",
+   "production_rate": 180,
+   "workers": 3
+  },
+  {
+   "level": 4,
+   "upgrade_cost": {
+    "wood": 170,
+    "stone": 70
+   },
+   "upgrade_duration": 89,
+   "production_type": "wood",
+   "production_rate": 220,
+   "workers": 3
+  },
+  {
+   "level": 5,
+   "upgrade_cost": {
+    "wood": 255,
+    "stone": 100
+   },
+   "upgrade_duration": 148,
+   "production_type": "wood",
+   "production_rate": 265,
+   "workers": 4
+  },
+  {
+   "level": 6,
+   "upgrade_cost": {
+    "wood": 380,
+    "stone": 150
+   },
+   "upgrade_duration": 244,
+   "production_type": "wood",
+   "production_rate": 325,
+   "workers": 4
+  },
+  {
+   "level": 7,
+   "upgrade_cost": {
+    "wood": 570,
+    "stone": 230
+   },
+   "upgrade_duration": 403,
+   "production_type": "wood",
+   "production_rate": 395,
+   "workers": 5
+  },
+  {
+   "level": 8,
+   "upgrade_cost": {
+    "wood": 855,
+    "stone": 340
+   },
+   "upgrade_duration": 665,
+   "production_type": "wood",
+   "production_rate": 485,
+   "workers": 5
+  },
+  {
+   "level": 9,
+   "upgrade_cost": {
+    "wood": 1280,
+    "stone": 515
+   },
+   "upgrade_duration": 1098,
+   "production_type": "wood",
+   "production_rate": 590,
+   "workers": 6
+  },
+  {
+   "level": 10,
+   "upgrade_cost": {
+    "wood": 1920,
+    "stone": 770
+   },
+   "upgrade_duration": 1812,
+   "production_type": "wood",
+   "production_rate": 720,
+   "workers": 6
+  }
+ ]
+}

@@ -3,7 +3,7 @@ import { TILE_W, TILE_H } from '@/game/utils/IsoMath';
 import art from '@/data/art/manifest.json';
 
 const ICONS = ['res_wood', 'res_food', 'res_stone', 'res_iron', 'res_gold', 'res_gem',
-  'nav_build', 'nav_hero', 'nav_world', 'nav_tech', 'nav_quest', 'nav_city', 'ui_gear', 'ui_gift'];
+  'nav_build', 'nav_hero', 'nav_world', 'nav_tech', 'nav_quest', 'nav_city', 'ui_gear', 'ui_gift', 'ui_people', 'ui_clock'];
 
 /**
  * 加载场景：加载素材并显示真实进度；完成后触发 'loading.done'，由 App 决定进入开始画面。

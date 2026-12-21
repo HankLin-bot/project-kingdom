@@ -1,0 +1,143 @@
+{
+ "building_id": "town_hall",
+ "building_name": "市政厅",
+ "category": "core",
+ "width": 2,
+ "height": 2,
+ "footprint": [
+  2,
+  2
+ ],
+ "max_level": 10,
+ "max_count": 1,
+ "removable": false,
+ "unlock_town_level": 1,
+ "unlock_condition": {
+  "town_level": 1
+ },
+ "sprite_id": "town_hall",
+ "build_time": 30,
+ "desc": "征收税金（金币），升级城堡需要市政厅达到要求等级",
+ "levels": [
+  {
+   "level": 1,
+   "upgrade_cost": {
+    "wood": 200,
+    "stone": 100,
+    "gold": 50
+   },
+   "upgrade_duration": 30,
+   "production_type": "gold",
+   "production_rate": 60,
+   "workers": 1
+  },
+  {
+   "level": 2,
+   "upgrade_cost": {
+    "wood": 300,
+    "stone": 150,
+    "gold": 75
+   },
+   "upgrade_duration": 49,
+   "production_type": "gold",
+   "production_rate": 75,
+   "workers": 1
+  },
+  {
+   "level": 3,
+   "upgrade_cost": {
+    "wood": 450,
+    "stone": 225,
+    "gold": 110
+   },
+   "upgrade_duration": 81,
+   "production_type": "gold",
+   "production_rate": 90,
+   "workers": 1
+  },
+  {
+   "level": 4,
+   "upgrade_cost": {
+    "wood": 675,
+    "stone": 340,
+    "gold": 170
+   },
+   "upgrade_duration": 134,
+   "production_type": "gold",
+   "production_rate": 110,
+   "workers": 1
+  },
+  {
+   "level": 5,
+   "upgrade_cost": {
+    "wood": 1010,
+    "stone": 505,
+    "gold": 255
+   },
+   "upgrade_duration": 222,
+   "production_type": "gold",
+   "production_rate": 135,
+   "workers": 2
+  },
+  {
+   "level": 6,
+   "upgrade_cost": {
+    "wood": 1520,
+    "stone": 760,
+    "gold": 380
+   },
+   "upgrade_duration": 366,
+   "production_type": "gold",
+   "production_rate": 160,
+   "workers": 2
+  },
+  {
+   "level": 7,
+   "upgrade_cost": {
+    "wood": 2280,
+    "stone": 1140,
+    "gold": 570
+   },
+   "upgrade_duration": 605,
+   "production_type": "gold",
+   "production_rate": 200,
+   "workers": 2
+  },
+  {
+   "level": 8,
+   "upgrade_cost": {
+    "wood": 3415,
+    "stone": 1710,
+    "gold": 855
+   },
+   "upgrade_duration": 998,
+   "production_type": "gold",
+   "production_rate": 240,
+   "workers": 2
+  },
+  {
+   "level": 9,
+   "upgrade_cost": {
+    "wood": 5125,
+    "stone": 2565,
+    "gold": 1280
+   },
+   "upgrade_duration": 1648,
+   "production_type": "gold",
+   "production_rate": 295,
+   "workers": 3
+  },
+  {
+   "level": 10,
+   "upgrade_cost": {
+    "wood": 7690,
+    "stone": 3845,
+    "gold": 1920
+   },
+   "upgrade_duration": 2719,
+   "production_type": "gold",
+   "production_rate": 360,
+   "workers": 3
+  }
+ ]
+}

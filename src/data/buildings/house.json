@@ -1,0 +1,133 @@
+{
+ "building_id": "house",
+ "building_name": "民居",
+ "category": "economy",
+ "width": 1,
+ "height": 1,
+ "footprint": [
+  1,
+  1
+ ],
+ "max_level": 10,
+ "max_count": 8,
+ "removable": true,
+ "unlock_town_level": 1,
+ "unlock_condition": {
+  "town_level": 1
+ },
+ "sprite_id": "house",
+ "build_time": 10,
+ "desc": "增加人口容量，有空房时新居民会陆续搬来",
+ "levels": [
+  {
+   "level": 1,
+   "upgrade_cost": {
+    "wood": 60,
+    "stone": 20
+   },
+   "upgrade_duration": 10,
+   "production_type": null,
+   "production_rate": 0,
+   "population": 4
+  },
+  {
+   "level": 2,
+   "upgrade_cost": {
+    "wood": 90,
+    "stone": 30
+   },
+   "upgrade_duration": 16,
+   "production_type": null,
+   "production_rate": 0,
+   "population": 6
+  },
+  {
+   "level": 3,
+   "upgrade_cost": {
+    "wood": 135,
+    "stone": 45
+   },
+   "upgrade_duration": 27,
+   "production_type": null,
+   "production_rate": 0,
+   "population": 8
+  },
+  {
+   "level": 4,
+   "upgrade_cost": {
+    "wood": 200,
+    "stone": 70
+   },
+   "upgrade_duration": 44,
+   "production_type": null,
+   "production_rate": 0,
+   "population": 10
+  },
+  {
+   "level": 5,
+   "upgrade_cost": {
+    "wood": 305,
+    "stone": 100
+   },
+   "upgrade_duration": 74,
+   "production_type": null,
+   "production_rate": 0,
+   "population": 12
+  },
+  {
+   "level": 6,
+   "upgrade_cost": {
+    "wood": 455,
+    "stone": 150
+   },
+   "upgrade_duration": 122,
+   "production_type": null,
+   "production_rate": 0,
+   "population": 14
+  },
+  {
+   "level": 7,
+   "upgrade_cost": {
+    "wood": 685,
+    "stone": 230
+   },
+   "upgrade_duration": 201,
+   "production_type": null,
+   "production_rate": 0,
+   "population": 16
+  },
+  {
+   "level": 8,
+   "upgrade_cost": {
+    "wood": 1025,
+    "stone": 340
+   },
+   "upgrade_duration": 332,
+   "production_type": null,
+   "production_rate": 0,
+   "population": 18
+  },
+  {
+   "level": 9,
+   "upgrade_cost": {
+    "wood": 1540,
+    "stone": 515
+   },
+   "upgrade_duration": 549,
+   "production_type": null,
+   "production_rate": 0,
+   "population": 20
+  },
+  {
+   "level": 10,
+   "upgrade_cost": {
+    "wood": 2305,
+    "stone": 770
+   },
+   "upgrade_duration": 906,
+   "production_type": null,
+   "production_rate": 0,
+   "population": 22
+  }
+ ]
+}

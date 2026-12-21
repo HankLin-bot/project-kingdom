@@ -156,7 +156,7 @@ test('拆除民居；数量上限与锁定在建造列表中生效', async ({ pa
   expect((await buildings(page)).length).toBe(n - 1);
 
   await page.click('[data-nav="build"]');
-  await expect(page.locator('[data-build="quarry"]')).toHaveClass(/locked/);
+  await expect(page.locator('[data-build="iron_mine"]')).toHaveClass(/locked/);
   await expect(page.locator('[data-build="castle"]')).toHaveClass(/full/);
   await page.click('[data-build="castle"]');
   await expect(page.locator('#pk-build')).toBeVisible(); // 满额时不关闭列表
