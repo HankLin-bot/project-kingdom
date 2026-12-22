@@ -3,6 +3,7 @@ import type { EventBus, GameEvents } from '@/game/utils/EventBus';
 import type { ResourceManager } from './ResourceManager';
 import type { HeroManager } from './HeroManager';
 import type { MilitaryManager, ArmyLoss } from './MilitaryManager';
+import type { WorldManager } from './WorldManager';
 import { techEffects } from '@/game/tech/effects';
 import { ITEM_BY_ID, HERO_BY_ID } from '@/game/heroes/data';
 import { BattleSim, type Bonuses } from '@/game/battle/BattleSim';
@@ -42,7 +43,7 @@ export interface BattleResult {
 export class BattleManager {
   current: BattleSim | null = null;
 
-  constructor(private state: GameState, private bus: EventBus<GameEvents>, private rm: ResourceManager, private onChange: () => void, private heroes?: HeroManager, private military?: MilitaryManager) {}
+  constructor(private state: GameState, private bus: EventBus<GameEvents>, private rm: ResourceManager, private onChange: () => void, private heroes?: HeroManager, private military?: MilitaryManager, private world?: WorldManager) {}
 
   private record(id: string) { return this.state.battle_progress.levels[id]; }
 
@@ -113,9 +114,10 @@ export class BattleManager {
       result.heroXp.push({ heroId: h.id, name: HERO_BY_ID[h.id].name, xp, levels, kills: h.kills });
     }
     if (this.military) result.army = this.military.applyLosses(sim.soldierDead);
+    this.world?.refreshRegions();
     this.current = null;
     this.onChange();
-    this.bus.emit('battle.completed', { levelId: id, victory: won });
+    this.bus.emit('battle.completed', { levelId: id, victory: won, kills: sim.stats.kills });
     return result;
   }
 }

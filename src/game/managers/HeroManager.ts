@@ -143,7 +143,9 @@ export class HeroManager {
     const c = this.craftInfo(itemId);
     if (c.block) throw new Error(c.block);
     this.rm.spend(c.cost, `打造${ITEM_BY_ID[itemId].name}`);
-    return this.addItem(itemId);
+    const it = this.addItem(itemId);
+    this.bus.emit('item.crafted', { itemId });
+    return it;
   }
 
   addItem(itemId: string) {
@@ -191,8 +193,11 @@ export class HeroManager {
     else this.setFormation([...f, id]);
   }
 
+  /** 出征中的英雄（由世界地图设置），不能参加塔防战斗 */
+  isBusy: (id: string) => boolean = () => false;
+
   battleInput(): HeroBattleInput[] {
-    return this.formation.map((id) => ({ hero_id: id, stats: this.stats(id), skillLevels: [...this.get(id)!.skills] as [number, number] }));
+    return this.formation.filter((id) => !this.isBusy(id)).map((id) => ({ hero_id: id, stats: this.stats(id), skillLevels: [...this.get(id)!.skills] as [number, number] }));
   }
 
   /** 战后经验：胜利 = 40 + 关卡序号×30，失败 20；每击杀 +3 */

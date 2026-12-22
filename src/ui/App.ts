@@ -2,7 +2,11 @@ import type Phaser from 'phaser';
 import { UIManager, pickTextFile } from './UIManager';
 import { buildTitleScreen, askLordName } from './screens/TitleScreen';
 import { HUD, type NavKey } from './panels/HUD';
-import { openSettings, openProfile, openComingSoon, openEvents } from './panels/Panels';
+import { openSettings, openProfile, openEvents } from './panels/Panels';
+import { openQuests } from './panels/QuestPanels';
+import { openNodeInfo, openMarches, showReport } from './panels/WorldPanels';
+import { QUEST_BY_ID } from '@/game/quests/data';
+import { NODE_BY_ID, REGION_BY_ID } from '@/game/world/data';
 import { CityPanels } from './panels/CityPanels';
 import { openResidents, openResourceDetail, showOfflineSummary } from './panels/EconomyPanels';
 import { BattleUI, openLevelInfo } from './panels/BattlePanels';
@@ -36,6 +40,17 @@ export class App {
     window.addEventListener('keydown', (e) => { if (e.key === 'Escape') void this.back(); });
     window.addEventListener('pk:update-available', () => this.offerUpdate());
     game.events.on('world.level', (id: string) => { if (this.hud && !this.ui.dialogs.size) openLevelInfo(this.ui, this.gm, id, () => void this.startBattle(id)); });
+    game.events.on('world.node', (id: string) => { if (this.hud && !this.ui.dialogs.size) openNodeInfo(this.ui, this.gm, id); });
+    gm.bus.on('quest.completed', ({ questId }) => { if (this.hud && this.router.current !== 'Battle') this.ui.toast(`任务完成：${QUEST_BY_ID[questId]?.title ?? questId}`, 'ok'); });
+    gm.bus.on('world.region', ({ region }) => { if (this.hud) this.ui.toast(`新区域解锁：${REGION_BY_ID[region].name}`, 'ok'); });
+    gm.bus.on('world.returned', ({ reportId }) => {
+      if (!this.hud || this.router.current === 'Battle') return;
+      const r = this.gm.world.reports.find((x) => x.id === reportId);
+      if (!r) return;
+      const n = NODE_BY_ID[r.target];
+      this.ui.toast(`部队从${n.name}返回：${r.kind === 'attack' ? (r.victory ? '胜利' : '失败') : r.kind === 'gather' ? '采集完成' : '探索完成'}`, r.kind === 'attack' && !r.victory ? 'error' : 'ok');
+      if (this.router.current === 'WorldMap' && r.kind === 'attack' && !this.ui.dialogs.size) showReport(this.ui, this.gm, r);
+    });
     gm.bus.on('save.failed', ({ error }) => this.ui.toast(`存档失败：${error}`, 'error'));
     gm.bus.on('offline.summary', (r) => { if (this.hud) showOfflineSummary(this.ui, this.gm, r); });
     gm.bus.on('building.built', ({ buildingId }) => { if (this.hud) this.ui.toast(`${getBuildingDef(buildingId).building_name}建造完成`, 'ok'); });
@@ -122,6 +137,7 @@ export class App {
         onQuest: () => this.onNav('quest'),
         onResource: (t) => openResourceDetail(this.ui, this.gm, t),
         onResidents: () => openResidents(this.ui, this.gm),
+        onMarches: () => openMarches(this.ui, this.gm),
       });
     }
     if (!this.city) this.city = new CityPanels(this.ui, this.gm, this.hud.el, () => this.cityScene());
@@ -154,7 +170,7 @@ export class App {
       }
       case 'hero': return void this.openHeroes();
       case 'tech': return openTech(this.ui, this.gm);
-      case 'quest': return openComingSoon(this.ui, '任务', 'nav_quest', 'Phase 7', ['30 个主线任务、20 个成就、每日任务', '由建造、战斗等游戏事件自动推进']);
+      case 'quest': return openQuests(this.ui, this.gm, this.gm.quests.claimable('main') ? 'main' : this.gm.quests.claimable('daily') ? 'daily' : this.gm.quests.claimable('side') ? 'side' : this.gm.quests.claimable('achievement') ? 'achievement' : 'main');
     }
   }
 

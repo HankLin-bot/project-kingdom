@@ -24,7 +24,15 @@ export interface GameEvents {
   'tech.completed': { techId: string; level: number };
   'military.changed': Record<string, never>;
   'military.trained': { type: string; count: number };
-  'battle.completed': { levelId: string; victory: boolean };
+  'battle.completed': { levelId: string; victory: boolean; kills?: number };
+  'item.crafted': { itemId: string };
+  'world.changed': Record<string, never>;
+  'world.region': { region: string };
+  'world.gathered': { node: string; amounts: Partial<Record<string, number>> };
+  'world.battle': { node: string; kind: string; victory: boolean; kills: number };
+  'world.explored': { node: string };
+  'world.returned': { reportId: string };
+  'quest.changed': Record<string, never>;
   'quest.completed': { questId: string };
   'save.completed': { at: number };
   'save.failed': { error: string };

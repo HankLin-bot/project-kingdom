@@ -12,6 +12,8 @@ import { BattleManager } from './BattleManager';
 import { TechManager } from './TechManager';
 import { MilitaryManager } from './MilitaryManager';
 import { HeroManager } from './HeroManager';
+import { WorldManager } from './WorldManager';
+import { QuestManager } from './QuestManager';
 
 export interface Settings { sfx: boolean; music: boolean }
 const SETTINGS_KEY = 'settings';
@@ -40,6 +42,8 @@ export class GameManager {
   battle!: BattleManager;
   heroes!: HeroManager;
   tech!: TechManager;
+  world!: WorldManager;
+  quests!: QuestManager;
   military!: MilitaryManager;
   /** 最近一次进入游戏时的离线结算（UI 用来弹出离线收益） */
   lastOffline: AdvanceResult | null = null;
@@ -156,9 +160,14 @@ export class GameManager {
     this.population = new PopulationManager(s, this.bus, changed);
     this.tech = new TechManager(s, this.bus, this.resources, changed);
     this.military = new MilitaryManager(s, this.bus, this.resources, changed);
-    this.time = new TimeManager(s, this.resources, this.buildings, this.tech, this.military);
     this.heroes = new HeroManager(s, this.bus, this.resources, changed);
-    this.battle = new BattleManager(s, this.bus, this.resources, () => { this.markDirty(); void this.saveNow(); }, this.heroes, this.military);
+    this.world = new WorldManager(s, this.bus, this.resources, this.military, this.heroes, changed);
+    this.time = new TimeManager(s, this.resources, this.buildings, this.tech, this.military, this.world);
+    this.battle = new BattleManager(s, this.bus, this.resources, () => { this.markDirty(); void this.saveNow(); }, this.heroes, this.military, this.world);
+    // 任务订阅游戏事件（先于离线结算，离线期间完成的事件也计入任务进度）
+    this.quests?.dispose();
+    this.quests = new QuestManager(s, this.bus, this.resources, this.heroes, this.military, changed);
+    this.quests.attach();
     // 离线收益结算（新游戏时为 0）
     this.lastOffline = this.time.advance(Date.now(), true);
     if (this.lastOffline.elapsedSec > 0 || this.lastOffline.anomaly) changed();

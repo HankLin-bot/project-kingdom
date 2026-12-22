@@ -3,8 +3,8 @@
 """
 import cairocffi as cairo, math, sys, os
 
-OUT = sys.argv[1]
-os.makedirs(OUT, exist_ok=True)
+OUT = sys.argv[1] if __name__ == '__main__' else None
+if OUT: os.makedirs(OUT, exist_ok=True)
 S = 128
 
 
@@ -325,6 +325,7 @@ def equipment_icons():
     for t, n in [(1, 'charm'), (2, 'silver_ring'), (3, 'crown_gem')]: eq_accessory(t, 'eq_' + n)
 
 
-for f in [wood, food, stone, iron, gold, gem, nav_build, nav_hero, nav_world, nav_tech, nav_quest, nav_city, ui_gear, ui_gift, ui_people, ui_queue, equipment_icons]:
-    f()
-print('done', len(os.listdir(OUT)))
+if __name__ == '__main__':
+    for f in [wood, food, stone, iron, gold, gem, nav_build, nav_hero, nav_world, nav_tech, nav_quest, nav_city, ui_gear, ui_gift, ui_people, ui_queue, equipment_icons]:
+        f()
+    print('done', len(os.listdir(OUT)))

@@ -1,0 +1,405 @@
+{
+ "home": {
+  "x": 1200,
+  "y": 1720
+ },
+ "regions": [
+  {
+   "id": "home",
+   "name": "王国领地",
+   "unlock": null,
+   "x": 1200,
+   "y": 1660,
+   "rx": 430,
+   "ry": 170,
+   "color": "#8fbf5d"
+  },
+  {
+   "id": "plains",
+   "name": "翡翠平原",
+   "unlock": "L1",
+   "x": 1000,
+   "y": 1380,
+   "rx": 480,
+   "ry": 200,
+   "color": "#9fcf6d"
+  },
+  {
+   "id": "forest",
+   "name": "暗影森林",
+   "unlock": "L3",
+   "x": 1460,
+   "y": 1000,
+   "rx": 480,
+   "ry": 230,
+   "color": "#3f7a3a"
+  },
+  {
+   "id": "canyon",
+   "name": "赤岩峡谷",
+   "unlock": "L6",
+   "x": 1000,
+   "y": 560,
+   "rx": 520,
+   "ry": 260,
+   "color": "#c8784a"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "r_wood1",
+   "name": "林场",
+   "kind": "resource",
+   "region": "home",
+   "x": 930,
+   "y": 1700,
+   "resource": "wood",
+   "amount": 600,
+   "work_sec": 60,
+   "respawn_min": 20
+  },
+  {
+   "id": "r_food1",
+   "name": "麦田",
+   "kind": "resource",
+   "region": "home",
+   "x": 1480,
+   "y": 1690,
+   "resource": "food",
+   "amount": 600,
+   "work_sec": 60,
+   "respawn_min": 20
+  },
+  {
+   "id": "r_stone1",
+   "name": "碎石坡",
+   "kind": "resource",
+   "region": "plains",
+   "x": 760,
+   "y": 1420,
+   "resource": "stone",
+   "amount": 900,
+   "work_sec": 90,
+   "respawn_min": 30
+  },
+  {
+   "id": "r_wood2",
+   "name": "橡树林",
+   "kind": "resource",
+   "region": "plains",
+   "x": 1340,
+   "y": 1460,
+   "resource": "wood",
+   "amount": 1200,
+   "work_sec": 90,
+   "respawn_min": 30
+  },
+  {
+   "id": "r_gold1",
+   "name": "小金矿",
+   "kind": "resource",
+   "region": "plains",
+   "x": 820,
+   "y": 1280,
+   "resource": "gold",
+   "amount": 500,
+   "work_sec": 120,
+   "respawn_min": 40
+  },
+  {
+   "id": "r_iron1",
+   "name": "铁矿脉",
+   "kind": "resource",
+   "region": "forest",
+   "x": 1700,
+   "y": 1100,
+   "resource": "iron",
+   "amount": 450,
+   "work_sec": 120,
+   "respawn_min": 40
+  },
+  {
+   "id": "r_wood3",
+   "name": "古木林",
+   "kind": "resource",
+   "region": "forest",
+   "x": 1220,
+   "y": 1040,
+   "resource": "wood",
+   "amount": 2000,
+   "work_sec": 120,
+   "respawn_min": 40
+  },
+  {
+   "id": "r_food2",
+   "name": "蘑菇谷",
+   "kind": "resource",
+   "region": "forest",
+   "x": 1640,
+   "y": 860,
+   "resource": "food",
+   "amount": 1600,
+   "work_sec": 120,
+   "respawn_min": 40
+  },
+  {
+   "id": "r_iron2",
+   "name": "赤铁矿",
+   "kind": "resource",
+   "region": "canyon",
+   "x": 700,
+   "y": 640,
+   "resource": "iron",
+   "amount": 900,
+   "work_sec": 150,
+   "respawn_min": 60
+  },
+  {
+   "id": "r_gold2",
+   "name": "沙金河",
+   "kind": "resource",
+   "region": "canyon",
+   "x": 1340,
+   "y": 640,
+   "resource": "gold",
+   "amount": 1200,
+   "work_sec": 150,
+   "respawn_min": 60
+  },
+  {
+   "id": "r_stone2",
+   "name": "岩石场",
+   "kind": "resource",
+   "region": "canyon",
+   "x": 840,
+   "y": 820,
+   "resource": "stone",
+   "amount": 2000,
+   "work_sec": 150,
+   "respawn_min": 60
+  },
+  {
+   "id": "m1",
+   "name": "哥布林营地",
+   "kind": "monster",
+   "region": "plains",
+   "x": 1380,
+   "y": 1600,
+   "power": 140,
+   "reward": {
+    "wood": 200,
+    "food": 200,
+    "gold": 60
+   },
+   "respawn_min": 20,
+   "drop": null
+  },
+  {
+   "id": "m2",
+   "name": "狼人巢穴",
+   "kind": "monster",
+   "region": "plains",
+   "x": 720,
+   "y": 1560,
+   "power": 260,
+   "reward": {
+    "wood": 300,
+    "stone": 200,
+    "gold": 100
+   },
+   "respawn_min": 20,
+   "drop": null
+  },
+  {
+   "id": "m3",
+   "name": "蜘蛛洞",
+   "kind": "monster",
+   "region": "forest",
+   "x": 1760,
+   "y": 1260,
+   "power": 420,
+   "reward": {
+    "food": 400,
+    "iron": 60,
+    "gold": 150
+   },
+   "respawn_min": 25,
+   "drop": null
+  },
+  {
+   "id": "m4",
+   "name": "树精林",
+   "kind": "monster",
+   "region": "forest",
+   "x": 1180,
+   "y": 900,
+   "power": 600,
+   "reward": {
+    "wood": 600,
+    "iron": 80,
+    "gold": 200
+   },
+   "respawn_min": 25,
+   "drop": null
+  },
+  {
+   "id": "m5",
+   "name": "石像鬼崖",
+   "kind": "monster",
+   "region": "canyon",
+   "x": 1440,
+   "y": 760,
+   "power": 950,
+   "reward": {
+    "stone": 600,
+    "iron": 120,
+    "gold": 300
+   },
+   "respawn_min": 30,
+   "drop": null
+  },
+  {
+   "id": "rb1",
+   "name": "叛军营寨",
+   "kind": "rebel",
+   "region": "forest",
+   "x": 1560,
+   "y": 1160,
+   "power": 720,
+   "reward": {
+    "gold": 400,
+    "iron": 100,
+    "gem": 5
+   },
+   "respawn_min": 60,
+   "drop": null
+  },
+  {
+   "id": "rb2",
+   "name": "叛军要塞",
+   "kind": "rebel",
+   "region": "canyon",
+   "x": 640,
+   "y": 480,
+   "power": 1300,
+   "reward": {
+    "gold": 700,
+    "iron": 200,
+    "gem": 10
+   },
+   "respawn_min": 60,
+   "drop": null
+  },
+  {
+   "id": "e1",
+   "name": "黑铁骑士",
+   "kind": "elite",
+   "region": "forest",
+   "x": 1820,
+   "y": 960,
+   "power": 1050,
+   "reward": {
+    "gold": 500,
+    "gem": 15
+   },
+   "respawn_min": 120,
+   "drop": "chainmail"
+  },
+  {
+   "id": "e2",
+   "name": "巨魔酋长",
+   "kind": "elite",
+   "region": "canyon",
+   "x": 960,
+   "y": 380,
+   "power": 1700,
+   "reward": {
+    "gold": 800,
+    "gem": 20
+   },
+   "respawn_min": 120,
+   "drop": "silver_ring"
+  },
+  {
+   "id": "b1",
+   "name": "峡谷魔王",
+   "kind": "boss",
+   "region": "canyon",
+   "x": 1420,
+   "y": 330,
+   "power": 2600,
+   "reward": {
+    "gold": 2000,
+    "iron": 400,
+    "gem": 100
+   },
+   "respawn_min": null,
+   "drop": "crown_gem"
+  },
+  {
+   "id": "s1",
+   "name": "古代遗迹",
+   "kind": "ruins",
+   "region": "plains",
+   "x": 600,
+   "y": 1300,
+   "work_sec": 120,
+   "reward": {
+    "gem": 30,
+    "gold": 300
+   },
+   "desc": "残破的石柱间也许埋着先王的宝藏",
+   "heal_wounded": false
+  },
+  {
+   "id": "s2",
+   "name": "精灵泉",
+   "kind": "ruins",
+   "region": "forest",
+   "x": 1880,
+   "y": 1120,
+   "work_sec": 180,
+   "reward": {
+    "gem": 30,
+    "food": 800
+   },
+   "desc": "泉水能治愈所有伤兵",
+   "heal_wounded": true
+  },
+  {
+   "id": "s3",
+   "name": "龙骨坑",
+   "kind": "ruins",
+   "region": "canyon",
+   "x": 560,
+   "y": 780,
+   "work_sec": 240,
+   "reward": {
+    "gem": 50,
+    "iron": 300
+   },
+   "desc": "传说中巨龙倒下的地方",
+   "heal_wounded": false
+  }
+ ],
+ "march": {
+  "px_per_sec": 9,
+  "base_speed": 1.2,
+  "max_marches": 2,
+  "max_marches_castle5": 3,
+  "carry": {
+   "infantry": 40,
+   "archer": 30,
+   "cavalry": 70,
+   "hero": 100
+  }
+ },
+ "kind_names": {
+  "resource": "资源点",
+  "monster": "野怪营地",
+  "rebel": "叛军营地",
+  "elite": "精英敌人",
+  "boss": "首领",
+  "ruins": "特殊区域"
+ }
+}

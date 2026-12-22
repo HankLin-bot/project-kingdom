@@ -1,0 +1,989 @@
+{
+ "daily_count": 5,
+ "quests": [
+  {
+   "id": "main_01",
+   "type": "main",
+   "category": "building",
+   "title": "建造一座采石场",
+   "cond": {
+    "kind": "building_count",
+    "building": "quarry",
+    "count": 1
+   },
+   "reward": {
+    "stone": 120,
+    "gold": 50
+   }
+  },
+  {
+   "id": "main_02",
+   "type": "main",
+   "category": "building",
+   "title": "建造第 3 座民居",
+   "cond": {
+    "kind": "building_count",
+    "building": "house",
+    "count": 3
+   },
+   "reward": {
+    "wood": 200,
+    "food": 100
+   }
+  },
+  {
+   "id": "main_03",
+   "type": "main",
+   "category": "building",
+   "title": "建造市政厅",
+   "cond": {
+    "kind": "building_count",
+    "building": "town_hall",
+    "count": 1
+   },
+   "reward": {
+    "gold": 150,
+    "gem": 5
+   }
+  },
+  {
+   "id": "main_04",
+   "type": "main",
+   "category": "battle",
+   "title": "通过战役第 1 关",
+   "cond": {
+    "kind": "level_clear",
+    "level": "L1"
+   },
+   "reward": {
+    "gold": 100,
+    "gem": 10
+   }
+  },
+  {
+   "id": "main_05",
+   "type": "main",
+   "category": "building",
+   "title": "城堡升到 2 级",
+   "cond": {
+    "kind": "building_level",
+    "building": "castle",
+    "level": 2
+   },
+   "reward": {
+    "wood": 300,
+    "stone": 200,
+    "gem": 10
+   }
+  },
+  {
+   "id": "main_06",
+   "type": "main",
+   "category": "building",
+   "title": "把农场升到 2 级",
+   "cond": {
+    "kind": "building_level",
+    "building": "farm",
+    "level": 2
+   },
+   "reward": {
+    "wood": 150,
+    "food": 150
+   }
+  },
+  {
+   "id": "main_07",
+   "type": "main",
+   "category": "building",
+   "title": "建造仓库",
+   "cond": {
+    "kind": "building_count",
+    "building": "warehouse",
+    "count": 1
+   },
+   "reward": {
+    "wood": 200,
+    "stone": 150
+   }
+  },
+  {
+   "id": "main_08",
+   "type": "main",
+   "category": "hero",
+   "title": "建造英雄大厅",
+   "cond": {
+    "kind": "building_count",
+    "building": "hero_hall",
+    "count": 1
+   },
+   "reward": {
+    "gold": 300
+   }
+  },
+  {
+   "id": "main_09",
+   "type": "main",
+   "category": "battle",
+   "title": "通过战役第 2 关",
+   "cond": {
+    "kind": "level_clear",
+    "level": "L2"
+   },
+   "reward": {
+    "gold": 200,
+    "gem": 10
+   }
+  },
+  {
+   "id": "main_10",
+   "type": "main",
+   "category": "hero",
+   "title": "招募第 2 名英雄",
+   "cond": {
+    "kind": "heroes",
+    "count": 2
+   },
+   "reward": {
+    "food": 300,
+    "gold": 200
+   }
+  },
+  {
+   "id": "main_11",
+   "type": "main",
+   "category": "military",
+   "title": "建造兵营",
+   "cond": {
+    "kind": "building_count",
+    "building": "barracks",
+    "count": 1
+   },
+   "reward": {
+    "food": 300,
+    "wood": 200
+   }
+  },
+  {
+   "id": "main_12",
+   "type": "main",
+   "category": "military",
+   "title": "训练 10 名士兵",
+   "cond": {
+    "kind": "counter",
+    "counter": "trained",
+    "count": 10
+   },
+   "reward": {
+    "food": 300,
+    "iron": 50
+   }
+  },
+  {
+   "id": "main_13",
+   "type": "main",
+   "category": "collect",
+   "title": "在世界地图采集一次资源",
+   "cond": {
+    "kind": "counter",
+    "counter": "gathers",
+    "count": 1
+   },
+   "reward": {
+    "gold": 200,
+    "gem": 5
+   }
+  },
+  {
+   "id": "main_14",
+   "type": "main",
+   "category": "battle",
+   "title": "击败 1 个野怪营地",
+   "cond": {
+    "kind": "counter",
+    "counter": "monsters",
+    "count": 1
+   },
+   "reward": {
+    "iron": 80,
+    "gem": 10
+   }
+  },
+  {
+   "id": "main_15",
+   "type": "main",
+   "category": "building",
+   "title": "城堡升到 3 级",
+   "cond": {
+    "kind": "building_level",
+    "building": "castle",
+    "level": 3
+   },
+   "reward": {
+    "stone": 400,
+    "iron": 80,
+    "gem": 15
+   }
+  },
+  {
+   "id": "main_16",
+   "type": "main",
+   "category": "tech",
+   "title": "建造学院",
+   "cond": {
+    "kind": "building_count",
+    "building": "academy",
+    "count": 1
+   },
+   "reward": {
+    "gold": 300
+   }
+  },
+  {
+   "id": "main_17",
+   "type": "main",
+   "category": "tech",
+   "title": "完成 3 次科技研究",
+   "cond": {
+    "kind": "counter",
+    "counter": "researched",
+    "count": 3
+   },
+   "reward": {
+    "gold": 300,
+    "gem": 10
+   }
+  },
+  {
+   "id": "main_18",
+   "type": "main",
+   "category": "battle",
+   "title": "通过战役第 3 关（解锁暗影森林）",
+   "cond": {
+    "kind": "level_clear",
+    "level": "L3"
+   },
+   "reward": {
+    "gold": 300,
+    "gem": 15
+   }
+  },
+  {
+   "id": "main_19",
+   "type": "main",
+   "category": "hero",
+   "title": "建造铁匠铺",
+   "cond": {
+    "kind": "building_count",
+    "building": "blacksmith",
+    "count": 1
+   },
+   "reward": {
+    "iron": 120
+   }
+  },
+  {
+   "id": "main_20",
+   "type": "main",
+   "category": "hero",
+   "title": "打造 1 件装备",
+   "cond": {
+    "kind": "counter",
+    "counter": "crafted",
+    "count": 1
+   },
+   "reward": {
+    "gold": 300,
+    "gem": 10
+   }
+  },
+  {
+   "id": "main_21",
+   "type": "main",
+   "category": "hero",
+   "title": "任意英雄达到 10 级",
+   "cond": {
+    "kind": "hero_level",
+    "count": 10
+   },
+   "reward": {
+    "gold": 400,
+    "gem": 15
+   }
+  },
+  {
+   "id": "main_22",
+   "type": "main",
+   "category": "collect",
+   "title": "在世界地图累计采集 3000 资源",
+   "cond": {
+    "kind": "counter",
+    "counter": "gathered",
+    "count": 3000
+   },
+   "reward": {
+    "gold": 400,
+    "gem": 15
+   }
+  },
+  {
+   "id": "main_23",
+   "type": "main",
+   "category": "battle",
+   "title": "通过战役第 5 关",
+   "cond": {
+    "kind": "level_clear",
+    "level": "L5"
+   },
+   "reward": {
+    "gold": 500,
+    "gem": 20
+   }
+  },
+  {
+   "id": "main_24",
+   "type": "main",
+   "category": "battle",
+   "title": "击败 1 个叛军营地",
+   "cond": {
+    "kind": "counter",
+    "counter": "rebels",
+    "count": 1
+   },
+   "reward": {
+    "iron": 200,
+    "gem": 20
+   }
+  },
+  {
+   "id": "main_25",
+   "type": "main",
+   "category": "building",
+   "title": "城堡升到 5 级",
+   "cond": {
+    "kind": "building_level",
+    "building": "castle",
+    "level": 5
+   },
+   "reward": {
+    "stone": 800,
+    "iron": 200,
+    "gem": 30
+   }
+  },
+  {
+   "id": "main_26",
+   "type": "main",
+   "category": "building",
+   "title": "居民达到 25 人",
+   "cond": {
+    "kind": "residents",
+    "count": 25
+   },
+   "reward": {
+    "food": 800,
+    "gem": 20
+   }
+  },
+  {
+   "id": "main_27",
+   "type": "main",
+   "category": "battle",
+   "title": "通过战役第 7 关",
+   "cond": {
+    "kind": "level_clear",
+    "level": "L7"
+   },
+   "reward": {
+    "gold": 800,
+    "gem": 30
+   }
+  },
+  {
+   "id": "main_28",
+   "type": "main",
+   "category": "battle",
+   "title": "击败 1 个精英敌人",
+   "cond": {
+    "kind": "counter",
+    "counter": "elites",
+    "count": 1
+   },
+   "reward": {
+    "gold": 800,
+    "gem": 30
+   }
+  },
+  {
+   "id": "main_29",
+   "type": "main",
+   "category": "battle",
+   "title": "通过战役第 10 关",
+   "cond": {
+    "kind": "level_clear",
+    "level": "L10"
+   },
+   "reward": {
+    "gold": 1500,
+    "gem": 50
+   }
+  },
+  {
+   "id": "main_30",
+   "type": "main",
+   "category": "battle",
+   "title": "击败峡谷魔王",
+   "cond": {
+    "kind": "counter",
+    "counter": "bosses",
+    "count": 1
+   },
+   "reward": {
+    "gold": 3000,
+    "gem": 100
+   }
+  },
+  {
+   "id": "side_01",
+   "type": "side",
+   "category": "collect",
+   "title": "探索一处特殊区域",
+   "cond": {
+    "kind": "counter",
+    "counter": "explored",
+    "count": 1
+   },
+   "reward": {
+    "gem": 20
+   },
+   "after": 13
+  },
+  {
+   "id": "side_02",
+   "type": "side",
+   "category": "battle",
+   "title": "击败 5 个野怪营地",
+   "cond": {
+    "kind": "counter",
+    "counter": "monsters",
+    "count": 5
+   },
+   "reward": {
+    "gold": 500,
+    "gem": 15
+   },
+   "after": 14
+  },
+  {
+   "id": "side_03",
+   "type": "side",
+   "category": "battle",
+   "title": "累计获得 15 颗战役星",
+   "cond": {
+    "kind": "stars",
+    "count": 15
+   },
+   "reward": {
+    "gem": 30
+   },
+   "after": 9
+  },
+  {
+   "id": "side_04",
+   "type": "side",
+   "category": "tech",
+   "title": "完成 10 次科技研究",
+   "cond": {
+    "kind": "counter",
+    "counter": "researched",
+    "count": 10
+   },
+   "reward": {
+    "gold": 600,
+    "gem": 20
+   },
+   "after": 17
+  },
+  {
+   "id": "side_05",
+   "type": "side",
+   "category": "military",
+   "title": "拥有 30 名健康士兵",
+   "cond": {
+    "kind": "soldiers",
+    "count": 30
+   },
+   "reward": {
+    "food": 600,
+    "gem": 15
+   },
+   "after": 12
+  },
+  {
+   "id": "side_06",
+   "type": "side",
+   "category": "building",
+   "title": "建造 4 座箭塔",
+   "cond": {
+    "kind": "building_count",
+    "building": "arrow_tower",
+    "count": 4
+   },
+   "reward": {
+    "stone": 400,
+    "gem": 10
+   },
+   "after": 6
+  },
+  {
+   "id": "side_07",
+   "type": "side",
+   "category": "building",
+   "title": "升级建筑 20 次",
+   "cond": {
+    "kind": "counter",
+    "counter": "upgrades",
+    "count": 20
+   },
+   "reward": {
+    "gold": 500,
+    "gem": 15
+   },
+   "after": 6
+  },
+  {
+   "id": "side_08",
+   "type": "side",
+   "category": "hero",
+   "title": "拥有 4 名英雄",
+   "cond": {
+    "kind": "heroes",
+    "count": 4
+   },
+   "reward": {
+    "gold": 800,
+    "gem": 20
+   },
+   "after": 10
+  },
+  {
+   "id": "side_09",
+   "type": "side",
+   "category": "collect",
+   "title": "在世界地图采集 500 铁矿",
+   "cond": {
+    "kind": "counter",
+    "counter": "gathered_iron",
+    "count": 500
+   },
+   "reward": {
+    "iron": 300,
+    "gem": 15
+   },
+   "after": 18
+  },
+  {
+   "id": "side_10",
+   "type": "side",
+   "category": "collect",
+   "title": "解锁赤岩峡谷",
+   "cond": {
+    "kind": "region",
+    "region": "canyon"
+   },
+   "reward": {
+    "gold": 600,
+    "gem": 20
+   },
+   "after": 18
+  },
+  {
+   "id": "ach_01",
+   "type": "achievement",
+   "category": "battle",
+   "title": "初露锋芒：击败 100 个敌人",
+   "cond": {
+    "kind": "counter",
+    "counter": "kills",
+    "count": 100
+   },
+   "reward": {
+    "gem": 10
+   }
+  },
+  {
+   "id": "ach_02",
+   "type": "achievement",
+   "category": "battle",
+   "title": "百战老兵：击败 1000 个敌人",
+   "cond": {
+    "kind": "counter",
+    "counter": "kills",
+    "count": 1000
+   },
+   "reward": {
+    "gem": 30
+   }
+  },
+  {
+   "id": "ach_03",
+   "type": "achievement",
+   "category": "battle",
+   "title": "传奇统帅：击败 5000 个敌人",
+   "cond": {
+    "kind": "counter",
+    "counter": "kills",
+    "count": 5000
+   },
+   "reward": {
+    "gem": 80
+   }
+  },
+  {
+   "id": "ach_04",
+   "type": "achievement",
+   "category": "battle",
+   "title": "常胜将军：赢得 10 场塔防战斗",
+   "cond": {
+    "kind": "counter",
+    "counter": "battles_won",
+    "count": 10
+   },
+   "reward": {
+    "gem": 15
+   }
+  },
+  {
+   "id": "ach_05",
+   "type": "achievement",
+   "category": "battle",
+   "title": "战无不胜：赢得 50 场塔防战斗",
+   "cond": {
+    "kind": "counter",
+    "counter": "battles_won",
+    "count": 50
+   },
+   "reward": {
+    "gem": 40
+   }
+  },
+  {
+   "id": "ach_06",
+   "type": "achievement",
+   "category": "battle",
+   "title": "完美防守：30 颗战役星（全部三星）",
+   "cond": {
+    "kind": "stars",
+    "count": 30
+   },
+   "reward": {
+    "gem": 60
+   }
+  },
+  {
+   "id": "ach_07",
+   "type": "achievement",
+   "category": "battle",
+   "title": "猎手：击败 20 个野怪营地",
+   "cond": {
+    "kind": "counter",
+    "counter": "monsters",
+    "count": 20
+   },
+   "reward": {
+    "gem": 30
+   }
+  },
+  {
+   "id": "ach_08",
+   "type": "achievement",
+   "category": "battle",
+   "title": "屠魔者：击败 5 个精英敌人",
+   "cond": {
+    "kind": "counter",
+    "counter": "elites",
+    "count": 5
+   },
+   "reward": {
+    "gem": 40
+   }
+  },
+  {
+   "id": "ach_09",
+   "type": "achievement",
+   "category": "collect",
+   "title": "勤劳的王国：世界地图采集 10000 资源",
+   "cond": {
+    "kind": "counter",
+    "counter": "gathered",
+    "count": 10000
+   },
+   "reward": {
+    "gem": 20
+   }
+  },
+  {
+   "id": "ach_10",
+   "type": "achievement",
+   "category": "collect",
+   "title": "富甲一方：世界地图采集 50000 资源",
+   "cond": {
+    "kind": "counter",
+    "counter": "gathered",
+    "count": 50000
+   },
+   "reward": {
+    "gem": 50
+   }
+  },
+  {
+   "id": "ach_11",
+   "type": "achievement",
+   "category": "collect",
+   "title": "探险家：探索全部 3 处特殊区域",
+   "cond": {
+    "kind": "counter",
+    "counter": "explored",
+    "count": 3
+   },
+   "reward": {
+    "gem": 30
+   }
+  },
+  {
+   "id": "ach_12",
+   "type": "achievement",
+   "category": "military",
+   "title": "练兵有方：累计训练 100 名士兵",
+   "cond": {
+    "kind": "counter",
+    "counter": "trained",
+    "count": 100
+   },
+   "reward": {
+    "gem": 20
+   }
+  },
+  {
+   "id": "ach_13",
+   "type": "achievement",
+   "category": "military",
+   "title": "王国之盾：王国总战力达到 5000",
+   "cond": {
+    "kind": "power",
+    "count": 5000
+   },
+   "reward": {
+    "gem": 50
+   }
+  },
+  {
+   "id": "ach_14",
+   "type": "achievement",
+   "category": "tech",
+   "title": "博学：科技总等级达到 30",
+   "cond": {
+    "kind": "tech_total",
+    "count": 30
+   },
+   "reward": {
+    "gem": 40
+   }
+  },
+  {
+   "id": "ach_15",
+   "type": "achievement",
+   "category": "hero",
+   "title": "群英荟萃：拥有全部 6 名英雄",
+   "cond": {
+    "kind": "heroes",
+    "count": 6
+   },
+   "reward": {
+    "gem": 50
+   }
+  },
+  {
+   "id": "ach_16",
+   "type": "achievement",
+   "category": "hero",
+   "title": "传奇英雄：任意英雄达到 30 级",
+   "cond": {
+    "kind": "hero_level",
+    "count": 30
+   },
+   "reward": {
+    "gem": 40
+   }
+  },
+  {
+   "id": "ach_17",
+   "type": "achievement",
+   "category": "hero",
+   "title": "工匠：打造 5 件装备",
+   "cond": {
+    "kind": "counter",
+    "counter": "crafted",
+    "count": 5
+   },
+   "reward": {
+    "gem": 20
+   }
+  },
+  {
+   "id": "ach_18",
+   "type": "achievement",
+   "category": "building",
+   "title": "王都：城堡升到 10 级",
+   "cond": {
+    "kind": "building_level",
+    "building": "castle",
+    "level": 10
+   },
+   "reward": {
+    "gem": 100
+   }
+  },
+  {
+   "id": "ach_19",
+   "type": "achievement",
+   "category": "building",
+   "title": "人丁兴旺：居民达到 50 人",
+   "cond": {
+    "kind": "residents",
+    "count": 50
+   },
+   "reward": {
+    "gem": 40
+   }
+  },
+  {
+   "id": "ach_20",
+   "type": "achievement",
+   "category": "building",
+   "title": "大兴土木：升级建筑 100 次",
+   "cond": {
+    "kind": "counter",
+    "counter": "upgrades",
+    "count": 100
+   },
+   "reward": {
+    "gem": 40
+   }
+  },
+  {
+   "id": "daily_01",
+   "type": "daily",
+   "category": "building",
+   "title": "每日登录",
+   "cond": {
+    "kind": "counter",
+    "counter": "logins",
+    "count": 1
+   },
+   "reward": {
+    "gold": 100
+   }
+  },
+  {
+   "id": "daily_02",
+   "type": "daily",
+   "category": "battle",
+   "title": "赢得 1 场塔防战斗",
+   "cond": {
+    "kind": "counter",
+    "counter": "battles_won",
+    "count": 1
+   },
+   "reward": {
+    "gold": 150,
+    "gem": 3
+   }
+  },
+  {
+   "id": "daily_03",
+   "type": "daily",
+   "category": "building",
+   "title": "升级 1 次建筑",
+   "cond": {
+    "kind": "counter",
+    "counter": "upgrades",
+    "count": 1
+   },
+   "reward": {
+    "wood": 200,
+    "stone": 100
+   }
+  },
+  {
+   "id": "daily_04",
+   "type": "daily",
+   "category": "military",
+   "title": "训练 5 名士兵",
+   "cond": {
+    "kind": "counter",
+    "counter": "trained",
+    "count": 5
+   },
+   "reward": {
+    "food": 200
+   }
+  },
+  {
+   "id": "daily_05",
+   "type": "daily",
+   "category": "collect",
+   "title": "在世界地图采集 1 次",
+   "cond": {
+    "kind": "counter",
+    "counter": "gathers",
+    "count": 1
+   },
+   "reward": {
+    "gold": 150
+   }
+  },
+  {
+   "id": "daily_06",
+   "type": "daily",
+   "category": "battle",
+   "title": "击败 1 个野怪营地",
+   "cond": {
+    "kind": "counter",
+    "counter": "monsters",
+    "count": 1
+   },
+   "reward": {
+    "gem": 5
+   }
+  },
+  {
+   "id": "daily_07",
+   "type": "daily",
+   "category": "tech",
+   "title": "完成 1 次科技研究",
+   "cond": {
+    "kind": "counter",
+    "counter": "researched",
+    "count": 1
+   },
+   "reward": {
+    "gold": 150,
+    "gem": 2
+   }
+  },
+  {
+   "id": "daily_08",
+   "type": "daily",
+   "category": "battle",
+   "title": "击败 50 个敌人",
+   "cond": {
+    "kind": "counter",
+    "counter": "kills",
+    "count": 50
+   },
+   "reward": {
+    "gold": 200
+   }
+  }
+ ]
+}

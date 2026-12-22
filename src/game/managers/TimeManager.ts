@@ -4,6 +4,7 @@ import type { ResourceManager } from './ResourceManager';
 import type { BuildingManager } from './BuildingManager';
 import type { TechManager } from './TechManager';
 import type { MilitaryManager } from './MilitaryManager';
+import type { WorldManager } from './WorldManager';
 import { techEffects } from '@/game/tech/effects';
 import { TECH_BY_ID } from '@/game/tech/data';
 import { SOLDIER_BY_ID } from '@/game/military/data';
@@ -28,6 +29,8 @@ export interface AdvanceResult {
   trained: string[];
   /** 恢复的伤兵 */
   healed: number;
+  /** 返回的出征部队 */
+  marches: number;
 }
 
 /**
@@ -38,7 +41,7 @@ export class TimeManager {
   private pending: Partial<Record<ResourceType, number>> = {};
   private pendingSince = 0;
 
-  constructor(private state: GameState, private rm: ResourceManager, private bm: BuildingManager, private tech?: TechManager, private military?: MilitaryManager) {}
+  constructor(private state: GameState, private rm: ResourceManager, private bm: BuildingManager, private tech?: TechManager, private military?: MilitaryManager, private world?: WorldManager) {}
 
   get offlineCapSec() { return (ECON.offline_cap_hours + techEffects(this.state).offlineHours) * 3600; }
 
@@ -47,7 +50,7 @@ export class TimeManager {
     const r: AdvanceResult = {
       elapsedSec: 0, simulatedSec: 0, capped: false, anomaly: false,
       gained: { wood: 0, food: 0, stone: 0, iron: 0, gold: 0, gem: 0 }, foodEaten: 0, starving: false, arrived: [], completed: [], fellSick: 0,
-      researched: [], trained: [], healed: 0,
+      researched: [], trained: [], healed: 0, marches: 0,
     };
     const from = s.last_tick_time || now;
     if (now < from - ECON.time_anomaly_tolerance_sec * 1000) {
@@ -66,7 +69,7 @@ export class TimeManager {
     while (t < end) {
       // 分段：最长一个步长，且在建筑完工时切开（完工后的新等级从完工时刻开始生效）
       let stepEnd = Math.min(end, t + ECON.simulation_step_sec * 1000);
-      for (const nc of [this.bm.nextCompletion(t), this.tech?.nextCompletion(t), this.military?.nextCompletion(t)]) if (nc != null && nc < stepEnd) stepEnd = nc;
+      for (const nc of [this.bm.nextCompletion(t), this.tech?.nextCompletion(t), this.military?.nextCompletion(t), this.world?.nextCompletion(t)]) if (nc != null && nc < stepEnd) stepEnd = nc;
       // 也在新居民到来时切开：新居民从到来时刻开始吃粮和工作，与在线逐秒结算一致
       if (s.residents.length < populationCap(s)) {
         const left = Math.max(1, ECON.resident_arrival_sec - s.arrival_progress) * 1000;
@@ -96,6 +99,7 @@ export class TimeManager {
     r.completed.push(...this.bm.tick(t));
     for (const x of this.tech?.tick(t) ?? []) r.researched.push(`${TECH_BY_ID[x.tech_id].name} ${x.level} 级`);
     for (const x of this.military?.tick(t) ?? []) r.trained.push(`${SOLDIER_BY_ID[x.type].name} ×${x.count}`);
+    if (this.world) r.marches += this.world.tick(t);
   }
 
   /** 在线生产每分钟汇总记一条资源记录，避免每秒刷屏 */

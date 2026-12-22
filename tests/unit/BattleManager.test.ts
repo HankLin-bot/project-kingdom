@@ -36,7 +36,7 @@ describe('BattleManager', () => {
     expect(r.rewards.gem).toBe(5);
     expect(s.battle_progress.levels.L1.stars).toBe(sim.stars);
     expect(bm.status('L2').unlocked).toBe(true);
-    expect(done).toEqual([{ levelId: 'L1', victory: true }]);
+    expect(done).toEqual([expect.objectContaining({ levelId: 'L1', victory: true })]);
     // 再打一次只有重复奖励
     const r2 = bm.finish(AutoPlayer.play(bm.start('L1', 6)));
     expect(r2.firstClear).toBe(false);

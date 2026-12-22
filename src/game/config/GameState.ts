@@ -5,7 +5,7 @@
 import mainCity from '@/data/maps/main_city.json';
 import type { HeroState, ItemInstance } from '@/game/heroes/stats';
 
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 export type ResourceType = 'wood' | 'food' | 'stone' | 'iron' | 'gold' | 'gem';
 
@@ -46,6 +46,54 @@ const army = (n = 0): ArmyCount => ({ infantry: n, archer: n, cavalry: n });
 export function newMilitary(): MilitaryState {
   return { soldiers: army(), wounded: army(), levels: army(1), squad: army(), training: null, heal_progress: 0, stats: { trained: 0, lost: 0, healed: 0 } };
 }
+
+export interface WorldNodeState {
+  /** 资源点剩余储量 */
+  remaining?: number;
+  /** 被击败/采空后恢复的时间戳 */
+  respawnAt?: number | null;
+  /** 击败次数 */
+  defeated?: number;
+  /** 特殊区域/首领：已完成（不再出现） */
+  done?: boolean;
+}
+export type MarchKind = 'gather' | 'attack' | 'explore';
+export interface March {
+  id: string; kind: MarchKind; target: string;
+  troops: ArmyCount; heroes: string[];
+  start: number; arrive: number; end: number;
+  /** 到达后已结算 */
+  resolved: boolean;
+  reportId?: string;
+}
+export interface WorldReport {
+  id: string; t: number; target: string; kind: MarchKind;
+  victory?: boolean; ourPower?: number; enemyPower?: number;
+  dead: ArmyCount; wounded: ArmyCount;
+  rewards: Partial<Record<ResourceType, number>>;
+  overflow: Partial<Record<ResourceType, number>>;
+  item?: string | null;
+  heroXp: Array<{ heroId: string; xp: number }>;
+  note?: string;
+  /** 部队已返回、奖励已入库 */
+  delivered: boolean;
+}
+export interface WorldState {
+  unlockedRegions: string[];
+  nodes: Record<string, WorldNodeState>;
+  marches: March[];
+  reports: WorldReport[];
+  seq: number;
+}
+export function newWorldState(): WorldState { return { unlockedRegions: ['home'], nodes: {}, marches: [], reports: [], seq: 0 }; }
+
+export interface QuestState {
+  counters: Record<string, number>;
+  done: string[];
+  claimed: string[];
+  daily: { day: string; baseline: Record<string, number>; ids: string[]; claimed: string[] };
+}
+export function newQuestState(): QuestState { return { counters: {}, done: [], claimed: [], daily: { day: '', baseline: {}, ids: [], claimed: [] } }; }
 
 /** 起始英雄：艾琳 */
 export function starterHeroes(): HeroState[] {
@@ -117,8 +165,10 @@ export interface GameState {
   research: { tech_id: string; level: number; start: number; end: number } | null;
   /** v6：军队 */
   military: MilitaryState;
-  quests: Record<string, { progress: number; done: boolean }>;
-  world_map: { unlockedRegions: string[] };
+  /** v7：任务（计数器、已完成、已领取、每日任务） */
+  quests: QuestState;
+  /** v7：世界地图（区域、据点状态、行军、战报） */
+  world_map: WorldState;
   /** v4：每关星级与通关次数 */
   battle_progress: { clearedLevels: string[]; levels: Record<string, { stars: number; clears: number; best_lives: number }> };
 }
@@ -143,8 +193,8 @@ export function createNewGameState(now = Date.now()): GameState {
     technologies: {},
     research: null,
     military: newMilitary(),
-    quests: {},
-    world_map: { unlockedRegions: ['home'] },
+    quests: newQuestState(),
+    world_map: newWorldState(),
     battle_progress: { clearedLevels: [], levels: {} },
   };
 }

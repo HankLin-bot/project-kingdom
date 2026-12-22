@@ -194,6 +194,7 @@ export function showOfflineSummary(ui: UIManager, gm: GameManager, r: AdvanceRes
     r.researched.length ? h('div', { class: 'pk-row' }, h('span', { class: 'grow' }, '完成的研究'), r.researched.join('、')) : null,
     r.trained.length ? h('div', { class: 'pk-row' }, h('span', { class: 'grow' }, '训练完成'), r.trained.join('、')) : null,
     r.healed ? h('div', { class: 'pk-row' }, h('span', { class: 'grow' }, '伤兵恢复'), `${r.healed} 名`) : null,
+    r.marches ? h('div', { class: 'pk-row' }, h('span', { class: 'grow' }, '出征部队返回'), `${r.marches} 支（在世界地图“行军”查看战报）`) : null,
     r.fellSick ? h('div', { class: 'pk-note warn', style: 'margin-top:6px' }, `${r.fellSick} 位居民劳累生病了，${healSlots(gm.state!) ? '已送往医务室' : '建造医务室可以治疗他们'}。`) : null,
     r.starving ? h('div', { class: 'pk-note warn', style: 'margin-top:6px' }, '粮食不够吃，居民心情变差了！请增加农场或工人。') : null,
   );

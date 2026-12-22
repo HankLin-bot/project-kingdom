@@ -346,3 +346,30 @@
 .pk-technode.locked { opacity: .55; filter: grayscale(.6); }
 .pk-train-row .pk-btn { white-space: nowrap; padding-left: 10px; padding-right: 10px; }
 .pk-trainbox .pk-btn { white-space: nowrap; }
+
+/* ---------- Phase 7：世界地图与任务 ---------- */
+.pk-quest { border: 2px solid var(--parch-edge); border-radius: 12px; padding: 8px; margin-bottom: 8px; background: #fffaf0; }
+.pk-quest.done:not(.claimed) { border-color: var(--green-2); box-shadow: 0 0 0 2px #8fd16a55; }
+.pk-quest.claimed { opacity: .6; }
+.pk-quest .top { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+.pk-quest .bot { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 6px; }
+.pk-quest .bot .pk-btn { min-height: 34px; padding: 0 14px; }
+.pk-cost { display: inline-flex; flex-wrap: wrap; gap: 6px; font-weight: 800; font-size: 13px; }
+.pk-cost > span { display: inline-flex; align-items: center; gap: 2px; }
+.pk-cost img { width: 20px; height: 20px; }
+.pk-dot { display: inline-block; min-width: 18px; height: 18px; line-height: 18px; border-radius: 9px; background: var(--red-2, #d8453a); color: #fff; font-size: 11px; margin-left: 4px; padding: 0 4px; }
+.pk-hero-pick { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 3px; border-radius: 12px; border: 2px solid var(--parch-edge); background: #fffaf0; font: inherit; font-weight: 800; font-size: 12px; cursor: pointer; }
+.pk-hero-pick.on { border-color: var(--green-2); background: #e8f8d8; }
+.pk-hero-pick.busy { opacity: .5; }
+.pk-quest-card .pg { display: block; height: 5px; border-radius: 3px; background: #0006; overflow: hidden; margin-top: 4px; }
+.pk-quest-card .pg > i { display: block; height: 100%; background: var(--gold-2); }
+.pk-quest-card.ready { border-color: #8fd16a; box-shadow: 0 0 10px #8fd16a; animation: pk-pulse 1.2s ease-in-out infinite; }
+@keyframes pk-pulse { 50% { box-shadow: 0 0 18px #b8f08a; } }
+.pk-nav button .pk-dot { position: absolute; top: -14px; right: 12px; }
+.pk-nav button { position: relative; }
+.pk-world-bar { position: absolute; left: calc(var(--safe-l) + 8px); top: calc(var(--safe-t) + 100px); display: flex; flex-direction: column; gap: 8px; }
+.pk-world-bar .pk-btn { min-height: 40px; font-size: 13px; }
+.pk-row[data-dispatch] .pk-btn, .pk-row[data-squad] .pk-btn { min-width: 38px; min-height: 36px; padding: 0 9px; white-space: nowrap; }
+.pk-row[data-dispatch] .label, .pk-row[data-squad] .label, .pk-row[data-dispatch] .sub { white-space: nowrap; }
+.pk-row[data-dispatch] .grow, .pk-row[data-squad] .grow { min-width: 58px; }
+#pk-hud.in-world .pk-side-btn, #pk-hud.in-world .pk-queue { display: none; }

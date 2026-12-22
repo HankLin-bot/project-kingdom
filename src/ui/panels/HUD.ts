@@ -12,6 +12,7 @@ export interface HUDActions {
   onQuest: () => void;
   onResource: (t: ResourceType) => void;
   onResidents: () => void;
+  onMarches: () => void;
 }
 
 const RES_ROW1: ResourceType[] = ['gold', 'gem'];
@@ -32,6 +33,10 @@ export class HUD {
   private unsub: Array<() => void> = [];
   private idleBadge = h('span', { class: 'pk-badge pk-hidden', id: 'pk-idle-badge' });
   private queueText = h('div', { class: 'pk-queue', id: 'pk-queue-text' });
+  private questCard = h('div', { class: 'pk-quest-card', id: 'pk-quest-card' });
+  private questDot = h('span', { class: 'pk-dot pk-hidden', id: 'pk-quest-dot' });
+  private worldBar!: HTMLElement;
+  private marchBtn!: HTMLButtonElement;
 
   constructor(private gm: GameManager, a: HUDActions) {
     const res = (t: ResourceType, compact = false) => {
@@ -53,7 +58,7 @@ export class HUD {
     );
 
     const side = h('div', { class: 'pk-hud-side' },
-      h('div', { class: 'pk-quest-card', id: 'pk-quest-card', onClick: a.onQuest }, h('b', {}, '主线任务'), '重建家园：熟悉你的王国'),
+      this.questCard,
       h('div', { class: 'pk-side-btn', id: 'pk-residents-btn', onClick: a.onResidents, title: '居民' }, icon('ui_people', '居民'), this.idleBadge),
       h('div', { class: 'pk-side-btn', id: 'pk-queue', title: '建造队列', style: 'cursor:default' }, icon('ui_clock', '建造队列')),
       this.queueText,
@@ -63,17 +68,21 @@ export class HUD {
     const navItems: Array<[NavKey, string, string]> = [
       ['build', 'nav_build', '建造'], ['hero', 'nav_hero', '英雄'], ['world', 'nav_world', '世界'], ['tech', 'nav_tech', '科技'], ['quest', 'nav_quest', '任务'],
     ];
+    this.questCard.addEventListener('click', a.onQuest);
+    this.marchBtn = h('button', { type: 'button', class: 'pk-btn blue', id: 'pk-marches-btn', onClick: a.onMarches }, '行军') as HTMLButtonElement;
+    this.worldBar = h('div', { class: 'pk-world-bar pk-hidden', id: 'pk-world-bar' }, this.marchBtn);
     const nav = h('nav', { class: 'pk-nav', id: 'pk-nav' });
     for (const [k, ic, label] of navItems) {
       const b = h('button', { type: 'button', 'data-nav': k, onClick: () => a.onNav(k) }, icon(ic, label), h('span', {}, label)) as HTMLButtonElement;
       if (k === 'world') this.worldBtn = b;
+      if (k === 'quest') b.append(this.questDot);
       nav.append(b);
     }
 
-    this.el = h('div', { class: 'pk-layer', id: 'pk-hud' }, top, side, nav);
+    this.el = h('div', { class: 'pk-layer', id: 'pk-hud' }, top, side, this.worldBar, nav);
     // HUD 内的触摸不穿透到地图
     for (const ev of ['pointerdown', 'wheel', 'touchstart']) {
-      [top, side, nav].forEach((n) => n.addEventListener(ev, (e) => e.stopPropagation()));
+      [top, side, nav, this.worldBar].forEach((n) => n.addEventListener(ev, (e) => e.stopPropagation()));
     }
 
     this.refreshAll();
@@ -84,6 +93,8 @@ export class HUD {
       gm.bus.on('state.loaded', () => this.refreshAll()),
       gm.bus.on('economy.tick', () => this.refreshSlow()),
       gm.bus.on('resident.changed', () => this.refreshSlow()),
+      gm.bus.on('quest.changed', () => this.refreshQuest()),
+      gm.bus.on('world.changed', () => this.refreshQuest()),
     );
   }
 
@@ -91,12 +102,35 @@ export class HUD {
   setInWorld(inWorld: boolean) {
     this.worldBtn.replaceChildren(icon(inWorld ? 'nav_city' : 'nav_world', ''), h('span', {}, inWorld ? '主城' : '世界'));
     this.worldBtn.classList.toggle('active', inWorld);
+    this.worldBar.classList.toggle('pk-hidden', !inWorld);
+    this.el.classList.toggle('in-world', inWorld);
+  }
+
+  /** 当前主线任务卡片、任务角标、行军按钮 */
+  private refreshQuest() {
+    const qm = this.gm.quests;
+    if (!qm || !this.gm.state) return;
+    const cur = qm.currentMain;
+    const n = qm.claimable();
+    this.questDot.textContent = String(n);
+    this.questDot.classList.toggle('pk-hidden', n === 0);
+    if (cur) {
+      const sig = `${cur.def.id}|${cur.value}|${cur.done}`;
+      if (this.questCard.dataset.sig !== sig) {
+        this.questCard.dataset.sig = sig;
+        this.questCard.replaceChildren(h('b', {}, cur.done ? '主线任务 · 可领取！' : '主线任务'), cur.def.title,
+          h('span', { class: 'pg' }, h('i', { style: `width:${Math.min(100, (cur.value / cur.target) * 100)}%` })));
+      }
+      this.questCard.classList.toggle('ready', cur.done);
+    } else { this.questCard.replaceChildren(h('b', {}, '主线任务'), '全部完成！'); this.questCard.classList.remove('ready'); }
+    if (this.gm.world) this.marchBtn.textContent = `行军 ${this.gm.world.activeMarches}/${this.gm.world.maxMarches}`;
   }
 
   refreshAll() {
     this.refreshPlayer();
     for (const t of this.resEls.keys()) this.refreshRes(t);
     this.refreshSlow();
+    this.refreshQuest();
   }
 
   /** 空闲居民数、建造队列、仓库满载提示 */
@@ -107,6 +141,7 @@ export class HUD {
     this.idleBadge.textContent = String(idle);
     this.idleBadge.classList.toggle('pk-hidden', idle === 0);
     this.queueText.textContent = `${this.gm.buildings.busyCount}/${this.gm.buildings.builderSlots}`;
+    this.refreshQuest();
     for (const t of this.resEls.keys()) this.resEls.get(t)!.parentElement!.classList.toggle('full', this.gm.resources.isFull(t));
   }
 

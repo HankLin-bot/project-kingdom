@@ -33,7 +33,10 @@ export class MilitaryManager {
   get totalHealthy() { return SOLDIER_IDS.reduce((s, t) => s + this.m.soldiers[t], 0); }
   get totalWounded() { return SOLDIER_IDS.reduce((s, t) => s + this.m.wounded[t], 0); }
   get inTraining() { return this.m.training?.count ?? 0; }
-  get totalArmy() { return this.totalHealthy + this.totalWounded + this.inTraining; }
+  /** 出征中的士兵（由世界地图设置） */
+  marching: () => ArmyCount = () => ({ infantry: 0, archer: 0, cavalry: 0 });
+  get totalMarching() { const a = this.marching(); return a.infantry + a.archer + a.cavalry; }
+  get totalArmy() { return this.totalHealthy + this.totalWounded + this.inTraining + this.totalMarching; }
 
   stats(t: SoldierType): SoldierStats { return soldierStats(t, this.m.levels[t], techEffects(this.state)); }
   unitPower(t: SoldierType) { return soldierPower(this.stats(t)); }
@@ -180,6 +183,32 @@ export class MilitaryManager {
     for (const t of SOLDIER_IDS) this.m.squad[t] = Math.min(this.m.squad[t], this.m.soldiers[t] + this.m.wounded[t]);
     if (out.length) this.changed();
     return out;
+  }
+
+  /** 出征部队返回：存活士兵归队，阵亡士兵按比例变为伤兵 */
+  returnTroops(troops: ArmyCount, dead: Partial<ArmyCount>): ArmyLoss[] {
+    const rate = techEffects(this.state).woundedRate;
+    const out: ArmyLoss[] = [];
+    for (const t of SOLDIER_IDS) {
+      const d = Math.min(troops[t], dead[t] ?? 0);
+      this.m.soldiers[t] += troops[t] - d;
+      if (d <= 0) continue;
+      const w = Math.round(d * rate);
+      this.m.wounded[t] += w;
+      this.m.stats.lost += d - w;
+      out.push({ type: t, dead: d, wounded: w, lost: d - w });
+    }
+    this.changed();
+    return out;
+  }
+
+  /** 全部伤兵立即恢复（精灵泉） */
+  healAll() {
+    let n = 0;
+    for (const t of SOLDIER_IDS) { n += this.m.wounded[t]; this.m.soldiers[t] += this.m.wounded[t]; this.m.wounded[t] = 0; }
+    this.m.stats.healed += n;
+    if (n) this.changed();
+    return n;
   }
 
   /* ---------------- 伤兵恢复 ---------------- */
