@@ -159,6 +159,37 @@ describe('战斗中的英雄', () => {
     expect(h.state).toBe('idle');
     expect(h.hp).toBe(h.maxHp);
   });
+  it('回归：敌人不会从还有阻挡余量的英雄身上直接走过去', () => {
+    const { hm } = setup();
+    const b = sim('L1', [input(hm, 'erin')], 1);
+    const h = b.heroes[0];
+    const heroD = b.paths[0].project(h.x, h.y)!;
+    const passed = new Set<number>();
+    b.callNextWave();
+    for (let i = 0; i < 30 * 40; i++) {
+      const before = new Map(b.enemies.map((e) => [e.id, e.d]));
+      const free = h.state === 'idle' && h.engaged.size < b.heroBlock(h);
+      b.step();
+      for (const e of b.enemies) {
+        const d0 = before.get(e.id);
+        if (free && d0 != null && d0 < heroD - 0.3 && e.d >= heroD) passed.add(e.id);
+      }
+    }
+    expect(b.heroBlock(h)).toBe(3);
+    expect([...passed]).toEqual([]);
+    expect(h.kills).toBeGreaterThanOrEqual(4);
+  });
+  it('远程英雄站在路上也会拦住并反击敌人', () => {
+    const { s, hm } = setup();
+    s.resources.gold = 9999; s.resources.gem = 999;
+    s.buildings.push({ instanceId: 'hh', buildingId: 'hero_hall', col: 0, row: 0, level: 1, busyUntil: null, flipped: false });
+    for (const id of ['L1', 'L2', 'L3']) s.battle_progress.levels[id] = { stars: 3, clears: 1, best_lives: 20 };
+    hm.recruit('lia');
+    const b = sim('L1', [input(hm, 'lia')], 1);
+    b.callNextWave(); run(b, 40);
+    expect(b.heroes[0].kills).toBeGreaterThan(0);
+    expect(b.heroBlock(b.heroes[0])).toBe(1);
+  });
   it('只能移动到道路上', () => {
     const { hm } = setup();
     const b = sim('L1', [input(hm, 'erin')]);

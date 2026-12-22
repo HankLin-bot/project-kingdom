@@ -12,7 +12,7 @@
   "speed": 1.4,
   "interval": 1.2,
   "range": 2.6,
-  "block": 0,
+  "block": 1,
   "magic": true
  },
  "recruit": {

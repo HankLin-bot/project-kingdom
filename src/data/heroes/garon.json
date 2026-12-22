@@ -12,7 +12,7 @@
   "speed": 1.2,
   "interval": 1.1,
   "range": 0.8,
-  "block": 2,
+  "block": 3,
   "magic": false
  },
  "recruit": {
@@ -53,11 +53,11 @@
    "id": "guardian",
    "name": "守护者",
    "type": "passive",
-   "desc": "护甲 +30%，可同时阻挡 3 个敌人",
+   "desc": "护甲 +30%，可同时阻挡 5 个敌人",
    "effect": {
     "kind": "guard",
     "def_mult": 1.3,
-    "block": 3
+    "block": 5
    }
   }
  ],
