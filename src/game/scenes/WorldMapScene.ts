@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { toCss } from '@/game/utils/Resolution';
 import { attachCameraControls } from '@/game/utils/CameraControls';
 import { GameManager } from '@/game/managers/GameManager';
 import { WORLD, isFight, type WorldNodeDef } from '@/game/world/data';
@@ -240,7 +241,7 @@ export class WorldMapScene extends Phaser.Scene {
     const cam = this.cameras.main;
     const vx = cam.scrollX + cam.width / 2 - cam.width / (2 * cam.zoom);
     const vy = cam.scrollY + cam.height / 2 - cam.height / (2 * cam.zoom);
-    return { x: (x - vx) * cam.zoom, y: (y - vy) * cam.zoom };
+    return toCss({ x: (x - vx) * cam.zoom, y: (y - vy) * cam.zoom });
   }
   centerOnPoint(x: number, y: number) { this.cameras.main.centerOn(x, y); }
 
@@ -250,7 +251,7 @@ export class WorldMapScene extends Phaser.Scene {
     const cam = this.cameras.main;
     const vx = cam.scrollX + cam.width / 2 - cam.width / (2 * cam.zoom);
     const vy = cam.scrollY + cam.height / 2 - cam.height / (2 * cam.zoom);
-    return { x: (x - vx) * cam.zoom, y: (y - vy) * cam.zoom };
+    return toCss({ x: (x - vx) * cam.zoom, y: (y - vy) * cam.zoom });
   }
   centerOnNode(id: string) { const [x, y] = NODES[id]; this.cameras.main.centerOn(x, y); }
 }

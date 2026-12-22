@@ -82,7 +82,7 @@ test('移动农场：非法位置不能确认，合法位置确认后保存；�
   await expect(page.locator('#pk-movebar .hint')).toHaveClass(/bad/);
   // 移到空地
   const spot = await freeSpot(page, 2, 2, 5, 17);
-  await tapCell(page, spot.col + 1, spot.row + 1);
+  await tapCell(page, spot.col + 0.8, spot.row + 0.8); // 避开格子正中心（2×2 建筑的取整边界）
   await expect(page.locator('#pk-move-ok')).toBeEnabled();
   await page.click('#pk-move-flip');
   await page.click('#pk-move-ok');
@@ -100,7 +100,7 @@ test('取消移动会恢复原位；返回键退出移动模式', async ({ page 
   await tapCell(page, farm.col, farm.row);
   await page.click('#pk-b-move');
   const spot = await freeSpot(page, 2, 2, 5, 17);
-  await tapCell(page, spot.col + 1, spot.row + 1);
+  await tapCell(page, spot.col + 0.8, spot.row + 0.8); // 避开格子正中心（2×2 建筑的取整边界）
   await page.keyboard.press('Escape');
   await expect(page.locator('#pk-movebar')).toHaveCount(0);
   expect(await find(page, 'farm')).toMatchObject({ col: farm.col, row: farm.row });

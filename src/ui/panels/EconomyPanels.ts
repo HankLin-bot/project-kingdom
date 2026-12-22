@@ -86,7 +86,7 @@ function residentActions(ui: UIManager, gm: GameManager, r: Resident, rerender: 
   const out: HTMLElement[] = [];
   if (r.status === 'sick') out.push(button('治疗', act(() => gm.population.heal(r.id)), { variant: 'red' }));
   if (r.status === 'idle' || r.status === 'working' || r.status === 'resting') out.push(button(r.workplace ? '调岗' : '分配', () => pickWorkplace(ui, gm, r, rerender), { variant: 'blue' }));
-  if (r.status === 'working' || r.status === 'idle') out.push(button('休息', act(() => gm.population.rest(r.id)), { variant: 'wood' }));
+  if (r.status === 'working' || r.status === 'idle') out.push(button(r.health >= 100 ? '体力满' : '休息', act(() => gm.population.rest(r.id)), { variant: 'wood', disabled: r.health >= 100 }));
   return out;
 }
 

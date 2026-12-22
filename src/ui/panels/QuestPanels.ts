@@ -2,6 +2,7 @@ import { h, button, icon } from '../components/dom';
 import type { UIManager } from '../UIManager';
 import type { GameManager } from '@/game/managers/GameManager';
 import { CATEGORY_NAME, type QuestType } from '@/game/quests/data';
+import { sfx } from '@/game/audio/AudioManager';
 import type { QuestStatus } from '@/game/managers/QuestManager';
 
 const TABS: Array<[QuestType, string]> = [['main', '主线'], ['side', '支线'], ['daily', '每日'], ['achievement', '成就']];
@@ -22,7 +23,7 @@ export function openQuests(ui: UIManager, gm: GameManager, tab: QuestType = 'mai
         h('span', { class: 'pk-cost' }, ...Object.entries(s.def.reward).map(([k, v]) => h('span', {}, icon(`res_${k}`), String(v)))),
         s.claimed ? h('span', { class: 'pk-mini' }, '已领取')
           : button(s.done ? '领取' : '未完成', () => {
-            try { qm.claim(s.def.id); ui.toast(`领取了「${s.def.title}」的奖励`, 'ok'); } catch (e) { ui.toast((e as Error).message, 'error'); }
+            try { qm.claim(s.def.id); sfx('coin'); ui.toast(`领取了「${s.def.title}」的奖励`, 'ok'); } catch (e) { ui.toast((e as Error).message, 'error'); }
             render();
           }, { variant: 'green', disabled: !s.done, id: `pk-claim-${s.def.id}` })));
   };

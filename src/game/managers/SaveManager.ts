@@ -6,6 +6,12 @@ import type { EventBus, GameEvents } from '@/game/utils/EventBus';
 export const MAIN_SLOT = 'save.main';
 const BACKUP_SUFFIX = '.backup';
 
+const SNAP_INDEX = 'save.snapshots';
+export const SNAP_KEEP = 3;
+/** 自动备份间隔：6 小时 */
+export const SNAP_GAP_MS = 6 * 3600_000;
+export interface SnapshotInfo { key: string; at: number; name: string; town: number }
+
 export type LoadResult =
   | { status: 'none' }
   | { status: 'ok'; state: GameState }
@@ -77,6 +83,40 @@ export class SaveManager {
       this.bus?.emit('save.failed', { error: (e as Error).message });
       throw e;
     }
+  }
+
+  /* ---------------- 自动备份（快照） ---------------- */
+
+  async snapshots(): Promise<SnapshotInfo[]> {
+    const raw = await this.storage.get(SNAP_INDEX);
+    try { return raw ? (JSON.parse(raw) as SnapshotInfo[]).sort((a, b) => b.at - a.at) : []; } catch { return []; }
+  }
+
+  /**
+   * 距离上一份备份超过 minGapMs 时保存一份新备份，最多保留 SNAP_KEEP 份（最旧的删除）。
+   * 返回新备份信息，未备份时返回 null。
+   */
+  async snapshot(state: GameState, now = Date.now(), minGapMs = SNAP_GAP_MS): Promise<SnapshotInfo | null> {
+    const list = await this.snapshots();
+    if (list[0] && now - list[0].at < minGapMs) return null;
+    const text = encodeSave(state, now);
+    decodeSave(text);
+    const info: SnapshotInfo = {
+      key: `save.snap.${now}`, at: now, name: state.player.name,
+      town: state.buildings.find((b) => b.buildingId === 'castle')?.level ?? 1,
+    };
+    const keep = [info, ...list].slice(0, SNAP_KEEP);
+    await this.storage.setMany({ [info.key]: text, [SNAP_INDEX]: JSON.stringify(keep) });
+    for (const old of list.slice(SNAP_KEEP - 1)) await this.storage.remove(old.key).catch(() => undefined);
+    return info;
+  }
+
+  /** 读取备份文本（用于恢复，恢复时走导入流程，会再次校验） */
+  async snapshotText(key: string): Promise<string> {
+    const text = await this.storage.get(key);
+    if (text == null) throw new Error('备份不存在');
+    decodeSave(text);
+    return text;
   }
 
   /** 导出为统一 JSON 文本（Android / Web 互通） */

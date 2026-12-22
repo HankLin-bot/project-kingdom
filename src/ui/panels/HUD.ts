@@ -87,7 +87,7 @@ export class HUD {
 
     this.refreshAll();
     this.unsub.push(
-      gm.bus.on('resource.changed', ({ type }) => this.refreshRes(type as ResourceType)),
+      gm.bus.on('resource.changed', ({ type, amount, quiet }) => { this.refreshRes(type as ResourceType); if (!quiet && amount >= 1) this.gain(type as ResourceType, amount); }),
       gm.bus.on('player.changed', () => this.refreshPlayer()),
       gm.bus.on('building.upgraded', () => this.refreshPlayer()),
       gm.bus.on('state.loaded', () => this.refreshAll()),
@@ -104,6 +104,19 @@ export class HUD {
     this.worldBtn.classList.toggle('active', inWorld);
     this.worldBar.classList.toggle('pk-hidden', !inWorld);
     this.el.classList.toggle('in-world', inWorld);
+  }
+
+  /** 获得资源时在资源条上飘出 +数量 */
+  private gain(t: ResourceType, amount: number) {
+    const el = this.resEls.get(t)?.parentElement;
+    if (!el || !this.el.isConnected || this.el.offsetParent === null) return;
+    const r = el.getBoundingClientRect(), base = this.el.getBoundingClientRect();
+    const f = h('div', { class: 'pk-gain' }, `+${formatNum(Math.round(amount))}`);
+    f.style.left = `${r.left - base.left + r.width * 0.45}px`;
+    f.style.top = `${r.top - base.top + r.height - 4}px`;
+    this.el.append(f);
+    setTimeout(() => f.remove(), 1200);
+    el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
   }
 
   /** 当前主线任务卡片、任务角标、行军按钮 */

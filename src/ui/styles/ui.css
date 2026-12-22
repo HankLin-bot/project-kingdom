@@ -373,3 +373,17 @@
 .pk-row[data-dispatch] .label, .pk-row[data-squad] .label, .pk-row[data-dispatch] .sub { white-space: nowrap; }
 .pk-row[data-dispatch] .grow, .pk-row[data-squad] .grow { min-width: 58px; }
 #pk-hud.in-world .pk-side-btn, #pk-hud.in-world .pk-queue { display: none; }
+
+/* ---------- Phase 8：触屏与动画 ---------- */
+#ui-root img { -webkit-user-drag: none; -webkit-touch-callout: none; }
+.pk-dialog-body, .pk-hero-body, .pk-tray, .pk-tabs { touch-action: pan-y; overscroll-behavior: contain; }
+.pk-tray { touch-action: pan-x; }
+.pk-fps { position: fixed; left: calc(env(safe-area-inset-left) + 4px); bottom: calc(env(safe-area-inset-bottom) + 76px); z-index: 50; pointer-events: none;
+  font: 700 11px/1.2 monospace; color: #8fd16a; background: #000a; padding: 2px 5px; border-radius: 4px; }
+.pk-gain { position: absolute; z-index: 30; pointer-events: none; font-weight: 900; font-size: 15px; color: #8fd16a; text-shadow: 0 1px 2px #000, 0 0 4px #000;
+  animation: pk-gain 1.1s ease-out forwards; }
+@keyframes pk-gain { 0% { opacity: 0; transform: translateY(6px) scale(.8); } 15% { opacity: 1; transform: translateY(0) scale(1.1); } 100% { opacity: 0; transform: translateY(-26px); } }
+.pk-res.bump { animation: pk-bump .35s ease-out; }
+@keyframes pk-bump { 40% { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .pk-gain, .pk-res.bump, .pk-quest-card.ready { animation: none; } }
+.pk-hero-tabs { touch-action: pan-x; scrollbar-width: none; }

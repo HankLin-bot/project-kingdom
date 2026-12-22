@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { RES } from './Resolution';
 
 export interface CameraControlOpts {
   bounds: Phaser.Geom.Rectangle;
@@ -18,14 +19,17 @@ export interface CameraControlOpts {
   onDragEnd?: (worldX: number, worldY: number) => void;
 }
 
-const TAP_SLOP = 10;        // px，超过视为拖动
+const TAP_SLOP_CSS = 10;    // CSS px，超过视为拖动
 const LONG_PRESS_MS = 450;
-const EDGE_PAN = 48;        // 拖动物体靠近屏幕边缘时自动平移
+const EDGE_PAN_CSS = 48;    // 拖动物体靠近屏幕边缘时自动平移
 
 /**
  * 通用相机手势：单指拖动（带惯性）、双指缩放（以双指中点为锚点）、滚轮缩放、轻点、长按、物体拖动接管。
  */
-export function attachCameraControls(scene: Phaser.Scene, o: CameraControlOpts) {
+export function attachCameraControls(scene: Phaser.Scene, opts: CameraControlOpts) {
+  // 缩放值以 CSS 像素为准，乘以渲染倍率
+  const o = { ...opts, minZoom: opts.minZoom * RES, maxZoom: opts.maxZoom * RES, startZoom: opts.startZoom * RES };
+  const TAP_SLOP = TAP_SLOP_CSS * RES, EDGE_PAN = EDGE_PAN_CSS * RES;
   const cam = scene.cameras.main;
   const b = o.bounds;
   cam.setBounds(b.x, b.y, b.width, b.height);

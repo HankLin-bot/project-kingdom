@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { RES, toCss } from '@/game/utils/Resolution';
+import { sfx, audio } from '@/game/audio/AudioManager';
 import { GameManager } from '@/game/managers/GameManager';
 import { cellToWorld, worldToCellFloat } from '@/game/utils/IsoMath';
 import { attachCameraControls } from '@/game/utils/CameraControls';
@@ -110,9 +112,9 @@ export class BattleScene extends Phaser.Scene {
     this.heroViews = this.sim.heroes.map((h) => {
       const info = BART.heroes[h.id];
       const sprite = this.add.sprite(0, 0, `hero_${h.id}`, 0).setOrigin(info.ox, info.oy).setScale(1.15 / BART.scale);
-      const label = this.add.text(0, 0, h.def.name, { fontFamily: 'sans-serif', fontSize: '13px', fontStyle: 'bold', color: '#fff4d0', stroke: '#1a3a6a', strokeThickness: 4, resolution: 2 }).setOrigin(0.5, 1).setDepth(UI_DEPTH - 1);
+      const label = this.add.text(0, 0, h.def.name, { fontFamily: 'sans-serif', fontSize: '20px', fontStyle: 'bold', color: '#fff4d0', stroke: '#1a3a6a', strokeThickness: 4, resolution: 2 }).setOrigin(0.5, 1).setDepth(UI_DEPTH - 1);
       const ring = this.add.ellipse(0, 0, 70, 34).setStrokeStyle(4, 0x8ec5ff, 0.95).setDepth(-420).setVisible(false);
-      const timer = this.add.text(0, 0, '', { fontFamily: 'sans-serif', fontSize: '16px', fontStyle: 'bold', color: '#ffffff', stroke: '#000', strokeThickness: 4, resolution: 2 }).setOrigin(0.5).setDepth(UI_DEPTH).setVisible(false);
+      const timer = this.add.text(0, 0, '', { fontFamily: 'sans-serif', fontSize: '22px', fontStyle: 'bold', color: '#ffffff', stroke: '#000', strokeThickness: 4, resolution: 2 }).setOrigin(0.5).setDepth(UI_DEPTH).setVisible(false);
       return { sprite, label, ring, timer, atkUntil: 0 };
     });
     this.selectedHero = null;
@@ -126,11 +128,11 @@ export class BattleScene extends Phaser.Scene {
     for (let r = 0; r < map.rows; r++) for (let c = 0; c < map.cols; c++) if (inside(c, r)) {
       const p = cellToWorld(c + 0.5, r + 0.5); minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
     }
-    const fitZoom = Phaser.Math.Clamp((this.scale.width - 10) / (maxX - minX + 140), 0.35, 1.2);
+    const fitZoom = Phaser.Math.Clamp((this.scale.width / RES - 10) / (maxX - minX + 140), 0.35, 1.2);
     attachCameraControls(this, {
       bounds: new Phaser.Geom.Rectangle(Math.max(left, minX - 300), minY - 380, Math.min(right, maxX + 300) - Math.max(left, minX - 300), maxY - minY + 760),
       minZoom: Math.max(0.3, fitZoom * 0.75), maxZoom: 1.6, startZoom: fitZoom,
-      center: { x: (minX + maxX) / 2, y: minY + this.scale.height / (2 * fitZoom) - 90 },
+      center: { x: (minX + maxX) / 2, y: minY + this.scale.height / RES / (2 * fitZoom) - 90 },
       onTap: (x, y) => this.onTap(x, y),
     });
 
@@ -276,7 +278,26 @@ export class BattleScene extends Phaser.Scene {
     this.drawOverlay(delta);
   }
 
+  /** 战斗音效与震动 */
+  private playSound(ev: BattleEvent) {
+    switch (ev.type) {
+      case 'shot': sfx(ev.tower.def.tower_id === 'ballista' ? 'bolt' : ev.tower.def.tower_id === 'cannon' ? 'cannon' : ev.tower.def.tower_id === 'mage' ? 'magic' : 'arrow'); break;
+      case 'hit': sfx('hit'); break;
+      case 'death': sfx('die'); break;
+      case 'explode': sfx('explode'); break;
+      case 'leak': sfx('leak'); audio?.vibrate(40); break;
+      case 'wave_start': sfx('horn'); break;
+      case 'tower_built': case 'tower_upgraded': sfx('build'); break;
+      case 'tower_destroyed': sfx('explode'); break;
+      case 'skill': sfx('skill'); audio?.vibrate(15); break;
+      case 'soldier_deploy': sfx('deploy'); break;
+      case 'won': sfx('victory'); audio?.vibrate([30, 60, 30]); break;
+      case 'lost': sfx('defeat'); audio?.vibrate(200); break;
+    }
+  }
+
   private onEvent(ev: BattleEvent) {
+    this.playSound(ev);
     switch (ev.type) {
       case 'tower_built': case 'tower_upgraded':
         this.puff(ev.tower.x, ev.tower.y, 0xffe08a);
@@ -561,7 +582,7 @@ export class BattleScene extends Phaser.Scene {
   /** 测试辅助：英雄的屏幕坐标 */
   heroToScreen(i: number) { const h = this.sim.heroes[i]; return this.worldToScreen(this.W(h.x, h.y)); }
   cellToScreenF(x: number, y: number) { return this.worldToScreen(this.W(x, y)); }
-  private worldToScreen(p: { x: number; y: number }) { const cam = this.cameras.main; const vx = cam.scrollX + cam.width / 2 - cam.width / (2 * cam.zoom); const vy = cam.scrollY + cam.height / 2 - cam.height / (2 * cam.zoom); return { x: (p.x - vx) * cam.zoom, y: (p.y - vy) * cam.zoom }; }
+  private worldToScreen(p: { x: number; y: number }) { const cam = this.cameras.main; const vx = cam.scrollX + cam.width / 2 - cam.width / (2 * cam.zoom); const vy = cam.scrollY + cam.height / 2 - cam.height / (2 * cam.zoom); return toCss({ x: (p.x - vx) * cam.zoom, y: (p.y - vy) * cam.zoom }); }
   highlight(kind: 'tower' | 'path' | null) { this.highlightKind = kind; }
 
   /** 测试辅助：塔位中心的屏幕坐标 */
@@ -571,7 +592,7 @@ export class BattleScene extends Phaser.Scene {
     const cam = this.cameras.main;
     const vx = cam.scrollX + cam.width / 2 - cam.width / (2 * cam.zoom);
     const vy = cam.scrollY + cam.height / 2 - cam.height / (2 * cam.zoom);
-    return { x: (p.x - vx) * cam.zoom, y: (p.y - vy) * cam.zoom };
+    return toCss({ x: (p.x - vx) * cam.zoom, y: (p.y - vy) * cam.zoom });
   }
   centerOnSpot(id: string) {
     const s = this.sim.spot(id)!;

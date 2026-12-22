@@ -1,4 +1,5 @@
 import './styles/ui.css';
+import { sfx } from '@/game/audio/AudioManager';
 import { h, button, type ButtonOpts } from './components/dom';
 import { DialogStack } from './components/DialogStack';
 
@@ -37,6 +38,7 @@ export class UIManager {
   }
 
   dialog(o: DialogOpts): DialogHandle {
+    sfx('open');
     const closable = o.closable ?? true;
     const body = h('div', { class: 'pk-dialog-body' });
     if (typeof o.body === 'string') body.textContent = o.body; else body.append(o.body);
@@ -92,6 +94,7 @@ export class UIManager {
   }
 
   toast(msg: string, kind: 'info' | 'ok' | 'error' = 'info') {
+    if (kind === 'error') sfx('error');
     const t = h('div', { class: `pk-toast ${kind === 'info' ? '' : kind}` }, msg);
     this.toastLayer.append(t);
     while (this.toastLayer.children.length > 3) this.toastLayer.firstElementChild!.remove();

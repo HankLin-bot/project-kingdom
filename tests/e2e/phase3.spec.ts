@@ -91,8 +91,11 @@ test('工人管理：撤下工人后产能下降，再安排回去', async ({ pa
 
 test('居民面板：休息、一键安排', async ({ page }) => {
   await page.goto('/'); await waitTitle(page); await newGame(page, '村长');
+  // 体力满的居民不能休息；让第一位居民累一些
+  await page.evaluate(() => { (window as any).__PK_GM__.state.residents[0].health = 60; });
   await page.click('#pk-residents-btn');
   await expect(page.locator('#pk-pop')).toHaveText(/^4\/12$/);
+  await expect(page.locator('#pk-residents .pk-res-row').nth(1).locator('button', { hasText: '体力满' })).toBeDisabled();
   const row = page.locator('#pk-residents .pk-res-row').first();
   await row.locator('button', { hasText: '休息' }).click();
   await expect(page.locator('#pk-residents .pk-res-row').first()).toContainText('休息中');

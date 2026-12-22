@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { cellToWorld, depthFor } from '@/game/utils/IsoMath';
+import { cssCamera, RES } from '@/game/utils/Resolution';
 
 /**
  * 开始画面背景：黄昏天空 + 等距小岛 + 城堡剪影 + 飘动的云。菜单按钮由 DOM 层（TitleScreen）提供。
@@ -9,11 +10,12 @@ export class TitleScene extends Phaser.Scene {
   constructor() { super('Title'); }
 
   create() {
-    const { width, height } = this.scale;
+    this.clouds = [];
+    const { width, height } = cssCamera(this);
     this.cameras.main.setBackgroundColor('#20304a');
 
     // 天空渐变
-    const sky = this.add.graphics().setScrollFactor(0);
+    const sky = this.add.graphics();
     const bands = 24;
     for (let i = 0; i < bands; i++) {
       const c = Phaser.Display.Color.Interpolate.ColorWithColor(
@@ -83,7 +85,7 @@ export class TitleScene extends Phaser.Scene {
   private onResize() { this.scene.restart(); }
 
   update(_t: number, dt: number) {
-    const w = this.scale.width;
+    const w = this.scale.width / RES;
     for (const c of this.clouds) {
       c.x += (c.getData('v') as number) * dt / 1000;
       if (c.x - c.width / 2 > w) c.x = -c.width / 2;

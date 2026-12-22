@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { toCss } from '@/game/utils/Resolution';
 import { GameManager } from '@/game/managers/GameManager';
 import { tierForLevel, BuildError } from '@/game/managers/BuildingManager';
 import { cellToWorld, mapBounds, worldToCell, worldToCellFloat, type IsoOrigin } from '@/game/utils/IsoMath';
@@ -477,7 +478,7 @@ export class MainCityScene extends Phaser.Scene {
     // 直接由 scroll/zoom 计算（worldView 要到下一帧渲染时才更新）
     const vx = cam.scrollX + cam.width / 2 - cam.width / (2 * cam.zoom);
     const vy = cam.scrollY + cam.height / 2 - cam.height / (2 * cam.zoom);
-    return { x: (p.x - vx) * cam.zoom, y: (p.y - vy) * cam.zoom };
+    return toCss({ x: (p.x - vx) * cam.zoom, y: (p.y - vy) * cam.zoom });
   }
 
   /** 测试辅助：相机对准某格 */

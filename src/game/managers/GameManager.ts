@@ -15,9 +15,17 @@ import { HeroManager } from './HeroManager';
 import { WorldManager } from './WorldManager';
 import { QuestManager } from './QuestManager';
 
-export interface Settings { sfx: boolean; music: boolean }
+export interface Settings {
+  sfx: boolean; music: boolean;
+  /** 画质：高清（按屏幕像素密度渲染、60 帧）/ 省电（1 倍分辨率、30 帧），重启后生效 */
+  quality: 'high' | 'saver';
+  /** 显示帧率 */
+  showFps: boolean;
+  /** 震动反馈 */
+  vibrate: boolean;
+}
 const SETTINGS_KEY = 'settings';
-const DEFAULT_SETTINGS: Settings = { sfx: true, music: true };
+const DEFAULT_SETTINGS: Settings = { sfx: true, music: true, quality: 'high', showFps: false, vibrate: true };
 export const AUTOSAVE_MS = 30_000;
 
 /**
@@ -92,6 +100,7 @@ export class GameManager {
     s.player.name = sanitizeName(name) ?? '领主';
     this.state = s;
     await this.saves.save(s);
+    await this.saves.snapshot(s).catch(() => null);
     this.lastLoad = { status: 'ok', state: s };
     this.bus.emit('state.loaded', { reason: 'new' });
     this.startAutosave();
@@ -104,6 +113,11 @@ export class GameManager {
       const raw = await this.storage.get(MAIN_SLOT + suffix);
       if (raw != null) await this.storage.set(`corrupt.${ts}${suffix}`, raw);
     }
+  }
+
+  /** 从自动备份恢复（与导入相同：校验通过才替换当前进度） */
+  async restoreSnapshot(key: string): Promise<GameState> {
+    return this.importSave(await this.saves.snapshotText(key));
   }
 
   async importSave(text: string): Promise<GameState> {
@@ -144,6 +158,8 @@ export class GameManager {
     try {
       await this.saves.save(this.state);
       this.dirty = false;
+      // 每 6 小时自动保留一份备份（最多 3 份）
+      this.saves.snapshot(this.state).catch((e) => console.warn('[GameManager] 自动备份失败', e));
       return true;
     } catch (e) {
       console.error('[GameManager] 存档失败', e);

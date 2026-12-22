@@ -138,4 +138,13 @@ test('断网后仍能启动并继续游戏', async ({ page, context }) => {
   await page.click('#pk-continue');
   await waitCity(page);
   await expect(page.locator('#pk-hud-name')).toHaveText('离线');
+  // 后续阶段加入的素材（音效、音乐、世界地图图标、士兵）离线也能取到
+  const ok = await page.evaluate(async () => {
+    const urls = ['assets/audio/click.ogg', 'assets/audio/music_city.ogg', 'assets/world/boss.png', 'assets/soldiers/cavalry.png', 'assets/heroes/mel.png'];
+    return Promise.all(urls.map(async (u) => (await fetch(u)).ok));
+  });
+  expect(ok).toEqual([true, true, true, true, true]);
+  // 离线进入世界地图与战斗
+  await page.click('[data-nav="world"]');
+  await page.waitForFunction(() => (window as any).__PK_WORLD__?.sys.isActive());
 });

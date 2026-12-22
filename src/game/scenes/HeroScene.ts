@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import battleArt from '@/data/art/battle_manifest.json';
 import { HERO_BY_ID } from '@/game/heroes/data';
+import { cssCamera } from '@/game/utils/Resolution';
 
 const SHEET = battleArt.heroes as Record<string, { frameWidth: number; frameHeight: number; ox: number; oy: number }>;
 
@@ -15,8 +16,11 @@ export class HeroScene extends Phaser.Scene {
 
   constructor() { super('Hero'); }
 
+  private W = 0; private H = 0;
+
   create(data: { heroId?: string }) {
-    const { width, height } = this.scale;
+    const { width, height } = cssCamera(this);
+    this.W = width; this.H = height;
     const g = this.add.graphics();
     // 墙
     for (let i = 0; i < 20; i++) {
@@ -56,7 +60,7 @@ export class HeroScene extends Phaser.Scene {
   show(id: string) {
     if (id === this.current || !SHEET[id]) return;
     this.current = id;
-    const { width, height } = this.scale;
+    const width = this.W, height = this.H;
     this.hero?.destroy();
     const info = SHEET[id];
     const baseY = height * 0.34;

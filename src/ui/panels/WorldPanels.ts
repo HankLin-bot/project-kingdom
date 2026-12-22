@@ -9,6 +9,7 @@ import { SOLDIERS } from '@/game/military/data';
 import { HERO_BY_ID, ITEM_BY_ID } from '@/game/heroes/data';
 import { RESOURCE_NAME } from '@/game/managers/ResourceManager';
 import { costChips, fmtDur } from './EconomyPanels';
+import { sfx } from '@/game/audio/AudioManager';
 
 const nodeImg = (id: string) => h('img', { src: `assets/world/${nodeIcon(NODE_BY_ID[id]).slice(2)}.png`, style: 'width:72px;height:72px', alt: '' });
 const chips = (c: Partial<Record<string, number>>) => h('span', { class: 'pk-cost' }, ...Object.entries(c).map(([k, v]) => h('span', {}, icon(`res_${k}`), String(v))));
@@ -108,6 +109,7 @@ export function openDispatch(ui: UIManager, gm: GameManager, id: string) {
       button('出发', () => {
         try {
           gm.world.dispatch(id, { troops, heroes: [...heroes] });
+          sfx('deploy');
           ui.toast(`部队出发前往${n.name}`, 'ok');
           dlg?.close();
           ui.dialogs.closeAll();

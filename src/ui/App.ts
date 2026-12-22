@@ -7,6 +7,7 @@ import { openQuests } from './panels/QuestPanels';
 import { openNodeInfo, openMarches, showReport } from './panels/WorldPanels';
 import { QUEST_BY_ID } from '@/game/quests/data';
 import { NODE_BY_ID, REGION_BY_ID } from '@/game/world/data';
+import { sfx, audio } from '@/game/audio/AudioManager';
 import { CityPanels } from './panels/CityPanels';
 import { openResidents, openResourceDetail, showOfflineSummary } from './panels/EconomyPanels';
 import { BattleUI, openLevelInfo } from './panels/BattlePanels';
@@ -40,6 +41,16 @@ export class App {
     window.addEventListener('keydown', (e) => { if (e.key === 'Escape') void this.back(); });
     window.addEventListener('pk:update-available', () => this.offerUpdate());
     game.events.on('world.level', (id: string) => { if (this.hud && !this.ui.dialogs.size) openLevelInfo(this.ui, this.gm, id, () => void this.startBattle(id)); });
+    // 声音与震动
+    document.addEventListener('click', (e) => {
+      const el = (e.target as HTMLElement).closest?.('.pk-btn, .pk-nav button, .pk-tabs button, .pk-technode, .pk-hero-tab, .pk-armybtn, .pk-skill, .pk-quest-card, .pk-side-btn, .pk-hero-pick, .pk-tray button');
+      if (el && !(el as HTMLButtonElement).disabled) sfx('click');
+    }, true);
+    gm.bus.on('scene.changed', ({ scene }) => audio?.setMusic(scene === 'Battle' ? 'music_battle' : 'music_city'));
+    gm.bus.on('building.upgrade_started', () => sfx('build'));
+    for (const e of ['building.built', 'building.upgraded', 'tech.completed', 'military.trained'] as const) gm.bus.on(e, () => { if (this.hud) { sfx('done'); audio?.vibrate(20); } });
+    gm.bus.on('quest.completed', () => { if (this.hud && this.router.current !== 'Battle') { sfx('quest'); audio?.vibrate(25); } });
+    gm.bus.on('world.returned', () => { if (this.hud && this.router.current !== 'Battle') sfx('horn'); });
     game.events.on('world.node', (id: string) => { if (this.hud && !this.ui.dialogs.size) openNodeInfo(this.ui, this.gm, id); });
     gm.bus.on('quest.completed', ({ questId }) => { if (this.hud && this.router.current !== 'Battle') this.ui.toast(`任务完成：${QUEST_BY_ID[questId]?.title ?? questId}`, 'ok'); });
     gm.bus.on('world.region', ({ region }) => { if (this.hud) this.ui.toast(`新区域解锁：${REGION_BY_ID[region].name}`, 'ok'); });
@@ -108,6 +119,18 @@ export class App {
     }
   }
 
+  private async restoreBackup(key: string) {
+    if (!(await this.ui.confirm('恢复备份', '恢复会用这份备份替换当前进度（当前进度不会再保留），确定吗？', '恢复', 'red'))) return;
+    try {
+      this.ui.dialogs.closeAll();
+      await this.gm.restoreSnapshot(key);
+      this.enterGame();
+      this.ui.toast('已恢复备份', 'ok');
+    } catch (e) {
+      this.ui.alert('恢复失败', `${(e as Error).message}\n\n当前存档没有被修改。`);
+    }
+  }
+
   private async exportSave() {
     try {
       const { filename, content } = this.gm.exportSave();
@@ -129,6 +152,7 @@ export class App {
         onSettings: () => openSettings(this.ui, this.gm, {
           onExport: () => void this.exportSave(),
           onImport: () => void this.importSave(),
+          onRestore: (key: string) => void this.restoreBackup(key),
           onNewGame: () => void this.newGame(),
           onTitle: () => void this.toTitle(),
         }),

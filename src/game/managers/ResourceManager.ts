@@ -44,7 +44,7 @@ export class ResourceManager {
     if (added <= 0) return 0;
     this.state.resources[t] = roundP(cur + added);
     if (log) this.pushLog(t, added, reason);
-    this.bus.emit('resource.changed', { type: t, amount: added, total: this.state.resources[t] });
+    this.bus.emit('resource.changed', { type: t, amount: added, total: this.state.resources[t], quiet: !log });
     return added;
   }
 

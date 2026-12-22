@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { SFX, MUSIC } from '@/game/audio/AudioManager';
+import { cssCamera } from '@/game/utils/Resolution';
 import { TILE_W, TILE_H } from '@/game/utils/IsoMath';
 import art from '@/data/art/manifest.json';
 import battleArt from '@/data/art/battle_manifest.json';
@@ -13,7 +15,7 @@ export class LoadingScene extends Phaser.Scene {
   constructor() { super('Loading'); }
 
   preload() {
-    const { width, height } = this.scale;
+    const { width, height } = cssCamera(this);
     const barW = Math.min(280, width * 0.7);
     this.cameras.main.setBackgroundColor('#1d2a1a');
     this.add.text(width / 2, height / 2 - 48, '王国物语', { fontFamily: 'sans-serif', fontSize: '32px', fontStyle: 'bold', color: '#fff4d0', stroke: '#2e1b0b', strokeThickness: 6 }).setOrigin(0.5);
@@ -23,6 +25,7 @@ export class LoadingScene extends Phaser.Scene {
     this.load.on('progress', (p: number) => { bar.width = (barW - 6) * p; pct.setText(`${Math.round(p * 100)}%`); });
     this.load.on('loaderror', (f: Phaser.Loader.File) => console.error('[Loading] 素材加载失败', f.key, f.src));
 
+    for (const k of [...SFX, ...MUSIC]) this.load.audio(k, `assets/audio/${k}.ogg`);
     for (const k of ICONS) this.load.image(k, `assets/icons/${k}.png`);
     for (const k of Object.keys(art.buildings)) this.load.image(k, `assets/buildings/${k}.png`);
     for (const k of Object.keys(art.overlays)) this.load.image(k, `assets/buildings/${k}.png`);

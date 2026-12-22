@@ -4,6 +4,7 @@ import type { GameManager } from '@/game/managers/GameManager';
 import { formatDateTime, sanitizeName } from '@/game/utils/format';
 
 export interface SettingsActions {
+  onRestore: (key: string) => void;
   onExport: () => void;
   onImport: () => void;
   onNewGame: () => void;
@@ -15,11 +16,33 @@ export function openSettings(ui: UIManager, gm: GameManager, a: SettingsActions)
   const lastSave = h('span', { id: 'pk-last-save' }, formatDateTime(s.last_save_time));
   const off = gm.bus.on('save.completed', ({ at }) => { lastSave.textContent = formatDateTime(at); });
 
+  // 自动备份列表（每 6 小时一份，保留 3 份）
+  const backups = h('div', { id: 'pk-backups' }, h('div', { class: 'sub' }, '读取中…'));
+  const renderBackups = async () => {
+    const list = await gm.saves.snapshots();
+    backups.replaceChildren(h('div', {},
+      h('div', { class: 'pk-note', style: 'margin-bottom:6px' }, '游戏每 6 小时自动保留一份备份（最多 3 份），误操作时可以回到之前的进度。'),
+      ...(list.length ? list.map((b) => h('div', { class: 'pk-row', 'data-backup': b.key },
+        h('div', { class: 'grow' }, h('div', { class: 'label' }, formatDateTime(b.at)), h('div', { class: 'sub' }, `${b.name} · 城镇 ${b.town} 级`)),
+        button('恢复', () => a.onRestore(b.key), { variant: 'wood', id: `pk-restore-${b.at}` })))
+        : [h('div', { class: 'sub' }, '还没有备份')]),
+      button('立即备份', async () => {
+        try { await gm.saveNow(); await gm.saves.snapshot(gm.state!, Date.now(), 0); ui.toast('已备份', 'ok'); void renderBackups(); } catch (e) { ui.toast((e as Error).message, 'error'); }
+      }, { variant: 'blue', block: true, id: 'pk-backup-now' })));
+  };
+  void renderBackups();
+
   const body = h('div', {},
     h('div', { class: 'pk-section' }, '声音'),
     h('div', { class: 'pk-row' }, h('div', { class: 'grow label' }, '音效'), toggle(gm.settings.sfx, (v) => gm.setSetting('sfx', v), 'pk-toggle-sfx')),
     h('div', { class: 'pk-row' }, h('div', { class: 'grow label' }, '音乐'), toggle(gm.settings.music, (v) => gm.setSetting('music', v), 'pk-toggle-music')),
-    h('div', { class: 'pk-note', style: 'margin-top:4px' }, '音效与音乐将在 Phase 8 加入，开关设置会先保存。'),
+    h('div', { class: 'pk-row' }, h('div', { class: 'grow label' }, '震动反馈'), toggle(gm.settings.vibrate, (v) => gm.setSetting('vibrate', v), 'pk-toggle-vibrate')),
+
+    h('div', { class: 'pk-section' }, '画面'),
+    h('div', { class: 'pk-row' },
+      h('div', { class: 'grow' }, h('div', { class: 'label' }, '省电模式'), h('div', { class: 'sub' }, '降低分辨率并限制 30 帧，更省电、发热更少（重启游戏后生效）')),
+      toggle(gm.settings.quality === 'saver', (v) => { void gm.setSetting('quality', v ? 'saver' : 'high'); ui.toast('重启游戏后生效', 'info'); }, 'pk-toggle-saver')),
+    h('div', { class: 'pk-row' }, h('div', { class: 'grow label' }, '显示帧率'), toggle(gm.settings.showFps, (v) => gm.setSetting('showFps', v), 'pk-toggle-fps')),
 
     h('div', { class: 'pk-section' }, '存档'),
     h('div', { class: 'pk-row' }, h('div', { class: 'grow' }, h('div', { class: 'label' }, '自动存档'), h('div', { class: 'sub' }, '上次保存：', lastSave))),
@@ -29,6 +52,9 @@ export function openSettings(ui: UIManager, gm: GameManager, a: SettingsActions)
     h('div', { class: 'pk-row' },
       h('div', { class: 'grow' }, h('div', { class: 'label' }, '导入存档'), h('div', { class: 'sub' }, '用存档文件替换当前进度')),
       button('导入', a.onImport, { variant: 'wood', id: 'pk-settings-import' })),
+
+    h('div', { class: 'pk-section' }, '自动备份'),
+    backups,
 
     h('div', { class: 'pk-section' }, '其他'),
     h('div', { class: 'pk-row' }, h('div', { class: 'grow label' }, '返回开始画面'), button('返回', a.onTitle, { variant: 'wood', id: 'pk-to-title' })),

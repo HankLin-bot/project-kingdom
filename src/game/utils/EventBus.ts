@@ -10,7 +10,7 @@ export interface GameEvents {
   'scene.changed': { scene: string };
   'city.select': { instanceId: string | null };
   'city.mode': { active: boolean; kind?: 'move' | 'place'; valid?: boolean; buildingId?: string; flippable?: boolean };
-  'resource.changed': { type: string; amount: number; total: number };
+  'resource.changed': { type: string; amount: number; total: number; quiet?: boolean };
   'building.built': { buildingId: string; instanceId: string };
   'building.upgraded': { buildingId: string; instanceId: string; level: number };
   'building.upgrade_started': { buildingId: string; instanceId: string; level: number };

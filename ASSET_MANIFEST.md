@@ -33,6 +33,7 @@
 | tower_arrow, tower_ballista, tower_cannon, tower_mage, barricade | 防御 ×5 | 128×160 | ⬜ Phase 4 |
 | hero_* ×6（战斗帧，英雄大厅放大展示） | 英雄 | 行走 4 帧 × 正/背 + 攻击帧 | ✅ tools/battle_art.py |
 | eq_* ×9 | 装备图标 | 96 | ✅ tools/ui_icons.py |
+| audio/* ×22（20 音效 + 2 首音乐，OGG） | 声音 | 22kHz 单声道 | ✅ tools/gen_audio.py |
 | world/* ×13（世界地图据点图标） | 世界地图 | 128 | ✅ tools/world_art.py |
 | soldiers/* ×3（步兵、弓箭手、骑兵） | 士兵 | 行走 4 帧 × 正/背 + 攻击帧 | ✅ tools/battle_art.py |
 | icon_res_* ×6、UI 九宫格、按钮、进度条 | UI | | ⬜ Phase 1 |

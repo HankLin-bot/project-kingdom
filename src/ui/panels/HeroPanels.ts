@@ -5,6 +5,7 @@ import type { GameManager } from '@/game/managers/GameManager';
 import { HEROES, HERO_BY_ID, ITEMS, ITEM_BY_ID, CLASS_NAME, SLOT_NAME, MAX_STAR, type Slot } from '@/game/heroes/data';
 import { xpNeed } from '@/game/heroes/stats';
 import { costChips } from './EconomyPanels';
+import { sfx } from '@/game/audio/AudioManager';
 import { formatNum } from '@/game/utils/format';
 
 const face = (id: string, hgt = 60) => spriteThumb('heroes', id, hgt);
@@ -66,7 +67,7 @@ export class HeroUI {
   }
 
   private act(fn: () => unknown, ok?: string) {
-    try { fn(); if (ok) this.ui.toast(ok, 'ok'); } catch (e) { this.ui.toast((e as Error).message, 'error'); }
+    try { fn(); sfx('coin'); if (ok) this.ui.toast(ok, 'ok'); } catch (e) { this.ui.toast((e as Error).message, 'error'); }
     this.render();
   }
 
