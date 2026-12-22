@@ -139,3 +139,27 @@ test('返回键：战斗中弹出暂停；退出战斗回到世界地图', async
   await expect(page.locator('#pk-battle-ui')).toHaveCount(0);
   await expect(page.locator('#pk-hud')).toBeVisible();
 });
+
+test('回归：被击杀的敌人不会残留在路上（画面数量与场上敌人一致）', async ({ page }) => {
+  await page.goto('/'); await waitTitle(page); await newGame(page, '清场');
+  await startLevel(page, 'L1');
+  await page.evaluate(() => {
+    const sim = (window as any).__PK_BATTLE__.sim; sim.gold += 2000;
+    sim.map.spots.filter((s: any) => s.kind === 'tower').slice(0, 6).forEach((s: any, i: number) => sim.build(s.id, i % 2 ? 'cannon' : 'arrow'));
+  });
+  await page.click('#pk-bt-wave-btn');
+  await page.click('#pk-bt-speed');
+  // 真实帧循环下运行，期间多次检查
+  let kills = 0;
+  for (let i = 0; i < 20; i++) {
+    await page.waitForTimeout(700);
+    const r = await page.evaluate(() => { const sc = (window as any).__PK_BATTLE__; return { views: sc.visibleEnemyViews, alive: sc.sim.enemies.filter((e: any) => e.hp > 0).length, kills: sc.sim.stats.kills }; });
+    expect(r.views).toBeLessThanOrEqual(r.alive + 1); // 允许同一帧内的 1 个差异
+    kills = r.kills;
+  }
+  expect(kills).toBeGreaterThan(5);
+  // 一波结束后场上不应有任何敌人画面
+  await page.waitForFunction(() => (window as any).__PK_BATTLE__.sim.phase !== 'wave', null, { timeout: 60000 });
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => (window as any).__PK_BATTLE__.visibleEnemyViews)).toBe(0);
+});

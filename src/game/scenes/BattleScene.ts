@@ -277,7 +277,13 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private syncEnemies() {
+    // 以模拟器为准：已经不在场上的敌人（死亡、抵达城门）回收画面，避免残留
+    const alive = new Set<number>();
+    for (const e of this.sim.enemies) if (e.hp > 0) alive.add(e.id);
+    for (const v of [...this.enemyViews.values()]) if (!alive.has(v.id)) this.releaseEnemy(v);
     for (const e of this.sim.enemies) {
+      // 本帧最后一步刚死亡的敌人仍在列表里（下一步才移除），不能再为它创建画面
+      if (e.hp <= 0) continue;
       const v = this.enemyViews.get(e.id) ?? this.acquireEnemy(e);
       const p = this.W(e.x, e.y);
       v.sprite.setPosition(p.x, p.y).setDepth(p.y);
@@ -444,4 +450,7 @@ export class BattleScene extends Phaser.Scene {
     this.cameras.main.centerOn(p.x, p.y);
   }
   towerName(id: string) { return TOWER_BY_ID[id]?.name ?? id; }
+
+  /** 测试辅助：当前显示中的敌人画面数量（不含正在播放死亡动画的） */
+  get visibleEnemyViews() { return this.enemyViews.size; }
 }
