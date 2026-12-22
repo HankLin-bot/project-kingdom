@@ -23,6 +23,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
       # GitHub 的 Ubuntu 构建机自带 Android SDK；接受许可后，缺少的平台由 Gradle 自动下载
       - name: Android SDK licenses
         run: |
@@ -35,7 +36,10 @@ jobs:
       - run: npx cap sync android
       - name: Gradle assembleDebug
         working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+        # Maven 仓库偶尔限流（429），失败后等待再试
+        run: |
+          chmod +x gradlew
+          for i in 1 2 3; do ./gradlew assembleDebug --no-daemon && exit 0; echo "重试 $i"; sleep $((60*i)); done; exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: project-kingdom-debug-apk
