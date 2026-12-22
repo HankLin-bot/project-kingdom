@@ -7,6 +7,9 @@ import { CityPanels } from './panels/CityPanels';
 import { openResidents, openResourceDetail, showOfflineSummary } from './panels/EconomyPanels';
 import { BattleUI, openLevelInfo } from './panels/BattlePanels';
 import { HeroUI } from './panels/HeroPanels';
+import { openTech } from './panels/TechPanels';
+import { TECH_BY_ID } from '@/game/tech/data';
+import { SOLDIER_BY_ID } from '@/game/military/data';
 import type { BattleScene } from '@/game/scenes/BattleScene';
 import type { MainCityScene } from '@/game/scenes/MainCityScene';
 import { getBuildingDef } from '@/game/config/buildingData';
@@ -37,6 +40,8 @@ export class App {
     gm.bus.on('offline.summary', (r) => { if (this.hud) showOfflineSummary(this.ui, this.gm, r); });
     gm.bus.on('building.built', ({ buildingId }) => { if (this.hud) this.ui.toast(`${getBuildingDef(buildingId).building_name}建造完成`, 'ok'); });
     gm.bus.on('building.upgraded', ({ buildingId, level }) => { if (this.hud) this.ui.toast(`${getBuildingDef(buildingId).building_name}升到 ${level} 级`, 'ok'); });
+    gm.bus.on('tech.completed', ({ techId, level }) => { if (this.hud) this.ui.toast(`研究完成：${TECH_BY_ID[techId].name} ${level} 级`, 'ok'); });
+    gm.bus.on('military.trained', ({ type, count }) => { if (this.hud) this.ui.toast(`训练完成：${SOLDIER_BY_ID[type as keyof typeof SOLDIER_BY_ID].name} ×${count}`, 'ok'); });
   }
 
   /* ---------------- 开始画面 ---------------- */
@@ -148,7 +153,7 @@ export class App {
         return void this.router.go(toWorld ? 'WorldMap' : 'MainCity');
       }
       case 'hero': return void this.openHeroes();
-      case 'tech': return openComingSoon(this.ui, '科技', 'nav_tech', 'Phase 6', ['经济、军事、防御、发展四大科技树', '20 项科技，有前置条件和研究时间']);
+      case 'tech': return openTech(this.ui, this.gm);
       case 'quest': return openComingSoon(this.ui, '任务', 'nav_quest', 'Phase 7', ['30 个主线任务、20 个成就、每日任务', '由建造、战斗等游戏事件自动推进']);
     }
   }

@@ -5,6 +5,7 @@ import type { EventBus, GameEvents } from '@/game/utils/EventBus';
 import type { ResourceManager } from './ResourceManager';
 import { ECON } from '@/game/systems/EconomySystem';
 import mainCity from '@/data/maps/main_city.json';
+import { techEffects, extraBuildingCount } from '@/game/tech/effects';
 
 export type BuildErrorCode = 'locked' | 'max_count' | 'invalid_position' | 'not_found' | 'not_removable' | 'busy'
   | 'max_level' | 'castle_level' | 'town_hall_level' | 'builders' | 'resources' | 'not_busy';
@@ -43,7 +44,11 @@ export class BuildingManager {
   get busyCount() { return this.state.buildings.filter((b) => b.busyUntil != null).length; }
   get builderSlots() { return ECON.builder_slots; }
 
-  canBuild(buildingId: string) { return buildBlockReason(this.state.buildings, buildingId, this.townLevel); }
+  canBuild(buildingId: string) { return buildBlockReason(this.state.buildings, buildingId, this.townLevel, extraBuildingCount(this.state, buildingId)); }
+  /** 该建筑的数量上限（含“扩建许可”科技） */
+  maxCount(buildingId: string) { return getBuildingDef(buildingId).max_count + extraBuildingCount(this.state, buildingId); }
+  /** 施工时间（含“建筑学”科技） */
+  duration(base: number) { return base > 0 ? Math.max(1, Math.round(base * techEffects(this.state).buildTime)) : 0; }
 
   buildCost(buildingId: string): Cost { return levelData(buildingId, 1).upgrade_cost; }
 
@@ -52,7 +57,7 @@ export class BuildingManager {
     if (block === 'locked') throw new BuildError('locked', `需要城镇 ${getBuildingDef(buildingId).unlock_town_level} 级`);
     if (block === 'max_count') throw new BuildError('max_count', '已达到该建筑的数量上限');
     if (!this.map.checkBuilding(buildingId, col, row).ok) throw new BuildError('invalid_position', '这里不能建造');
-    const dur = levelData(buildingId, 1).upgrade_duration;
+    const dur = this.duration(levelData(buildingId, 1).upgrade_duration);
     if (dur > 0 && this.busyCount >= this.builderSlots) throw new BuildError('builders', `建造队列已满（${this.busyCount}/${this.builderSlots}），请等待当前工程完成`);
     const cost = this.buildCost(buildingId);
     if (!this.rm.canAfford(cost)) throw new BuildError('resources', this.missingText(cost));
@@ -79,7 +84,7 @@ export class BuildingManager {
     const next = b.level + 1;
     if (b.level >= def.max_level) return { nextLevel: next, cost: {}, duration: 0, block: { code: 'max_level', msg: '已达到最高等级' } };
     const ld = levelData(b.buildingId, next);
-    const info: UpgradeInfo = { nextLevel: next, cost: ld.upgrade_cost, duration: ld.upgrade_duration, block: null };
+    const info: UpgradeInfo = { nextLevel: next, cost: ld.upgrade_cost, duration: this.duration(ld.upgrade_duration), block: null };
     const block = (code: BuildErrorCode, msg: string) => { info.block = { code, msg }; return info; };
     if (b.busyUntil != null) return block('busy', b.busyType === 'build' ? '建造中' : '升级中');
     if (b.buildingId === 'castle') {

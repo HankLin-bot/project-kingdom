@@ -9,6 +9,8 @@ import { ResourceManager } from './ResourceManager';
 import { PopulationManager } from './PopulationManager';
 import { TimeManager, type AdvanceResult } from './TimeManager';
 import { BattleManager } from './BattleManager';
+import { TechManager } from './TechManager';
+import { MilitaryManager } from './MilitaryManager';
 import { HeroManager } from './HeroManager';
 
 export interface Settings { sfx: boolean; music: boolean }
@@ -37,6 +39,8 @@ export class GameManager {
   time!: TimeManager;
   battle!: BattleManager;
   heroes!: HeroManager;
+  tech!: TechManager;
+  military!: MilitaryManager;
   /** 最近一次进入游戏时的离线结算（UI 用来弹出离线收益） */
   lastOffline: AdvanceResult | null = null;
 
@@ -150,9 +154,11 @@ export class GameManager {
     this.resources = new ResourceManager(s, this.bus);
     this.buildings = new BuildingManager(s, this.bus, this.resources, changed);
     this.population = new PopulationManager(s, this.bus, changed);
-    this.time = new TimeManager(s, this.resources, this.buildings);
+    this.tech = new TechManager(s, this.bus, this.resources, changed);
+    this.military = new MilitaryManager(s, this.bus, this.resources, changed);
+    this.time = new TimeManager(s, this.resources, this.buildings, this.tech, this.military);
     this.heroes = new HeroManager(s, this.bus, this.resources, changed);
-    this.battle = new BattleManager(s, this.bus, this.resources, () => { this.markDirty(); void this.saveNow(); }, this.heroes);
+    this.battle = new BattleManager(s, this.bus, this.resources, () => { this.markDirty(); void this.saveNow(); }, this.heroes, this.military);
     // 离线收益结算（新游戏时为 0）
     this.lastOffline = this.time.advance(Date.now(), true);
     if (this.lastOffline.elapsedSec > 0 || this.lastOffline.anomaly) changed();

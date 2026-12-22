@@ -1,0 +1,50 @@
+{
+ "soldier_id": "archer",
+ "name": "弓箭手",
+ "desc": "远程射击，不能拦截敌人，要躲在步兵或英雄后面",
+ "order": 1,
+ "base": {
+  "hp": 80,
+  "attack": 11,
+  "defense": 3,
+  "interval": 1.1,
+  "range": 2.6,
+  "speed": 1.2,
+  "block": 0
+ },
+ "cost": {
+  "food": 15,
+  "wood": 25
+ },
+ "train_time": 20,
+ "barracks_level": 2,
+ "upgrade": {
+  "max_level": 5,
+  "per_level": 0.12,
+  "cost": [
+   {
+    "iron": 40,
+    "gold": 120
+   },
+   {
+    "iron": 80,
+    "gold": 240
+   },
+   {
+    "iron": 120,
+    "gold": 360
+   },
+   {
+    "iron": 160,
+    "gold": 480
+   }
+  ],
+  "barracks_level": [
+   2,
+   4,
+   6,
+   8
+  ]
+ },
+ "upkeep_food_h": 0.5
+}

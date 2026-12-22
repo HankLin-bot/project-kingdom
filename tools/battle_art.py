@@ -13,7 +13,8 @@ S = 1.5
 OUT_E = os.path.join(ROOT, 'public/assets/enemies'); os.makedirs(OUT_E, exist_ok=True)
 OUT_T = os.path.join(ROOT, 'public/assets/towers'); os.makedirs(OUT_T, exist_ok=True)
 OUT_H = os.path.join(ROOT, 'public/assets/heroes'); os.makedirs(OUT_H, exist_ok=True)
-manifest = {'scale': S, 'enemies': {}, 'heroes': {}, 'towers': {}, 'markers': {}}
+OUT_S = os.path.join(ROOT, 'public/assets/soldiers'); os.makedirs(OUT_S, exist_ok=True)
+manifest = {'scale': S, 'enemies': {}, 'heroes': {}, 'soldiers': {}, 'towers': {}, 'markers': {}}
 
 # ======================= 角色 =======================
 
@@ -112,6 +113,38 @@ SPECS = {
 }
 
 
+def draw_horse(ch, c, spec, frame, back, attack):
+    """正/背面视角的马：躯干椭圆 + 四条腿交替迈步 + 头（正面在前方、背面露出尾巴）"""
+    coat, mane = hexc(spec['horse']), hexc(spec.get('mane', '#3a2414'))
+    phase = [0, 1, 0, -1][frame] if not attack else 1
+    # 后腿（远）
+    for i, side in enumerate((-1, 1)):
+        lift = max(0, -side * phase) * 3
+        ch.rrect(side * 9 - 3, -16, 6, 16 - lift, 2.5); ch.fill(darker(coat, 0.18))
+        ch.rrect(side * 9 - 3.5, -3 - lift, 7, 3.5, 1.5); ch.fill(hexc('#2a1a10'))
+    # 躯干
+    ch.ellipse(0, -22, 17, 11); ch.fill(coat)
+    # 马鞍与马衣
+    ch.rrect(-13, -30, 26, 10, 4); ch.fill(hexc(spec.get('caparison', '#2f5c9a')))
+    ch.rrect(-13, -22, 26, 3, 1.5); ch.fill(hexc('#e8b33c'))
+    if not back:
+        # 前腿（近）
+        for side in (-1, 1):
+            lift = max(0, side * phase) * 3
+            ch.rrect(side * 6 - 3, -14, 6, 14 - lift, 2.5); ch.fill(coat)
+            ch.rrect(side * 6 - 3.5, -3 - lift, 7, 3.5, 1.5); ch.fill(hexc('#2a1a10'))
+        # 马头（正面：在骑手前下方）
+        hb = -26 + (1.5 if attack else abs(phase) * -0.8)
+        ch.rrect(-6, hb - 4, 12, 22, 6); ch.fill(coat)
+        ch.rrect(-5, hb + 12, 10, 7, 3.5); ch.fill(lighter(coat, 0.15))
+        for side in (-1, 1):
+            ch.poly([(side * 3, hb - 3), (side * 7, hb - 11), (side * 7.5, hb - 2)]); ch.fill(coat)
+            ch.circle(side * 4, hb + 3, 1.5); c.set_source_rgb(0.08, 0.05, 0.03); c.fill()
+        ch.rrect(-2, hb - 6, 4, 12, 2); ch.fill(mane)
+    else:
+        ch.poly([(-3, -26), (3, -26), (6, -6), (0, -2), (-6, -6)]); ch.fill(mane)
+
+
 def draw_char(c, spec, frame, back, attack):
     k = 1.0 * spec['size'] * S
     ch = Char(c, k)
@@ -121,7 +154,10 @@ def draw_char(c, spec, frame, back, attack):
     phase = [0, 1, 0, -1][frame] if not attack else 0
     bob = -abs(phase) * 1.2
     # 影子
-    ch.ellipse(0, 0, 14 if not fat else 18, 4.5); c.set_source_rgba(0, 0, 0, 0.28); c.fill()
+    ch.ellipse(0, 0, 14 if not fat else 18, 4.5) if not spec.get('horse') else ch.ellipse(0, 0, 32, 9); c.set_source_rgba(0, 0, 0, 0.28); c.fill()
+    if spec.get('horse'):
+        c.save(); c.scale(1.4, 1.4); draw_horse(Char(c, k), c, spec, frame, back, attack); c.restore()
+        c.translate(0, -34 * k)
     # 披风（背面在身体后画在最上层；正面画在身体后）
     if spec.get('cape') and not back:
         ch.poly([(-bw / 2, -34 + bob), (bw / 2, -34 + bob), (bw / 2 + 4, -6), (-bw / 2 - 4, -6)]); ch.fill(hexc(spec['cape']))
@@ -130,8 +166,8 @@ def draw_char(c, spec, frame, back, attack):
     wang = (0.9 if attack else 0.25 + phase * 0.12)
     if back:
         weapon(ch, spec['weapon'], -wx, wy, -wang)
-    # 腿
-    for side in (-1, 1):
+    # 腿（骑兵的腿被马挡住，只画马鞍两侧的靴子）
+    for side in (-1, 1) if not spec.get('horse') else ():
         lift = max(0, side * phase) * 2.2
         x = side * (bw / 4) + side * phase * 2.2 * (1 if not back else -1)
         ch.rrect(x - 3.5, -14 + bob, 7, 14 - lift, 3); ch.fill(pants)
@@ -204,9 +240,16 @@ HERO_SPECS = {
 }
 
 
-def enemy_sheet(eid, spec):
-    fw = int((64 * spec['size'] + 34) * S)
-    fh = int(80 * spec['size'] * S + 12 * S)
+SOLDIER_SPECS = {
+    'infantry': dict(size=0.86, skin='#f2c9a0', armor='#3e6fb0', pants='#4a4a58', helmet='#aab4c4', weapon='sword', shield='#c8a040', knight=True),
+    'archer': dict(size=0.84, skin='#f2d2b0', armor='#3e6fb0', pants='#5a4a30', hair='#6a4a2a', hood='#2f5c9a', weapon='bow'),
+    'cavalry': dict(size=0.86, skin='#f2c9a0', armor='#8a96aa', pants='#4a4a58', helmet='#c8ccd4', plume='#c2433a', weapon='sword', knight=True, horse='#8a5a34', mane='#3a2414', caparison='#2f5c9a'),
+}
+
+
+def enemy_sheet(eid, spec, soldier=False):
+    fw = int((64 * spec['size'] + 34) * S) + (int(24 * S) if spec.get('horse') else 0)
+    fh = int(80 * spec['size'] * S + 12 * S) + (int(36 * spec['size'] * S) if spec.get('horse') else 0)
     frames = []
     for back in (False, True):
         for f in range(4): frames.append((f, back, False))
@@ -217,7 +260,7 @@ def enemy_sheet(eid, spec):
         c.save(); c.translate(i * fw + fw / 2, fh - 6 * S)
         draw_char(c, spec, f, back, atk)
         c.restore()
-    out_dir, group = (OUT_H, 'heroes') if eid in HERO_SPECS else (OUT_E, 'enemies')
+    out_dir, group = (OUT_S, 'soldiers') if soldier else (OUT_H, 'heroes') if eid in HERO_SPECS else (OUT_E, 'enemies')
     surf.write_to_png(os.path.join(out_dir, f'{eid}.png'))
     manifest[group][eid] = {'frameWidth': fw, 'frameHeight': fh, 'ox': 0.5, 'oy': round((fh - 6 * S) / fh, 4), 'frames': len(frames)}
 
@@ -367,6 +410,7 @@ def markers():
 if __name__ == '__main__':
     for eid, spec in SPECS.items(): enemy_sheet(eid, spec)
     for hid, spec in HERO_SPECS.items(): enemy_sheet(hid, spec)
+    for sid, spec in SOLDIER_SPECS.items(): enemy_sheet(sid, spec, soldier=True)
     for t in (1, 2, 3):
         ballista(t); cannon(t); mage(t); barricade(t)
     markers()

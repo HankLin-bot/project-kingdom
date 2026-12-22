@@ -1,0 +1,536 @@
+{
+ "trees": {
+  "economy": "经济",
+  "military": "军事",
+  "defense": "防御",
+  "development": "发展"
+ },
+ "technologies": [
+  {
+   "tech_id": "eco_wood",
+   "name": "伐木技术",
+   "tree": "economy",
+   "tier": 1,
+   "max_level": 5,
+   "order": 0,
+   "effect": {
+    "stat": "prod_wood",
+    "per_level": 0.1
+   },
+   "requires": [],
+   "academy_level": 1,
+   "base_cost": {
+    "wood": 120,
+    "food": 80
+   },
+   "cost_growth": 1.6,
+   "base_time": 120,
+   "time_growth": 1.75,
+   "desc": "木材产量 +{p}"
+  },
+  {
+   "tech_id": "eco_food",
+   "name": "轮作耕种",
+   "tree": "economy",
+   "tier": 1,
+   "max_level": 5,
+   "order": 1,
+   "effect": {
+    "stat": "prod_food",
+    "per_level": 0.1
+   },
+   "requires": [],
+   "academy_level": 1,
+   "base_cost": {
+    "wood": 100,
+    "food": 100
+   },
+   "cost_growth": 1.6,
+   "base_time": 120,
+   "time_growth": 1.75,
+   "desc": "粮食产量 +{p}"
+  },
+  {
+   "tech_id": "eco_stone",
+   "name": "采石工艺",
+   "tree": "economy",
+   "tier": 2,
+   "max_level": 5,
+   "order": 2,
+   "effect": {
+    "stat": "prod_stone",
+    "per_level": 0.1
+   },
+   "requires": [
+    {
+     "tech_id": "eco_wood",
+     "level": 1
+    }
+   ],
+   "academy_level": 2,
+   "base_cost": {
+    "wood": 160,
+    "food": 120,
+    "stone": 60
+   },
+   "cost_growth": 1.6,
+   "base_time": 240,
+   "time_growth": 1.75,
+   "desc": "石料产量 +{p}"
+  },
+  {
+   "tech_id": "eco_storage",
+   "name": "仓储管理",
+   "tree": "economy",
+   "tier": 2,
+   "max_level": 5,
+   "order": 3,
+   "effect": {
+    "stat": "storage",
+    "per_level": 0.1
+   },
+   "requires": [
+    {
+     "tech_id": "eco_food",
+     "level": 1
+    }
+   ],
+   "academy_level": 2,
+   "base_cost": {
+    "wood": 200,
+    "stone": 100
+   },
+   "cost_growth": 1.6,
+   "base_time": 240,
+   "time_growth": 1.75,
+   "desc": "仓库容量 +{p}"
+  },
+  {
+   "tech_id": "eco_iron",
+   "name": "冶炼技术",
+   "tree": "economy",
+   "tier": 3,
+   "max_level": 5,
+   "order": 4,
+   "effect": {
+    "stat": "prod_iron",
+    "per_level": 0.1
+   },
+   "requires": [
+    {
+     "tech_id": "eco_stone",
+     "level": 1
+    }
+   ],
+   "academy_level": 3,
+   "base_cost": {
+    "wood": 220,
+    "stone": 160,
+    "iron": 40
+   },
+   "cost_growth": 1.6,
+   "base_time": 420,
+   "time_growth": 1.75,
+   "desc": "铁矿产量 +{p}"
+  },
+  {
+   "tech_id": "eco_build",
+   "name": "建筑学",
+   "tree": "economy",
+   "tier": 3,
+   "max_level": 5,
+   "order": 5,
+   "effect": {
+    "stat": "build_time",
+    "per_level": 0.08
+   },
+   "requires": [
+    {
+     "tech_id": "eco_wood",
+     "level": 2
+    },
+    {
+     "tech_id": "eco_storage",
+     "level": 1
+    }
+   ],
+   "academy_level": 3,
+   "base_cost": {
+    "wood": 260,
+    "stone": 200,
+    "gold": 80
+   },
+   "cost_growth": 1.6,
+   "base_time": 420,
+   "time_growth": 1.75,
+   "desc": "建造与升级时间 -{p}"
+  },
+  {
+   "tech_id": "mil_atk",
+   "name": "锋利兵刃",
+   "tree": "military",
+   "tier": 1,
+   "max_level": 5,
+   "order": 6,
+   "effect": {
+    "stat": "soldier_atk",
+    "per_level": 0.08
+   },
+   "requires": [],
+   "academy_level": 1,
+   "base_cost": {
+    "iron": 40,
+    "gold": 80
+   },
+   "cost_growth": 1.6,
+   "base_time": 120,
+   "time_growth": 1.75,
+   "desc": "士兵攻击 +{p}"
+  },
+  {
+   "tech_id": "mil_def",
+   "name": "坚固盾甲",
+   "tree": "military",
+   "tier": 2,
+   "max_level": 5,
+   "order": 7,
+   "effect": {
+    "stat": "soldier_def",
+    "per_level": 0.08
+   },
+   "requires": [
+    {
+     "tech_id": "mil_atk",
+     "level": 1
+    }
+   ],
+   "academy_level": 2,
+   "base_cost": {
+    "iron": 60,
+    "gold": 100
+   },
+   "cost_growth": 1.6,
+   "base_time": 240,
+   "time_growth": 1.75,
+   "desc": "士兵护甲 +{p}"
+  },
+  {
+   "tech_id": "mil_hp",
+   "name": "体能训练",
+   "tree": "military",
+   "tier": 2,
+   "max_level": 5,
+   "order": 8,
+   "effect": {
+    "stat": "soldier_hp",
+    "per_level": 0.08
+   },
+   "requires": [
+    {
+     "tech_id": "mil_atk",
+     "level": 1
+    }
+   ],
+   "academy_level": 2,
+   "base_cost": {
+    "food": 200,
+    "gold": 100
+   },
+   "cost_growth": 1.6,
+   "base_time": 240,
+   "time_growth": 1.75,
+   "desc": "士兵生命 +{p}"
+  },
+  {
+   "tech_id": "mil_train",
+   "name": "军事操典",
+   "tree": "military",
+   "tier": 3,
+   "max_level": 5,
+   "order": 9,
+   "effect": {
+    "stat": "train_time",
+    "per_level": 0.1
+   },
+   "requires": [
+    {
+     "tech_id": "mil_def",
+     "level": 1
+    }
+   ],
+   "academy_level": 3,
+   "base_cost": {
+    "wood": 200,
+    "gold": 150
+   },
+   "cost_growth": 1.6,
+   "base_time": 420,
+   "time_growth": 1.75,
+   "desc": "训练时间 -{p}"
+  },
+  {
+   "tech_id": "mil_heal",
+   "name": "战地医术",
+   "tree": "military",
+   "tier": 3,
+   "max_level": 5,
+   "order": 10,
+   "effect": {
+    "stat": "wounded_rate",
+    "per_level": 0.1
+   },
+   "requires": [
+    {
+     "tech_id": "mil_hp",
+     "level": 1
+    }
+   ],
+   "academy_level": 3,
+   "base_cost": {
+    "food": 250,
+    "gold": 150
+   },
+   "cost_growth": 1.6,
+   "base_time": 420,
+   "time_growth": 1.75,
+   "desc": "阵亡士兵变为伤兵的比例 +{p}，伤兵恢复速度 +{p2}"
+  },
+  {
+   "tech_id": "def_atk",
+   "name": "精准射击",
+   "tree": "defense",
+   "tier": 1,
+   "max_level": 5,
+   "order": 11,
+   "effect": {
+    "stat": "tower_dmg",
+    "per_level": 0.06
+   },
+   "requires": [],
+   "academy_level": 1,
+   "base_cost": {
+    "wood": 150,
+    "gold": 60
+   },
+   "cost_growth": 1.6,
+   "base_time": 120,
+   "time_growth": 1.75,
+   "desc": "防御塔伤害 +{p}"
+  },
+  {
+   "tech_id": "def_range",
+   "name": "瞭望术",
+   "tree": "defense",
+   "tier": 2,
+   "max_level": 5,
+   "order": 12,
+   "effect": {
+    "stat": "tower_range",
+    "per_level": 0.04
+   },
+   "requires": [
+    {
+     "tech_id": "def_atk",
+     "level": 1
+    }
+   ],
+   "academy_level": 2,
+   "base_cost": {
+    "wood": 200,
+    "stone": 80,
+    "gold": 80
+   },
+   "cost_growth": 1.6,
+   "base_time": 240,
+   "time_growth": 1.75,
+   "desc": "防御塔射程 +{p}"
+  },
+  {
+   "tech_id": "def_wall",
+   "name": "加固工事",
+   "tree": "defense",
+   "tier": 2,
+   "max_level": 5,
+   "order": 13,
+   "effect": {
+    "stat": "wall_hp",
+    "per_level": 0.15
+   },
+   "requires": [
+    {
+     "tech_id": "def_atk",
+     "level": 1
+    }
+   ],
+   "academy_level": 2,
+   "base_cost": {
+    "stone": 200,
+    "gold": 60
+   },
+   "cost_growth": 1.6,
+   "base_time": 240,
+   "time_growth": 1.75,
+   "desc": "城墙与路障耐久 +{p}"
+  },
+  {
+   "tech_id": "def_trap",
+   "name": "陷阱改良",
+   "tree": "defense",
+   "tier": 3,
+   "max_level": 5,
+   "order": 14,
+   "effect": {
+    "stat": "trap_slow",
+    "per_level": 0.06
+   },
+   "requires": [
+    {
+     "tech_id": "def_wall",
+     "level": 1
+    }
+   ],
+   "academy_level": 3,
+   "base_cost": {
+    "wood": 240,
+    "iron": 40,
+    "gold": 100
+   },
+   "cost_growth": 1.6,
+   "base_time": 420,
+   "time_growth": 1.75,
+   "desc": "路障减速效果 +{a}（绝对值）"
+  },
+  {
+   "tech_id": "def_castle",
+   "name": "城防体系",
+   "tree": "defense",
+   "tier": 3,
+   "max_level": 5,
+   "order": 15,
+   "effect": {
+    "stat": "extra_lives",
+    "per_level": 2
+   },
+   "requires": [
+    {
+     "tech_id": "def_wall",
+     "level": 2
+    }
+   ],
+   "academy_level": 3,
+   "base_cost": {
+    "stone": 300,
+    "iron": 60,
+    "gold": 120
+   },
+   "cost_growth": 1.6,
+   "base_time": 420,
+   "time_growth": 1.75,
+   "desc": "战斗中城镇耐久 +{n}"
+  },
+  {
+   "tech_id": "dev_eff",
+   "name": "劳动分工",
+   "tree": "development",
+   "tier": 1,
+   "max_level": 5,
+   "order": 16,
+   "effect": {
+    "stat": "work_eff",
+    "per_level": 0.05
+   },
+   "requires": [],
+   "academy_level": 1,
+   "base_cost": {
+    "food": 150,
+    "gold": 60
+   },
+   "cost_growth": 1.6,
+   "base_time": 120,
+   "time_growth": 1.75,
+   "desc": "居民工作效率 +{p}，工作疲劳 -{p2}"
+  },
+  {
+   "tech_id": "dev_pop",
+   "name": "城市规划",
+   "tree": "development",
+   "tier": 2,
+   "max_level": 5,
+   "order": 17,
+   "effect": {
+    "stat": "pop_extra",
+    "per_level": 2
+   },
+   "requires": [
+    {
+     "tech_id": "dev_eff",
+     "level": 1
+    }
+   ],
+   "academy_level": 2,
+   "base_cost": {
+    "wood": 220,
+    "stone": 120
+   },
+   "cost_growth": 1.6,
+   "base_time": 240,
+   "time_growth": 1.75,
+   "desc": "人口上限 +{n}"
+  },
+  {
+   "tech_id": "dev_offline",
+   "name": "自治管理",
+   "tree": "development",
+   "tier": 2,
+   "max_level": 5,
+   "order": 18,
+   "effect": {
+    "stat": "offline_hours",
+    "per_level": 2
+   },
+   "requires": [
+    {
+     "tech_id": "dev_eff",
+     "level": 1
+    }
+   ],
+   "academy_level": 2,
+   "base_cost": {
+    "food": 200,
+    "gold": 120
+   },
+   "cost_growth": 1.6,
+   "base_time": 240,
+   "time_growth": 1.75,
+   "desc": "离线收益上限 +{n} 小时"
+  },
+  {
+   "tech_id": "dev_unlock",
+   "name": "扩建许可",
+   "tree": "development",
+   "tier": 3,
+   "max_level": 3,
+   "order": 19,
+   "effect": {
+    "stat": "extra_count",
+    "per_level": 1
+   },
+   "requires": [
+    {
+     "tech_id": "dev_pop",
+     "level": 1
+    }
+   ],
+   "academy_level": 3,
+   "base_cost": {
+    "wood": 400,
+    "stone": 300,
+    "gold": 200
+   },
+   "cost_growth": 1.6,
+   "base_time": 420,
+   "time_growth": 1.75,
+   "desc": "农场、伐木场、采石场、铁矿场、仓库、医务室可多建 {n} 座，民居与箭塔可多建 {n2} 座"
+  }
+ ]
+}

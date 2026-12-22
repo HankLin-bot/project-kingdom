@@ -186,11 +186,14 @@ export function showOfflineSummary(ui: UIManager, gm: GameManager, r: AdvanceRes
   if (r.elapsedSec < 60) return;
   const gains = RESOURCE_TYPES.filter((t) => r.gained[t] >= 1);
   const body = h('div', { class: 'pk-offline' },
-    h('div', {}, `你离开了 ${fmtDur(r.elapsedSec)}。${r.capped ? `离线收益最多计算 ${ECON.offline_cap_hours} 小时。` : ''}`),
+    h('div', {}, `你离开了 ${fmtDur(r.elapsedSec)}。${r.capped ? `离线收益最多计算 ${Math.round(gm.time.offlineCapSec / 3600)} 小时。` : ''}`),
     gains.length ? h('div', { class: 'big' }, ...gains.map((t) => h('div', {}, icon(`res_${t}`), `+${formatNum(r.gained[t])}`))) : h('div', { class: 'pk-note', style: 'margin:10px 0' }, '这段时间没有产出（可能是仓库满了或没有工人）。'),
     r.foodEaten >= 1 ? h('div', { class: 'pk-row' }, h('span', { class: 'grow' }, '居民吃掉粮食'), `−${formatNum(r.foodEaten)}`) : null,
     r.arrived.length ? h('div', { class: 'pk-row' }, h('span', { class: 'grow' }, '新来的居民'), r.arrived.map((x) => x.name).join('、')) : null,
     r.completed.length ? h('div', { class: 'pk-row' }, h('span', { class: 'grow' }, '完成的工程'), r.completed.map((b) => getBuildingDef(b.buildingId).building_name).join('、')) : null,
+    r.researched.length ? h('div', { class: 'pk-row' }, h('span', { class: 'grow' }, '完成的研究'), r.researched.join('、')) : null,
+    r.trained.length ? h('div', { class: 'pk-row' }, h('span', { class: 'grow' }, '训练完成'), r.trained.join('、')) : null,
+    r.healed ? h('div', { class: 'pk-row' }, h('span', { class: 'grow' }, '伤兵恢复'), `${r.healed} 名`) : null,
     r.fellSick ? h('div', { class: 'pk-note warn', style: 'margin-top:6px' }, `${r.fellSick} 位居民劳累生病了，${healSlots(gm.state!) ? '已送往医务室' : '建造医务室可以治疗他们'}。`) : null,
     r.starving ? h('div', { class: 'pk-note warn', style: 'margin-top:6px' }, '粮食不够吃，居民心情变差了！请增加农场或工人。') : null,
   );

@@ -63,7 +63,7 @@ describe('BattleManager', () => {
 
   it('王国加成来自主城防御塔、城堡和市政厅', () => {
     const { s, bm } = setup();
-    expect(bm.bonuses()).toEqual({ towerDamage: 1, extraLives: 0, extraGold: 0 });
+    expect(bm.bonuses()).toMatchObject({ towerDamage: 1, extraLives: 0, extraGold: 0, towerRange: 1, wallHp: 1, trapSlow: 0 });
     s.buildings.find((b) => b.buildingId === 'castle')!.level = 3;
     s.buildings.push({ instanceId: 'x', buildingId: 'arrow_tower', col: 0, row: 0, level: 2, busyUntil: null, flipped: false });
     s.buildings.push({ instanceId: 'y', buildingId: 'town_hall', col: 0, row: 0, level: 2, busyUntil: null, flipped: false });

@@ -20,6 +20,10 @@ export interface GameEvents {
   'offline.summary': import('@/game/managers/TimeManager').AdvanceResult;
   'hero.level_up': { heroId: string; level: number };
   'hero.changed': { heroId: string | null };
+  'tech.changed': { techId: string };
+  'tech.completed': { techId: string; level: number };
+  'military.changed': Record<string, never>;
+  'military.trained': { type: string; count: number };
   'battle.completed': { levelId: string; victory: boolean };
   'quest.completed': { questId: string };
   'save.completed': { at: number };

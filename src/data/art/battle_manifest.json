@@ -88,6 +88,29 @@
    "frames": 10
   }
  },
+ "soldiers": {
+  "infantry": {
+   "frameWidth": 133,
+   "frameHeight": 121,
+   "ox": 0.5,
+   "oy": 0.9256,
+   "frames": 10
+  },
+  "archer": {
+   "frameWidth": 131,
+   "frameHeight": 118,
+   "ox": 0.5,
+   "oy": 0.9237,
+   "frames": 10
+  },
+  "cavalry": {
+   "frameWidth": 169,
+   "frameHeight": 167,
+   "ox": 0.5,
+   "oy": 0.9461,
+   "frames": 10
+  }
+ },
  "towers": {
   "ballista_t1": {
    "w": 192,

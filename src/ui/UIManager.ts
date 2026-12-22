@@ -2,7 +2,7 @@ import './styles/ui.css';
 import { h, button, type ButtonOpts } from './components/dom';
 import { DialogStack } from './components/DialogStack';
 
-export interface DialogButton { label: string; variant?: ButtonOpts['variant']; onClick?: () => void | boolean | Promise<void | boolean>; id?: string }
+export interface DialogButton { label: string; variant?: ButtonOpts['variant']; onClick?: () => void | boolean | Promise<void | boolean>; id?: string; disabled?: boolean }
 export interface DialogOpts {
   title: string;
   body: HTMLElement | string;
@@ -60,7 +60,7 @@ export class UIManager {
       foot.append(button(b.label, async () => {
         const r = await b.onClick?.();
         if (r !== false) close();
-      }, { variant: b.variant, id: b.id }));
+      }, { variant: b.variant, id: b.id, disabled: b.disabled }));
     }
 
     const dlg = h('div', { class: 'pk-dialog', role: 'dialog', id: o.id }, head, body, (o.buttons?.length ? foot : null));

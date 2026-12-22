@@ -2,6 +2,8 @@ import type { GameState, ResourceType } from '@/game/config/GameState';
 import type { EventBus, GameEvents } from '@/game/utils/EventBus';
 import type { ResourceManager } from './ResourceManager';
 import type { HeroManager } from './HeroManager';
+import type { MilitaryManager, ArmyLoss } from './MilitaryManager';
+import { techEffects } from '@/game/tech/effects';
 import { ITEM_BY_ID, HERO_BY_ID } from '@/game/heroes/data';
 import { BattleSim, type Bonuses } from '@/game/battle/BattleSim';
 import { LEVELS, LEVEL_BY_ID, MAPS, type LevelDef } from '@/game/battle/data';
@@ -30,6 +32,8 @@ export interface BattleResult {
   heroXp: Array<{ heroId: string; name: string; xp: number; levels: number; kills: number }>;
   /** 首次通关掉落的装备名 */
   drop: string | null;
+  /** 士兵损失 */
+  army: ArmyLoss[];
 }
 
 /**
@@ -38,7 +42,7 @@ export interface BattleResult {
 export class BattleManager {
   current: BattleSim | null = null;
 
-  constructor(private state: GameState, private bus: EventBus<GameEvents>, private rm: ResourceManager, private onChange: () => void, private heroes?: HeroManager) {}
+  constructor(private state: GameState, private bus: EventBus<GameEvents>, private rm: ResourceManager, private onChange: () => void, private heroes?: HeroManager, private military?: MilitaryManager) {}
 
   private record(id: string) { return this.state.battle_progress.levels[id]; }
 
@@ -60,14 +64,19 @@ export class BattleManager {
    * - 主城防御塔：每 1 级 +3% 防御设施伤害（最多 +60%）
    * - 城堡：每升 1 级 +2 城镇耐久
    * - 市政厅：每 1 级 +15 战斗初始金币
+   * - 防御科技：防御塔伤害/射程、城墙与路障耐久、路障减速、城镇耐久
    */
   bonuses(): Bonuses {
+    const fx = techEffects(this.state);
     const lv = (id: string) => this.state.buildings.filter((b) => b.buildingId === id && b.busyType !== 'build').reduce((s, b) => s + b.level, 0);
     const castle = this.state.buildings.find((b) => b.buildingId === 'castle')?.level ?? 1;
     return {
-      towerDamage: 1 + Math.min(0.6, lv('arrow_tower') * 0.03),
-      extraLives: (castle - 1) * 2,
+      towerDamage: (1 + Math.min(0.6, lv('arrow_tower') * 0.03)) * fx.towerDmg,
+      extraLives: (castle - 1) * 2 + fx.extraLives,
       extraGold: lv('town_hall') * 15,
+      towerRange: fx.towerRange,
+      wallHp: fx.wallHp,
+      trapSlow: fx.trapSlow,
     };
   }
 
@@ -75,7 +84,7 @@ export class BattleManager {
     const st = this.status(id);
     if (!st.unlocked) throw new Error(st.reason ?? '关卡未解锁');
     const level = st.level;
-    this.current = new BattleSim(level, MAPS[level.map], seed, this.bonuses(), this.heroes?.battleInput() ?? []);
+    this.current = new BattleSim(level, MAPS[level.map], seed, this.bonuses(), this.heroes?.battleInput() ?? [], this.military?.battleInput());
     return this.current;
   }
 
@@ -85,7 +94,7 @@ export class BattleManager {
     const won = sim.phase === 'won';
     const prev = this.record(id);
     const firstClear = won && !(prev?.stars > 0);
-    const result: BattleResult = { levelId: id, won, stars: sim.stars, firstClear, rewards: {}, overflow: {}, kills: sim.stats.kills, livesLeft: sim.lives, heroXp: [], drop: null };
+    const result: BattleResult = { levelId: id, won, stars: sim.stars, firstClear, rewards: {}, overflow: {}, kills: sim.stats.kills, livesLeft: sim.lives, heroXp: [], drop: null, army: [] };
     if (won) {
       const table = firstClear ? sim.level.first : sim.level.repeat;
       for (const [k, v] of Object.entries(table) as Array<[ResourceType, number]>) {
@@ -103,6 +112,7 @@ export class BattleManager {
       const levels = this.heroes.addXp(h.id, xp);
       result.heroXp.push({ heroId: h.id, name: HERO_BY_ID[h.id].name, xp, levels, kills: h.kills });
     }
+    if (this.military) result.army = this.military.applyLosses(sim.soldierDead);
     this.current = null;
     this.onChange();
     this.bus.emit('battle.completed', { levelId: id, victory: won });

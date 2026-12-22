@@ -311,3 +311,38 @@
 .pk-hero-acts .pk-btn { flex: 1 1 30%; font-size: 14px; padding: 6px; }
 .pk-team { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .pk-team .m { display: flex; align-items: center; gap: 4px; background: #fffaf0; border: 2px solid var(--parch-edge); border-radius: 10px; padding: 2px 8px 2px 2px; font-size: 12px; font-weight: 800; }
+
+/* ---------- Phase 6：军队与科技 ---------- */
+.pk-armybar { display: flex; gap: 6px; justify-content: center; }
+.pk-armybtn { position: relative; display: flex; align-items: center; gap: 3px; padding: 2px 8px 2px 2px; height: 46px; border-radius: 12px; border: 2px solid #e8d3a688;
+  background: #1a0f06d0; color: #fff4d0; font: inherit; font-weight: 800; font-size: 12px; cursor: pointer; overflow: hidden; }
+.pk-armybtn .pk-sprite { flex: none; }
+.pk-armybtn b { color: #ffd84a; font-size: 13px; }
+.pk-armybtn.on { border-color: #ffd84a; box-shadow: 0 0 10px #ffd84a; }
+.pk-armybtn:disabled { filter: grayscale(1); opacity: .55; }
+.pk-armybtn .cd { position: absolute; inset: 0; background: conic-gradient(#000a var(--p, 0%), transparent 0); display: flex; align-items: center; justify-content: center; font-size: 16px; pointer-events: none; }
+.pk-unit { border: 2px solid var(--parch-edge); border-radius: 12px; padding: 8px; margin-top: 8px; background: #fffaf0; }
+.pk-unit.locked { opacity: .7; }
+.pk-unit .pic { width: 64px; height: 64px; flex: none; border-radius: 10px; background: #8fb85a; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+.pk-unit .cnt { font-size: 12px; font-weight: 800; color: #3e6fb0; margin-top: 2px; }
+.pk-train-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.pk-train-row .pk-btn { min-width: 38px; }
+.pk-train-row .num { min-width: 26px; text-align: center; font-size: 16px; }
+.pk-trainbox { border: 2px solid #8ec5ff; border-radius: 12px; padding: 6px 8px; background: #eef6ff; margin-top: 8px; }
+.pk-techtree .tier { margin-bottom: 8px; }
+.pk-techtree .tl { font-size: 12px; font-weight: 800; color: #8a6a3a; margin: 4px 0; }
+.pk-techtree .nodes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pk-technode { position: relative; text-align: left; padding: 7px 8px; border-radius: 12px; border: 2px solid var(--parch-edge); background: #fffaf0; font: inherit; color: var(--ink); cursor: pointer; display: flex; flex-direction: column; gap: 2px; min-height: 64px; }
+.pk-technode b { font-size: 14px; }
+.pk-technode .lv { position: absolute; right: 8px; top: 7px; font-size: 12px; font-weight: 800; color: #8a6a3a; }
+.pk-technode .pips { display: flex; gap: 3px; }
+.pk-technode .pips i { width: 12px; height: 6px; border-radius: 3px; background: #d8c8a8; }
+.pk-technode .pips i.on { background: var(--c); }
+.pk-technode .req { font-size: 11px; color: #8a6a3a; }
+.pk-technode .tag { font-size: 11px; font-weight: 800; color: #fff; background: var(--c); border-radius: 6px; padding: 0 5px; align-self: flex-start; }
+.pk-technode.available { border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); }
+.pk-technode.researching { border-color: #8ec5ff; background: #eef6ff; }
+.pk-technode.maxed { background: #f6efd8; }
+.pk-technode.locked { opacity: .55; filter: grayscale(.6); }
+.pk-train-row .pk-btn { white-space: nowrap; padding-left: 10px; padding-right: 10px; }
+.pk-trainbox .pk-btn { white-space: nowrap; }

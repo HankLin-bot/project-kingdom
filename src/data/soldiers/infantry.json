@@ -1,0 +1,50 @@
+{
+ "soldier_id": "infantry",
+ "name": "步兵",
+ "desc": "持盾近战，站在道路上拦住敌人",
+ "order": 0,
+ "base": {
+  "hp": 150,
+  "attack": 12,
+  "defense": 10,
+  "interval": 1.0,
+  "range": 0.9,
+  "speed": 1.2,
+  "block": 1
+ },
+ "cost": {
+  "food": 20,
+  "wood": 10
+ },
+ "train_time": 15,
+ "barracks_level": 1,
+ "upgrade": {
+  "max_level": 5,
+  "per_level": 0.12,
+  "cost": [
+   {
+    "iron": 40,
+    "gold": 120
+   },
+   {
+    "iron": 80,
+    "gold": 240
+   },
+   {
+    "iron": 120,
+    "gold": 360
+   },
+   {
+    "iron": 160,
+    "gold": 480
+   }
+  ],
+  "barracks_level": [
+   2,
+   4,
+   6,
+   8
+  ]
+ },
+ "upkeep_food_h": 0.5
+}

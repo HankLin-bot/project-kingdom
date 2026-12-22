@@ -5,6 +5,8 @@
 import type { BuildingInstance, GameState, Resident, ResourceType } from '@/game/config/GameState';
 import { levelData, getBuildingDef } from '@/game/config/buildingData';
 import economy from '@/data/economy.json';
+import { techEffects } from '@/game/tech/effects';
+import { SOLDIER_BY_ID } from '@/game/military/data';
 
 export const ECON = economy;
 const STORABLE: ResourceType[] = ['wood', 'food', 'stone', 'iron', 'gold'];
@@ -20,13 +22,15 @@ export function storageCapacity(state: GameState): Partial<Record<ResourceType, 
     const st = levelData(b.buildingId, b.level).storage;
     if (st) for (const t of STORABLE) cap[t]! += st[t] ?? 0;
   }
+  const m = techEffects(state).storage;
+  if (m !== 1) for (const t of STORABLE) cap[t] = Math.round(cap[t]! * m);
   return cap;
 }
 
 export function populationCap(state: GameState): number {
   let n = 0;
   for (const b of state.buildings) if (active(b)) n += levelData(b.buildingId, b.level).population ?? 0;
-  return n;
+  return n + techEffects(state).popExtra;
 }
 
 export function jobSlots(b: BuildingInstance): number {
@@ -65,11 +69,13 @@ export function buildingOutput(state: GameState, b: BuildingInstance): BuildingO
   const paused = b.busyUntil != null;
   if (!ld.production_type || ld.production_rate <= 0) return { type: null, perHour: 0, slots, workers: ws.length, factor: 0, paused };
   let factor = 1;
+  const fx = techEffects(state);
   if (slots > 0) {
-    const eff = ws.reduce((s, r) => s + efficiency(r, b.buildingId), 0);
+    const eff = ws.reduce((s, r) => s + Math.min(1.25, efficiency(r, b.buildingId) * fx.workEff), 0);
     factor = ECON.output_without_workers + (1 - ECON.output_without_workers) * Math.min(1, eff / slots);
   }
-  return { type: ld.production_type, perHour: paused ? 0 : ld.production_rate * factor, slots, workers: ws.length, factor, paused };
+  const tm = fx.prod[ld.production_type as keyof typeof fx.prod] ?? 1;
+  return { type: ld.production_type, perHour: paused ? 0 : ld.production_rate * factor * tm, slots, workers: ws.length, factor, paused };
 }
 
 export interface Rates { production: Record<ResourceType, number>; consumption: Record<ResourceType, number> }
@@ -81,8 +87,17 @@ export function rates(state: GameState): Rates {
     const o = buildingOutput(state, b);
     if (o.type) production[o.type] += o.perHour;
   }
-  consumption.food = state.residents.length * ECON.food_per_resident_hour;
+  consumption.food = state.residents.length * ECON.food_per_resident_hour + armyUpkeep(state);
   return { production, consumption };
+}
+
+/** 军队口粮（每小时）：健康士兵与伤兵都要吃 */
+export function armyUpkeep(state: GameState): number {
+  const m = state.military;
+  if (!m?.soldiers) return 0;
+  let n = 0;
+  for (const [k, c] of Object.entries(m.soldiers)) n += (c + (m.wounded?.[k as keyof typeof m.wounded] ?? 0)) * (SOLDIER_BY_ID[k as keyof typeof SOLDIER_BY_ID]?.upkeep_food_h ?? 0);
+  return n;
 }
 
 /** 资源变化接口（由 ResourceManager 实现；测试可替换） */
@@ -153,12 +168,13 @@ export function simulate(state: GameState, dtSec: number, res: ResourceSink): St
   }
 
   // 2. 吃粮
-  const need = state.residents.length * ECON.food_per_resident_hour * h;
+  const need = (state.residents.length * ECON.food_per_resident_hour + armyUpkeep(state)) * h;
   out.foodEaten = res.consume('food', need, '居民口粮');
   out.starving = need > 0 && out.foodEaten < need - 1e-6;
 
   // 3. 居民状态
   const H = ECON.health;
+  const drain = techEffects(state).workDrain;
   const target = out.starving ? ECON.happiness.starving_target : ECON.happiness.fed_target;
   const infirmaryDoctors = state.buildings.filter((b) => b.buildingId === 'infirmary' && active(b))
     .reduce((n, b) => n + workersOf(state, b.instanceId).filter((r) => r.status === 'working').length, 0);
@@ -167,7 +183,7 @@ export function simulate(state: GameState, dtSec: number, res: ResourceSink): St
     r.happiness = clamp(r.happiness + Math.sign(d) * Math.min(Math.abs(d), ECON.happiness.drift_h * h));
     switch (r.status) {
       case 'working':
-        r.health = clamp(r.health - H.work_drain_h * h);
+        r.health = clamp(r.health - H.work_drain_h * drain * h);
         if (r.health < H.sick_below) { r.status = 'sick'; r.workplace = null; out.fellSick++; }
         break;
       case 'idle':

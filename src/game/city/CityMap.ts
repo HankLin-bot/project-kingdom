@@ -115,10 +115,10 @@ export function countBuildings(buildings: BuildingInstance[], buildingId: string
 }
 
 export type BuildBlock = 'locked' | 'max_count' | null;
-export function buildBlockReason(buildings: BuildingInstance[], buildingId: string, townLevel: number): BuildBlock {
+export function buildBlockReason(buildings: BuildingInstance[], buildingId: string, townLevel: number, extraCount = 0): BuildBlock {
   const d = getBuildingDef(buildingId);
   if (d.unlock_town_level > townLevel) return 'locked';
-  if (countBuildings(buildings, buildingId) >= d.max_count) return 'max_count';
+  if (countBuildings(buildings, buildingId) >= d.max_count + extraCount) return 'max_count';
   return null;
 }
 

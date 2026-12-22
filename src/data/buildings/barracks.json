@@ -17,7 +17,7 @@
  },
  "sprite_id": "barracks",
  "build_time": 40,
- "desc": "训练士兵（Phase 6 开放）",
+ "desc": "训练步兵、弓箭手、骑兵，升级可提高军队容量和出战人数",
  "levels": [
   {
    "level": 1,

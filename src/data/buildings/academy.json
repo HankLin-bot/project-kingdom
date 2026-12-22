@@ -17,7 +17,7 @@
  },
  "sprite_id": "academy",
  "build_time": 45,
- "desc": "研究科技（Phase 6 开放）",
+ "desc": "研究经济、军事、防御、发展四类科技，等级越高能研究的科技越多、越快",
  "levels": [
   {
    "level": 1,

@@ -5,7 +5,7 @@
 import mainCity from '@/data/maps/main_city.json';
 import type { HeroState, ItemInstance } from '@/game/heroes/stats';
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 export type ResourceType = 'wood' | 'food' | 'stone' | 'iron' | 'gold' | 'gem';
 
@@ -23,6 +23,28 @@ export interface BuildingInstance {
   busyType?: 'build' | 'upgrade' | null;
   /** 水平镜像（城墙等可改变方向），v2 新增 */
   flipped: boolean;
+}
+
+export type SoldierType = 'infantry' | 'archer' | 'cavalry';
+export type ArmyCount = Record<SoldierType, number>;
+export interface MilitaryState {
+  /** 健康的士兵 */
+  soldiers: ArmyCount;
+  /** 伤兵（需要恢复后才能出战） */
+  wounded: ArmyCount;
+  /** 兵种等级 */
+  levels: ArmyCount;
+  /** 出战编组：每种兵带多少人 */
+  squad: ArmyCount;
+  /** 训练队列（一次一批） */
+  training: { soldier_id: SoldierType; count: number; start: number; end: number } | null;
+  /** 伤兵恢复累计进度（人） */
+  heal_progress: number;
+  stats: { trained: number; lost: number; healed: number };
+}
+const army = (n = 0): ArmyCount => ({ infantry: n, archer: n, cavalry: n });
+export function newMilitary(): MilitaryState {
+  return { soldiers: army(), wounded: army(), levels: army(1), squad: army(), training: null, heal_progress: 0, stats: { trained: 0, lost: 0, healed: 0 } };
 }
 
 /** 起始英雄：艾琳 */
@@ -89,8 +111,12 @@ export interface GameState {
   /** v5：装备背包 */
   items: ItemInstance[];
   item_seq: number;
+  /** 科技等级（tech_id → 等级） */
   technologies: Record<string, number>;
-  military: Record<string, number>;
+  /** v6：进行中的研究 */
+  research: { tech_id: string; level: number; start: number; end: number } | null;
+  /** v6：军队 */
+  military: MilitaryState;
   quests: Record<string, { progress: number; done: boolean }>;
   world_map: { unlockedRegions: string[] };
   /** v4：每关星级与通关次数 */
@@ -115,7 +141,8 @@ export function createNewGameState(now = Date.now()): GameState {
     items: [],
     item_seq: 0,
     technologies: {},
-    military: {},
+    research: null,
+    military: newMilitary(),
     quests: {},
     world_map: { unlockedRegions: ['home'] },
     battle_progress: { clearedLevels: [], levels: {} },

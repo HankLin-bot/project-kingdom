@@ -1,4 +1,4 @@
-import { SAVE_VERSION, createNewGameState, starterBuildings, starterResidents, starterHeroes, type GameState } from '@/game/config/GameState';
+import { SAVE_VERSION, createNewGameState, starterBuildings, starterResidents, starterHeroes, newMilitary, type GameState } from '@/game/config/GameState';
 
 /**
  * 存档版本迁移。每次 SAVE_VERSION +1，就在 MIGRATIONS 中加入 “从 v(n) 升到 v(n+1)” 的函数。
@@ -38,6 +38,8 @@ export const MIGRATIONS: Record<number, Migration> = {
   },
   /** v4 → v5（Phase 5）：英雄、编队、装备背包。老玩家获得初始英雄艾琳 */
   4: (s) => ({ ...s, heroes: Array.isArray(s.heroes) && s.heroes.length ? s.heroes : starterHeroes(), hero_formation: ['erin'], items: [], item_seq: 0 }),
+  /** v5 → v6（Phase 6）：科技研究队列、结构化的军队数据（旧版 military 是空占位） */
+  5: (s) => ({ ...s, technologies: s.technologies && typeof s.technologies === 'object' ? s.technologies : {}, research: null, military: newMilitary() }),
 };
 
 export class SaveVersionError extends Error {}

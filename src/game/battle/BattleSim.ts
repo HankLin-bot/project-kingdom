@@ -7,6 +7,19 @@
 import { ENEMIES, TOWER_BY_ID, type BattleMapDef, type EnemyDef, type LevelDef, type TowerDef } from './data';
 import { HERO_BY_ID, type HeroDef, type SkillDef } from '@/game/heroes/data';
 import { skillMult, type HeroStats } from '@/game/heroes/stats';
+import type { SoldierStats } from '@/game/military/data';
+import type { SoldierType } from '@/game/config/GameState';
+
+/** 每次部署的士兵数与部署冷却（秒） */
+export const DEPLOY_GROUP = 3;
+export const DEPLOY_COOLDOWN = 6;
+export interface ArmyInput { reserve: Partial<Record<SoldierType, number>>; stats: Partial<Record<SoldierType, SoldierStats>> }
+export interface SoldierUnit {
+  id: number; type: SoldierType; stats: SoldierStats;
+  hp: number; maxHp: number; x: number; y: number;
+  cooldown: number; engaged: Set<number>; kills: number; attackedAt: number;
+  aimX: number; aimY: number; alive: boolean;
+}
 
 export const HERO_RESPAWN = 12;
 export interface HeroInput { hero_id: string; stats: HeroStats; skillLevels: [number, number] }
@@ -30,7 +43,7 @@ export const SELL_REFUND = 0.6;
 export const WAVE_CLEAR_GOLD = 25;
 export const WAVE_CLEAR_GOLD_STEP = 10;
 
-export interface Bonuses { towerDamage: number; extraLives: number; extraGold: number }
+export interface Bonuses { towerDamage: number; extraLives: number; extraGold: number; towerRange?: number; wallHp?: number; trapSlow?: number }
 export const NO_BONUS: Bonuses = { towerDamage: 1, extraLives: 0, extraGold: 0 };
 
 export type Phase = 'prep' | 'wave' | 'between' | 'won' | 'lost';
@@ -83,6 +96,10 @@ export type BattleEvent =
   | { type: 'hero_attack'; hero: HeroUnit; target: Enemy }
   | { type: 'hero_dead' | 'hero_respawn'; hero: HeroUnit }
   | { type: 'meteor'; x: number; y: number; radius: number; at: number }
+  | { type: 'soldier_deploy'; units: SoldierUnit[] }
+  | { type: 'soldier_attack'; unit: SoldierUnit; target: Enemy }
+  | { type: 'soldier_hit'; unit: SoldierUnit; damage: number }
+  | { type: 'soldier_dead'; unit: SoldierUnit }
   | { type: 'won' | 'lost' };
 
 /** 可复现的随机数（mulberry32） */
@@ -147,6 +164,13 @@ export class BattleSim {
   events: BattleEvent[] = [];
   stats = { kills: 0, leaked: 0, goldEarned: 0, damage: 0 };
   heroes: HeroUnit[] = [];
+  soldiers: SoldierUnit[] = [];
+  /** 尚未部署的士兵 */
+  reserve: Record<SoldierType, number> = { infantry: 0, archer: 0, cavalry: 0 };
+  /** 阵亡士兵（战后结算伤兵/损失） */
+  soldierDead: Record<SoldierType, number> = { infantry: 0, archer: 0, cavalry: 0 };
+  deployCd = 0;
+  private soldierStats: Partial<Record<SoldierType, SoldierStats>> = {};
   private pending: Array<{ at: number; x: number; y: number; radius: number; damage: number; magic: boolean; from: string }> = [];
 
   readonly paths: PathData[];
@@ -157,7 +181,7 @@ export class BattleSim {
   private acc = 0;
   private rand: () => number;
 
-  constructor(readonly level: LevelDef, readonly map: BattleMapDef, readonly seed = 1, readonly bonus: Bonuses = NO_BONUS, heroes: HeroInput[] = []) {
+  constructor(readonly level: LevelDef, readonly map: BattleMapDef, readonly seed = 1, readonly bonus: Bonuses = NO_BONUS, heroes: HeroInput[] = [], army?: ArmyInput) {
     this.rand = rng(seed);
     this.paths = map.paths.map((p) => new PathData(p));
     this.gold = level.start_gold + bonus.extraGold;
@@ -166,6 +190,10 @@ export class BattleSim {
       .map((s) => ({ spot: s.id, d: p.project(s.col + 0.5, s.row + 0.5) }))
       .filter((x): x is { spot: string; d: number } => x.d != null)
       .sort((a, b) => a.d - b.d));
+    if (army) {
+      for (const [k, n] of Object.entries(army.reserve) as Array<[SoldierType, number]>) if (army.stats[k]) this.reserve[k] = Math.max(0, n | 0);
+      this.soldierStats = army.stats;
+    }
     // 英雄初始站位：主路中段，依次往前
     heroes.forEach((h, i) => {
       const p = this.paths[0].at(this.paths[0].total * (0.5 - 0.12 * i));
@@ -206,7 +234,8 @@ export class BattleSim {
     if (err) throw new Error(err);
     const s = this.spot(spotId)!, def = TOWER_BY_ID[towerId], lv = def.levels[0];
     this.gold -= lv.cost;
-    const t: Tower = { spot: spotId, def, level: 0, x: s.col + 0.5, y: s.row + 0.5, hp: lv.hp, maxHp: lv.hp, cooldown: 0.3, spent: lv.cost, kills: 0, buffUntil: 0, buffMult: 1, aimX: 0, aimY: 1 };
+    const hp0 = this.towerHp(def, 0);
+    const t: Tower = { spot: spotId, def, level: 0, x: s.col + 0.5, y: s.row + 0.5, hp: hp0, maxHp: hp0, cooldown: 0.3, spent: lv.cost, kills: 0, buffUntil: 0, buffMult: 1, aimX: 0, aimY: 1 };
     this.towers.set(spotId, t);
     this.events.push({ type: 'tower_built', spot: spotId, tower: t });
     return t;
@@ -227,10 +256,20 @@ export class BattleSim {
     t.level++;
     const lv = t.def.levels[t.level];
     const ratio = t.hp / t.maxHp;
-    t.maxHp = lv.hp; t.hp = Math.max(1, Math.round(lv.hp * ratio));
+    const mh = this.towerHp(t.def, t.level);
+    t.maxHp = mh; t.hp = Math.max(1, Math.round(mh * ratio));
+    void lv;
     t.spent += cost;
     this.events.push({ type: 'tower_upgraded', spot: spotId, tower: t });
   }
+
+  /** 防御设施耐久（城墙与路障受“加固工事”加成） */
+  towerHp(def: TowerDef, levelIdx: number) {
+    const hp = def.levels[levelIdx].hp;
+    return def.placement === 'path' ? Math.round(hp * (this.bonus.wallHp ?? 1)) : hp;
+  }
+  /** 防御塔射程（含“瞭望术”） */
+  towerRange(t: Tower) { const r = t.def.levels[t.level].range; return r ? r * (this.bonus.towerRange ?? 1) : r; }
 
   sellValue(spotId: string) { const t = this.towers.get(spotId); return t ? Math.floor(t.spent * SELL_REFUND) : 0; }
 
@@ -278,6 +317,7 @@ export class BattleSim {
       }
     }
     this.updateHeroes(dt);
+    this.updateSoldiers(dt);
     this.updateEnemies(dt);
     this.updateTowers(dt);
     this.updateProjectiles(dt);
@@ -351,10 +391,11 @@ export class BattleSim {
       }
       // 被近战英雄拦住：停下与英雄交战
       const hero = blocked ? null : this.blockingHero(e);
-      if (hero) {
-        e.attacking = `h${hero.idx}`;
+      const sold = blocked || hero ? null : this.blockingSoldier(e);
+      if (hero || sold) {
+        e.attacking = hero ? `h${hero.idx}` : `s${sold!.id}`;
         e.speedNow = 0;
-        if (e.cooldown <= 0) { e.cooldown = 1 / e.def.ATTACK_SPEED; this.damageHero(hero, e.def.ATK); }
+        if (e.cooldown <= 0) { e.cooldown = 1 / e.def.ATTACK_SPEED; if (hero) this.damageHero(hero, e.def.ATK); else this.damageSoldier(sold!, e.def.ATK); }
         const p0 = path.at(e.d); e.x = p0.x; e.y = p0.y;
         keep.push(e);
         continue;
@@ -362,6 +403,7 @@ export class BattleSim {
       // 远程敌人：射程内有防御塔或英雄时边走边射
       let shootAt: Tower | null = null;
       let shootHero: HeroUnit | null = null;
+      let shootSoldier: SoldierUnit | null = null;
       if (!blocked && e.def.ENEMY_TYPE === 'ranged') {
         let best = Infinity;
         for (const t of this.towers.values()) {
@@ -374,8 +416,14 @@ export class BattleSim {
           const dist = Math.hypot(h.x - e.x, h.y - e.y);
           if (dist <= e.def.ATTACK_RANGE && dist < best) { best = dist; shootAt = null; shootHero = h; }
         }
+        for (const u of this.soldiers) {
+          if (!u.alive) continue;
+          const dist = Math.hypot(u.x - e.x, u.y - e.y);
+          if (dist <= e.def.ATTACK_RANGE && dist < best) { best = dist; shootAt = null; shootHero = null; shootSoldier = u; }
+        }
       }
       if (shootHero && e.cooldown <= 0) { e.cooldown = 1 / e.def.ATTACK_SPEED; this.damageHero(shootHero, e.def.ATK); }
+      if (shootSoldier && e.cooldown <= 0) { e.cooldown = 1 / e.def.ATTACK_SPEED; this.damageSoldier(shootSoldier, e.def.ATK); }
       // 远程敌人边走边射（射击时减速到 70%）；被城墙挡住时停下攻击城墙
       if (shootAt && e.cooldown <= 0) {
         e.cooldown = 1 / e.def.ATTACK_SPEED;
@@ -395,10 +443,10 @@ export class BattleSim {
         for (const t of this.towers.values()) {
           if (t.def.tower_id !== 'barricade') continue;
           const lv = t.def.levels[t.level];
-          if (Math.hypot(t.x - e.x, t.y - e.y) <= (lv.radius ?? 1)) slow = Math.max(slow, lv.slow ?? 0);
+          if (Math.hypot(t.x - e.x, t.y - e.y) <= (lv.radius ?? 1)) slow = Math.max(slow, Math.min(0.85, (lv.slow ?? 0) + (this.bonus.trapSlow ?? 0)));
         }
         if (this.t < e.slowUntil) slow = Math.max(slow, e.hitSlow);
-        e.speedNow = e.def.MOVE_SPEED * (1 - slow) * (shootAt || shootHero ? 0.7 : 1);
+        e.speedNow = e.def.MOVE_SPEED * (1 - slow) * (shootAt || shootHero || shootSoldier ? 0.7 : 1);
         e.d += e.speedNow * dt;
       }
       if (e.d >= path.total) {
@@ -427,13 +475,14 @@ export class BattleSim {
     for (const t of this.towers.values()) {
       const lv = t.def.levels[t.level];
       if (!lv.damage || !lv.interval || !lv.range) continue;
+      const range = this.towerRange(t)!;
       t.cooldown -= dt * (1 + this.towerAura(t));
       if (t.cooldown > 0) continue;
       // 目标：射程内走得最远（最接近城门）的敌人
       let target: Enemy | null = null;
       for (const e of this.enemies) {
         if (e.hp <= 0) continue;
-        if (Math.hypot(e.x - t.x, e.y - t.y) > lv.range) continue;
+        if (Math.hypot(e.x - t.x, e.y - t.y) > range) continue;
         if (!target || this.progress(e) > this.progress(target)) target = e;
       }
       if (!target) { t.cooldown = 0; continue; }
@@ -490,6 +539,7 @@ export class BattleSim {
       const e = this.enemies.find((x) => x.id === p.targetId && x.hp > 0);
       if (!e) return;
       if (p.from.startsWith('h')) { const h = this.heroes[Number(p.from.slice(1))]; if (h) this.heroHit(h, e, p.damage, { magic: p.magic }); }
+      else if (p.from.startsWith('s')) this.soldierHit(Number(p.from.slice(1)), e, p.damage);
       else this.damage(e, p);
     }
   }
@@ -514,6 +564,7 @@ export class BattleSim {
 
   private credit(from: string) {
     if (from.startsWith('h')) { const h = this.heroes[Number(from.slice(1))]; if (h) h.kills++; }
+    else if (from.startsWith('s')) { const u = this.soldiers.find((x) => x.id === Number(from.slice(1))); if (u) u.kills++; }
     else { const t = this.towers.get(from); if (t) t.kills++; }
   }
 
@@ -633,18 +684,116 @@ export class BattleSim {
     }
   }
 
+  /** 离 (x,y) 最近的道路点（1.3 格以内），没有则 null */
+  roadPoint(x: number, y: number): { path: number; d: number; x: number; y: number } | null {
+    let best: { path: number; d: number; x: number; y: number } | null = null, bestDist = 1.3;
+    this.paths.forEach((p, i) => {
+      const d = p.project(x, y, bestDist);
+      if (d == null) return;
+      const pt = p.at(d);
+      const dist = Math.hypot(pt.x - x, pt.y - y);
+      if (dist <= bestDist) { bestDist = dist; best = { path: i, d, x: pt.x, y: pt.y }; }
+    });
+    return best;
+  }
+
+  /* ================= 士兵 ================= */
+
+  /** 在道路上部署一队士兵（每次最多 DEPLOY_GROUP 名，之后冷却 DEPLOY_COOLDOWN 秒）。成功返回 null */
+  deploySoldiers(type: SoldierType, x: number, y: number): string | null {
+    if (this.over) return '战斗已结束';
+    if (!(this.reserve[type] > 0) || !this.soldierStats[type]) return '这一兵种没有可派出的士兵';
+    if (this.deployCd > 0) return `部队集结中（${Math.ceil(this.deployCd)} 秒）`;
+    const rp = this.roadPoint(x, y);
+    if (!rp) return '士兵只能部署在道路上';
+    const n = Math.min(DEPLOY_GROUP, this.reserve[type]);
+    const path = this.paths[rp.path];
+    const units: SoldierUnit[] = [];
+    for (let i = 0; i < n; i++) {
+      const pt = path.at(rp.d + (i - (n - 1) / 2) * 0.35);
+      const st = this.soldierStats[type]!;
+      const u: SoldierUnit = { id: ++this.seq, type, stats: st, hp: st.hp, maxHp: st.hp, x: pt.x, y: pt.y, cooldown: 0.4, engaged: new Set(), kills: 0, attackedAt: -9, aimX: 0, aimY: 1, alive: true };
+      this.soldiers.push(u); units.push(u);
+    }
+    this.reserve[type] -= n;
+    this.deployCd = DEPLOY_COOLDOWN;
+    this.events.push({ type: 'soldier_deploy', units });
+    return null;
+  }
+
+  /** 已部署且存活的士兵数 */
+  get soldiersAlive() { return this.soldiers.filter((u) => u.alive).length; }
+
+  private blockingSoldier(e: Enemy): SoldierUnit | null {
+    for (const u of this.soldiers) {
+      if (!u.alive || !u.stats.block) continue;
+      if (Math.hypot(u.x - e.x, u.y - e.y) > 0.5) continue;
+      if (u.engaged.has(e.id) || u.engaged.size < u.stats.block) { u.engaged.add(e.id); return u; }
+    }
+    return null;
+  }
+
+  private damageSoldier(u: SoldierUnit, raw: number) {
+    if (!u.alive) return;
+    const dmg = raw * (100 / (100 + u.stats.defense));
+    u.hp -= dmg;
+    u.attackedAt = this.t;
+    this.events.push({ type: 'soldier_hit', unit: u, damage: dmg });
+    if (u.hp <= 0) {
+      u.hp = 0; u.alive = false; u.engaged.clear();
+      this.soldierDead[u.type]++;
+      this.events.push({ type: 'soldier_dead', unit: u });
+    }
+  }
+
+  private soldierHit(id: number, e: Enemy, raw: number) {
+    if (e.hp <= 0) return;
+    const dmg = BattleSim.computeDamage(raw, e.def, false);
+    e.hp -= dmg;
+    this.stats.damage += dmg;
+    this.events.push({ type: 'hit', enemy: e, damage: dmg, magic: false });
+    if (e.hp <= 0) this.killEnemy(e, `s${id}`);
+  }
+
+  private updateSoldiers(dt: number) {
+    this.deployCd = Math.max(0, this.deployCd - dt);
+    if (!this.soldiers.length) return;
+    for (const u of this.soldiers) {
+      if (!u.alive) continue;
+      for (const id of u.engaged) {
+        const e = this.enemies.find((x) => x.id === id);
+        if (!e || e.hp <= 0 || Math.hypot(e.x - u.x, e.y - u.y) > 0.8) u.engaged.delete(id);
+      }
+      if (this.t - u.attackedAt > 3) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.02 * dt);
+      u.cooldown -= dt;
+      if (u.cooldown > 0) continue;
+      let target: Enemy | null = null;
+      for (const id of u.engaged) { const e = this.enemies.find((x) => x.id === id && x.hp > 0); if (e) { target = e; break; } }
+      if (!target) {
+        for (const e of this.enemies) {
+          if (e.hp <= 0 || Math.hypot(e.x - u.x, e.y - u.y) > u.stats.range) continue;
+          if (!target || this.progress(e) > this.progress(target)) target = e;
+        }
+      }
+      if (!target) { u.cooldown = 0; continue; }
+      u.cooldown = u.stats.interval;
+      u.aimX = target.x - u.x; u.aimY = target.y - u.y;
+      this.events.push({ type: 'soldier_attack', unit: u, target });
+      if (u.stats.range > 1.2) {
+        this.projectiles.push({
+          id: ++this.seq, kind: 'hero_arrow', from: `s${u.id}`, x: u.x, y: u.y - 0.2, targetId: target.id, tx: target.x, ty: target.y,
+          speed: 10, damage: u.stats.attack, magic: false, pierce: 0, splash: 0, hitSlow: 0, hitSlowTime: 0, alive: true,
+        });
+      } else this.soldierHit(u.id, target, u.stats.attack);
+    }
+    if (this.soldiers.some((u) => !u.alive)) this.soldiers = this.soldiers.filter((u) => u.alive);
+  }
+
   /** 移动英雄到道路上的某点（只能站在道路上） */
   moveHero(idx: number, x: number, y: number): string | null {
     const h = this.heroes[idx];
     if (!h || h.state === 'dead') return '英雄阵亡中，稍后复活';
-    let best: { x: number; y: number } | null = null, bestDist = 1.3;
-    for (const p of this.paths) {
-      const d = p.project(x, y, bestDist);
-      if (d == null) continue;
-      const pt = p.at(d);
-      const dist = Math.hypot(pt.x - x, pt.y - y);
-      if (dist <= bestDist) { bestDist = dist; best = pt; }
-    }
+    const best = this.roadPoint(x, y);
     if (!best) return '英雄只能站在道路上';
     h.tx = best.x; h.ty = best.y; h.state = 'moving'; h.engaged.clear();
     return null;
@@ -762,6 +911,7 @@ export class BattleSim {
       towers: [...this.towers.values()].map((t) => [t.spot, t.def.tower_id, t.level, Math.round(t.hp)]),
       stats: { ...this.stats, damage: Math.round(this.stats.damage) },
       heroes: this.heroes.map((h) => [h.id, Math.round(h.hp), h.state, Math.round(h.x * 100), Math.round(h.y * 100), h.kills]),
+      soldiers: this.soldiers.map((u) => [u.id, u.type, Math.round(u.hp)]), dead: this.soldierDead,
     });
   }
 }

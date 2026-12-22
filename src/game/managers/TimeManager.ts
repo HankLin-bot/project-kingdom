@@ -2,6 +2,11 @@ import type { GameState, ResourceType, Resident, BuildingInstance } from '@/game
 import { simulate, populationCap, ECON } from '@/game/systems/EconomySystem';
 import type { ResourceManager } from './ResourceManager';
 import type { BuildingManager } from './BuildingManager';
+import type { TechManager } from './TechManager';
+import type { MilitaryManager } from './MilitaryManager';
+import { techEffects } from '@/game/tech/effects';
+import { TECH_BY_ID } from '@/game/tech/data';
+import { SOLDIER_BY_ID } from '@/game/military/data';
 
 export interface AdvanceResult {
   /** 实际经过的时间（秒） */
@@ -17,6 +22,12 @@ export interface AdvanceResult {
   arrived: Resident[];
   completed: BuildingInstance[];
   fellSick: number;
+  /** 完成的研究（文字） */
+  researched: string[];
+  /** 完成的训练（文字） */
+  trained: string[];
+  /** 恢复的伤兵 */
+  healed: number;
 }
 
 /**
@@ -27,15 +38,16 @@ export class TimeManager {
   private pending: Partial<Record<ResourceType, number>> = {};
   private pendingSince = 0;
 
-  constructor(private state: GameState, private rm: ResourceManager, private bm: BuildingManager) {}
+  constructor(private state: GameState, private rm: ResourceManager, private bm: BuildingManager, private tech?: TechManager, private military?: MilitaryManager) {}
 
-  get offlineCapSec() { return ECON.offline_cap_hours * 3600; }
+  get offlineCapSec() { return (ECON.offline_cap_hours + techEffects(this.state).offlineHours) * 3600; }
 
   advance(now = Date.now(), offline = false): AdvanceResult {
     const s = this.state;
     const r: AdvanceResult = {
       elapsedSec: 0, simulatedSec: 0, capped: false, anomaly: false,
       gained: { wood: 0, food: 0, stone: 0, iron: 0, gold: 0, gem: 0 }, foodEaten: 0, starving: false, arrived: [], completed: [], fellSick: 0,
+      researched: [], trained: [], healed: 0,
     };
     const from = s.last_tick_time || now;
     if (now < from - ECON.time_anomaly_tolerance_sec * 1000) {
@@ -54,8 +66,7 @@ export class TimeManager {
     while (t < end) {
       // 分段：最长一个步长，且在建筑完工时切开（完工后的新等级从完工时刻开始生效）
       let stepEnd = Math.min(end, t + ECON.simulation_step_sec * 1000);
-      const nc = this.bm.nextCompletion(t);
-      if (nc != null && nc < stepEnd) stepEnd = nc;
+      for (const nc of [this.bm.nextCompletion(t), this.tech?.nextCompletion(t), this.military?.nextCompletion(t)]) if (nc != null && nc < stepEnd) stepEnd = nc;
       // 也在新居民到来时切开：新居民从到来时刻开始吃粮和工作，与在线逐秒结算一致
       if (s.residents.length < populationCap(s)) {
         const left = Math.max(1, ECON.resident_arrival_sec - s.arrival_progress) * 1000;
@@ -67,17 +78,24 @@ export class TimeManager {
       r.starving ||= st.starving;
       r.arrived.push(...st.arrived);
       r.fellSick += st.fellSick;
+      if (this.military) r.healed += this.military.heal((stepEnd - t) / 1000);
       t = stepEnd;
-      r.completed.push(...this.bm.tick(t));
+      this.tickTimers(t, r);
     }
     r.simulatedSec = (end - from) / 1000;
     // 超过离线上限的时间不产出资源，但工程计时照常完成
-    r.completed.push(...this.bm.tick(now));
+    this.tickTimers(now, r);
     s.last_tick_time = now;
     if (offline) {
       for (const [k, v] of Object.entries(r.gained) as Array<[ResourceType, number]>) if (v >= 1) this.rm.pushLog(k, v, '离线收益', now);
     } else this.logProduction(r.gained, now);
     return r;
+  }
+
+  private tickTimers(t: number, r: AdvanceResult) {
+    r.completed.push(...this.bm.tick(t));
+    for (const x of this.tech?.tick(t) ?? []) r.researched.push(`${TECH_BY_ID[x.tech_id].name} ${x.level} 级`);
+    for (const x of this.military?.tick(t) ?? []) r.trained.push(`${SOLDIER_BY_ID[x.type].name} ×${x.count}`);
   }
 
   /** 在线生产每分钟汇总记一条资源记录，避免每秒刷屏 */

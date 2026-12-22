@@ -2,12 +2,14 @@ import { h, button, progressBar } from '../components/dom';
 import type { UIManager } from '../UIManager';
 import type { GameManager } from '@/game/managers/GameManager';
 import type { MainCityScene } from '@/game/scenes/MainCityScene';
-import { getBuildingDef, allBuildingDefs, countBuildings, buildBlockReason } from '@/game/city/CityMap';
+import { getBuildingDef, allBuildingDefs, countBuildings } from '@/game/city/CityMap';
 import { tierForLevel } from '@/game/managers/BuildingManager';
 import { levelData } from '@/game/config/buildingData';
 import { buildingOutput, populationCap } from '@/game/systems/EconomySystem';
 import { RESOURCE_NAME } from '@/game/managers/ResourceManager';
 import { costChips, fmtDur, openWorkers } from './EconomyPanels';
+import { openMilitary } from './MilitaryPanels';
+import { openTech } from './TechPanels';
 
 const CATEGORY: Record<string, string> = { core: '核心', resource: '资源', economy: '经济', military: '军事', development: '发展', defense: '防御' };
 
@@ -95,6 +97,8 @@ export class CityPanels {
     if (cur.storage) rows.push(['存储', h('span', {}, `+${cur.storage.wood} 每种资源`, nxt?.storage ? h('span', { class: 'up' }, `  → ${nxt.storage.wood}`) : '')]);
     if (cur.population) rows.push(['居住', h('span', {}, `${cur.population} 人（全城 ${gm.state!.residents.length}/${populationCap(gm.state!)}）`, nxt?.population ? h('span', { class: 'up' }, `  → ${nxt.population}`) : '')]);
     if (cur.heal_slots) rows.push(['床位', `${cur.heal_slots}`]);
+    if (b.buildingId === 'barracks' && b.busyType !== 'build') rows.push(['军队', `${gm.military.totalArmy}/${gm.military.armyCap} · 出战上限 ${gm.military.squadCap}`]);
+    if (b.buildingId === 'academy' && b.busyType !== 'build') rows.push(['研究', gm.tech.research ? `进行中` : '空闲']);
     if (!busy && up.block?.code !== 'max_level') {
       rows.push([`升到 Lv.${up.nextLevel}`, costChips(gm, up.cost)]);
       rows.push(['所需时间', fmtDur(up.duration)]);
@@ -115,6 +119,8 @@ export class CityPanels {
         h('div', { class: 'pk-sheet-btns' },
           busy ? speedBtn : upBtn,
           out.slots ? button('工人', () => openWorkers(this.ui, gm, b.instanceId), { variant: 'blue', id: 'pk-b-workers' }) : null,
+          b.buildingId === 'barracks' && b.busyType !== 'build' ? button('军队', () => openMilitary(this.ui, gm), { variant: 'gold', id: 'pk-b-military' }) : null,
+          b.buildingId === 'academy' && b.busyType !== 'build' ? button('研究', () => openTech(this.ui, gm), { variant: 'gold', id: 'pk-b-research' }) : null,
           button('移动', () => this.scene()?.startMove(b.instanceId), { variant: 'blue', id: 'pk-b-move' }),
           button('信息', () => this.info(b.buildingId), { variant: 'wood', id: 'pk-b-info' }),
           d.removable ? button('拆除', () => void this.remove(), { variant: 'red', id: 'pk-b-remove' }) : null)));
@@ -215,19 +221,18 @@ export class CityPanels {
 
   /** 建造列表：选择建筑后进入放置模式 */
   openBuildList() {
-    const town = this.gm.townLevel;
     const list = this.gm.buildings.buildings;
     const grid = h('div', { class: 'pk-grid' });
     let dlg: { close: () => void } | null = null;
     for (const d of allBuildingDefs) {
-      const block = buildBlockReason(list, d.building_id, town);
+      const block = this.gm.buildings.canBuild(d.building_id);
       const n = countBuildings(list, d.building_id);
       const card = h('div', { class: 'pk-card' + (block === 'locked' ? ' locked' : '') + (block === 'max_count' ? ' full' : ''), 'data-build': d.building_id },
         h('img', { class: 'thumb', src: thumb(d.building_id), alt: '' }),
         h('div', { class: 't' }, d.building_name),
-        h('div', { class: 'd' }, `${CATEGORY[d.category]} · ${d.footprint[0]}×${d.footprint[1]} · ${fmtDur(d.build_time)}`),
+        h('div', { class: 'd' }, `${CATEGORY[d.category]} · ${d.footprint[0]}×${d.footprint[1]} · ${fmtDur(this.gm.buildings.duration(d.build_time))}`),
         block ? null : h('div', { style: 'margin-top:3px' }, costChips(this.gm, levelData(d.building_id, 1).upgrade_cost)),
-        block === 'locked' ? h('div', { class: 'lock' }, `城镇${d.unlock_town_level}级解锁`) : h('div', { class: 'cnt' }, `已建 ${n}/${d.max_count}`));
+        block === 'locked' ? h('div', { class: 'lock' }, `城镇${d.unlock_town_level}级解锁`) : h('div', { class: 'cnt' }, `已建 ${n}/${this.gm.buildings.maxCount(d.building_id)}`));
       card.addEventListener('click', () => {
         if (block === 'locked') return this.ui.toast(`需要城镇 ${d.unlock_town_level} 级`, 'error');
         if (block === 'max_count') return this.ui.toast(`${d.building_name}已达数量上限`, 'error');

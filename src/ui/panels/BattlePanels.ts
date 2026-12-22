@@ -1,3 +1,7 @@
+import { SOLDIERS, SOLDIER_BY_ID } from '@/game/military/data';
+import type { SoldierType } from '@/game/config/GameState';
+import { DEPLOY_COOLDOWN } from '@/game/battle/BattleSim';
+import { openSquad } from './MilitaryPanels';
 import { h, button, icon } from '../components/dom';
 import type { UIManager } from '../UIManager';
 import type { GameManager } from '@/game/managers/GameManager';
@@ -42,6 +46,9 @@ export class BattleUI {
   private heroBar: HTMLElement;
   private heroCards: Array<{ card: HTMLElement; hp: HTMLElement; rs: HTMLElement; skills: HTMLButtonElement[] }> = [];
   private heroSel: number | null = null;
+  private armyBar: HTMLElement;
+  private armyBtns = new Map<SoldierType, { b: HTMLButtonElement; n: HTMLElement; cd: HTMLElement }>();
+  private deployType: SoldierType | null = null;
 
   constructor(private ui: UIManager, private gm: GameManager, private scene: BattleScene, private a: BattleUIActions) {
     const sim = scene.sim;
@@ -84,11 +91,23 @@ export class BattleUI {
       this.heroBar.append(card);
     });
     if (!sim.heroes.length) this.heroBar.classList.add('pk-hidden');
+    // 部队栏：点兵种，再点道路部署一队（每次 3 名）
+    this.armyBar = h('div', { class: 'pk-armybar', id: 'pk-armybar' });
+    for (const d of SOLDIERS) {
+      if (!(sim.reserve[d.soldier_id] > 0)) continue;
+      const n = h('b', {}, '');
+      const cd = h('span', { class: 'cd' });
+      const b = h('button', { type: 'button', class: 'pk-armybtn', 'data-army': d.soldier_id, title: d.desc }, spriteThumb('soldiers', d.soldier_id, 40), h('span', { class: 'nm' }, d.name), n, cd) as HTMLButtonElement;
+      b.addEventListener('click', () => this.toggleDeploy(d.soldier_id));
+      this.armyBtns.set(d.soldier_id, { b, n, cd });
+      this.armyBar.append(b);
+    }
+    if (!this.armyBtns.size) this.armyBar.classList.add('pk-hidden');
     this.selPanel = h('div', { class: 'pk-bt-sel pk-hidden', id: 'pk-bt-sel' });
-    this.hint = h('div', { class: 'pk-bt-hint', id: 'pk-bt-hint' }, '点击空地或下方的防御设施开始建造');
+    this.hint = h('div', { class: 'pk-bt-hint', id: 'pk-bt-hint' }, DEFAULT_HINT);
     this.waveBtn = button('开始战斗', () => this.callWave(), { variant: 'green', big: true, id: 'pk-bt-wave-btn' });
     this.actions = h('div', { class: 'pk-bt-actions' }, this.waveBtn);
-    const bottom = h('div', { class: 'pk-bt-bottom' }, this.hint, this.heroBar, this.selPanel, this.tray, this.actions);
+    const bottom = h('div', { class: 'pk-bt-bottom' }, this.hint, this.heroBar, this.armyBar, this.selPanel, this.tray, this.actions);
     this.el = h('div', { class: 'pk-layer', id: 'pk-battle-ui' }, top, bottom);
     for (const ev of ['pointerdown', 'wheel', 'touchstart']) [top, bottom].forEach((n) => n.addEventListener(ev, (e) => e.stopPropagation()));
 
@@ -124,6 +143,14 @@ export class BattleUI {
       this.waveBtn.disabled = false; this.waveBtn.classList.remove('pk-hidden');
     } else this.waveBtn.classList.add('pk-hidden');
     if (this.spot && this.sim.towers.has(this.spot)) this.renderSel();
+    // 部队栏
+    for (const [t, x] of this.armyBtns) {
+      x.n.textContent = `×${s.reserve[t]}`;
+      x.b.classList.toggle('on', this.deployType === t);
+      x.b.disabled = s.reserve[t] <= 0;
+      x.cd.style.setProperty('--p', `${(s.deployCd / DEPLOY_COOLDOWN) * 100}%`);
+      x.cd.textContent = s.deployCd > 0 && s.reserve[t] > 0 ? String(Math.ceil(s.deployCd)) : '';
+    }
     // 英雄栏
     s.heroes.forEach((hu, i) => {
       const c = this.heroCards[i];
@@ -144,12 +171,24 @@ export class BattleUI {
     });
   }
 
+  private toggleDeploy(t: SoldierType) {
+    if (this.finished) return;
+    if (!(this.sim.reserve[t] > 0)) { this.ui.toast('这一兵种已经全部派出', 'error'); return; }
+    this.deployType = this.deployType === t ? null : t;
+    if (this.deployType) {
+      this.heroSel = null; this.scene.selectHero(null);
+      this.spot = null; this.type = null; this.scene.select(null); this.scene.highlight(null); this.selPanel.classList.add('pk-hidden'); this.tray.classList.remove('pk-hidden');
+    }
+    this.hint.textContent = this.deployType ? `点击道路，部署${SOLDIER_BY_ID[t].name}（每次最多 3 名）` : DEFAULT_HINT;
+    this.refresh();
+  }
+
   private toggleHero(i: number) {
     if (this.finished) return;
     this.heroSel = this.heroSel === i ? null : i;
     this.scene.selectHero(this.heroSel);
     if (this.heroSel != null) { this.spot = null; this.type = null; this.scene.select(null); this.scene.highlight(null); this.selPanel.classList.add('pk-hidden'); this.tray.classList.remove('pk-hidden'); }
-    this.hint.textContent = this.heroSel != null ? `点击道路，让${this.sim.heroes[i].def.name}移动过去` : '点击空地或下方的防御设施开始建造';
+    this.hint.textContent = this.heroSel != null ? `点击道路，让${this.sim.heroes[i].def.name}移动过去` : DEFAULT_HINT;
     this.refresh();
   }
 
@@ -162,11 +201,19 @@ export class BattleUI {
   private onTap(id: string | null, info?: { x: number; y: number; hero: number | null }) {
     if (this.finished) return;
     const s = this.sim;
+    if (this.deployType && info) {
+      const err = s.deploySoldiers(this.deployType, info.x, info.y);
+      if (err) { this.ui.toast(err, 'error'); return; }
+      this.deployType = null;
+      this.hint.textContent = DEFAULT_HINT;
+      this.refresh();
+      return;
+    }
     if (info?.hero != null) { this.toggleHero(info.hero); return; }
     if (this.heroSel != null && info) {
       const err = s.moveHero(this.heroSel, info.x, info.y);
       if (err) this.ui.toast(err, 'error');
-      else { this.heroSel = null; this.scene.selectHero(null); this.hint.textContent = '点击空地或下方的防御设施开始建造'; }
+      else { this.heroSel = null; this.scene.selectHero(null); this.hint.textContent = DEFAULT_HINT; }
       return;
     }
     if (!id) { this.clearSel(); return; }
@@ -196,7 +243,7 @@ export class BattleUI {
     this.spot = null;
     this.scene.select(null);
     this.scene.highlight(this.type ? def.placement : null);
-    this.hint.textContent = this.type ? `点击闪烁的${def.placement === 'path' ? '道路' : '空地'}放置${def.name}（${def.desc}）` : '点击空地或下方的防御设施开始建造';
+    this.hint.textContent = this.type ? `点击闪烁的${def.placement === 'path' ? '道路' : '空地'}放置${def.name}（${def.desc}）` : DEFAULT_HINT;
     this.refresh();
   }
 
@@ -212,7 +259,7 @@ export class BattleUI {
     this.scene.select(null); this.scene.highlight(null);
     this.selPanel.classList.add('pk-hidden');
     this.tray.classList.remove('pk-hidden');
-    this.hint.textContent = '点击空地或下方的防御设施开始建造';
+    this.hint.textContent = DEFAULT_HINT;
     this.refresh();
   }
 
@@ -300,6 +347,8 @@ export class BattleUI {
   }
 }
 
+const DEFAULT_HINT = '点击空地或下方的防御设施开始建造';
+
 export function showBattleResult(ui: UIManager, r: BattleResult, level: LevelDef, a: BattleUIActions, cleanup: () => void) {
   const stars = h('div', { class: 'pk-stars', id: 'pk-result-stars' }, ...[1, 2, 3].map((i) => h('span', { class: i <= r.stars ? 'on' : '' }, '★')));
   const rewards = Object.entries(r.rewards) as Array<[ResourceType, number]>;
@@ -310,10 +359,10 @@ export function showBattleResult(ui: UIManager, r: BattleResult, level: LevelDef
       h('div', { class: 'pk-offline' }, h('div', { class: 'big' }, ...rewards.map(([k, v]) => h('div', {}, icon(`res_${k}`), `+${v}`)))),
       Object.keys(r.overflow).length ? h('div', { class: 'pk-note warn' }, `仓库已满，损失：${Object.entries(r.overflow).map(([k, v]) => `${RESOURCE_NAME[k as ResourceType]} ${v}`).join('、')}`) : null,
       r.drop ? h('div', { class: 'pk-note', style: 'margin-top:6px' }, `获得装备：${r.drop}（在英雄界面装备）`) : null,
-      heroXpRows(r))
+      heroXpRows(r), armyRows(r))
     : h('div', { style: 'text-align:center' }, h('div', { style: 'font-size:48px' }, '🛡'), h('div', { style: 'margin:6px 0' }, `城门失守……击败了 ${r.kills} 个敌人。`),
       h('div', { class: 'pk-note' }, '小提示：弩塔和魔法塔克制重甲；黑铁骑士的盾牌挡不住魔法；城墙和路障放在道路上能拖住敌人；英雄技能冷却好了记得放。'),
-      heroXpRows(r));
+      heroXpRows(r), armyRows(r));
   const next = r.won ? nextLevelId(level) : null;
   ui.dialog({
     title: r.won ? '胜利！' : '失败', id: 'pk-result', closable: false,
@@ -331,6 +380,12 @@ function heroXpRows(r: BattleResult) {
   return h('div', { style: 'margin-top:8px' }, ...r.heroXp.map((x) => h('div', { class: 'pk-row', style: 'padding:4px 0' },
     heroFace(x.heroId, 34), h('span', { class: 'grow', style: 'text-align:left' }, `${x.name}（击杀 ${x.kills}）`),
     h('b', {}, `+${x.xp} 经验${x.levels ? ` · 升 ${x.levels} 级！` : ''}`))));
+}
+
+function armyRows(r: BattleResult) {
+  if (!r.army.length) return null;
+  return h('div', { class: 'pk-note', style: 'margin-top:8px;text-align:left', id: 'pk-result-army' }, '部队伤亡：',
+    ...r.army.map((a) => h('div', {}, `${SOLDIER_BY_ID[a.type].name} 阵亡 ${a.dead}（${a.wounded} 名成为伤兵，可在医务室恢复；${a.lost} 名永久损失）`)));
 }
 
 function nextLevelId(l: LevelDef): string | null {
@@ -369,6 +424,28 @@ export function openFormation(ui: UIManager, gm: GameManager, done?: () => void)
   ui.dialog({ title: '编队', body, id: 'pk-formation', onClose: done });
 }
 
+/** 我方战力 = 出战英雄 + 出战部队 */
+export function ourPower(gm: GameManager) {
+  return gm.heroes.formation.reduce((s, id) => s + gm.heroes.power(id), 0) + gm.military.squadPower;
+}
+/** 推荐战力（仅供参考：防御塔才是主力） */
+function recommendedPower(l: LevelDef) { return Math.round(120 + 90 * (l.index - 1) ** 1.25); }
+
+function squadRow(ui: UIManager, gm: GameManager): HTMLElement {
+  const box = h('div', { class: 'pk-team', id: 'pk-squad' });
+  const render = () => {
+    const sq = gm.military.battleSquad();
+    const list = SOLDIERS.filter((d) => sq[d.soldier_id] > 0);
+    box.replaceChildren(h('div', { style: 'display:contents' },
+      ...(list.length ? list.map((d) => h('span', { class: 'm' }, spriteThumb('soldiers', d.soldier_id, 30), `${d.name} ×${sq[d.soldier_id]}`))
+        : [h('span', { class: 'sub' }, gm.military.barracksLevel ? '没有士兵出战' : '建造兵营后可训练士兵')]),
+      gm.military.barracksLevel ? button('调整', () => openSquad(ui, gm, () => { render(); const p = document.querySelector('#pk-our-power b'); if (p) p.textContent = String(ourPower(gm)); }), { variant: 'blue', id: 'pk-squad-edit' }) : null,
+    ));
+  };
+  render();
+  return box;
+}
+
 /** 关卡介绍弹窗（世界地图点击关卡） */
 export function openLevelInfo(ui: UIManager, gm: GameManager, levelId: string, onStart: () => void) {
   const st = gm.battle.status(levelId);
@@ -384,6 +461,9 @@ export function openLevelInfo(ui: UIManager, gm: GameManager, levelId: string, o
     b.towerDamage > 1 ? h('div', { class: 'pk-row' }, h('span', { class: 'grow label' }, '防御伤害'), `+${Math.round((b.towerDamage - 1) * 100)}%（主城防御塔加成）`) : null,
     h('div', { class: 'pk-section' }, `出战英雄（最多 ${gm.heroes.formationSlots} 名）`),
     teamRow(ui, gm),
+    h('div', { class: 'pk-section' }, `出战部队（最多 ${gm.military.squadCap} 名）`),
+    squadRow(ui, gm),
+    h('div', { class: 'pk-row', id: 'pk-our-power' }, h('span', { class: 'grow label' }, '我方战力'), h('b', {}, String(ourPower(gm))), h('span', { class: 'sub', style: 'margin-left:6px' }, `推荐 ${recommendedPower(l)}`)),
     h('div', { class: 'pk-section' }, '敌人'),
     h('div', { class: 'pk-enemy-list' }, ...levelEnemies(l).map((id) => h('div', { title: ENEMIES[id].desc }, enemyThumb(id), h('div', {}, ENEMIES[id].name)))),
     h('div', { class: 'pk-section' }, st.stars ? '重复通关奖励' : '首次通关奖励'),

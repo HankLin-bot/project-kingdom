@@ -1,0 +1,51 @@
+{
+ "soldier_id": "cavalry",
+ "name": "骑兵",
+ "desc": "高生命、高攻击，移动最快",
+ "order": 2,
+ "base": {
+  "hp": 260,
+  "attack": 22,
+  "defense": 8,
+  "interval": 1.2,
+  "range": 0.9,
+  "speed": 2.2,
+  "block": 1
+ },
+ "cost": {
+  "food": 40,
+  "iron": 15,
+  "gold": 20
+ },
+ "train_time": 35,
+ "barracks_level": 4,
+ "upgrade": {
+  "max_level": 5,
+  "per_level": 0.12,
+  "cost": [
+   {
+    "iron": 40,
+    "gold": 120
+   },
+   {
+    "iron": 80,
+    "gold": 240
+   },
+   {
+    "iron": 120,
+    "gold": 360
+   },
+   {
+    "iron": 160,
+    "gold": 480
+   }
+  ],
+  "barracks_level": [
+   2,
+   4,
+   6,
+   8
+  ]
+ },
+ "upkeep_food_h": 0.5
+}
