@@ -52,7 +52,12 @@ test('返回键：关闭弹窗、世界地图回主城；所有导航按钮有�
   await page.waitForTimeout(600);
   expect(await page.evaluate(() => (window as any).__PK_APP__.router.current)).toBe('MainCity');
 
-  for (const k of ['build', 'hero', 'tech', 'quest']) {
+  await page.click('[data-nav="hero"]');
+  await expect(page.locator('#pk-hero-ui')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#pk-hero-ui')).toHaveCount(0);
+  await expect(page.locator('#pk-hud')).toBeVisible();
+  for (const k of ['build', 'tech', 'quest']) {
     await page.click(`[data-nav="${k}"]`);
     await expect(page.locator('.pk-dialog')).toBeVisible();
     await page.keyboard.press('Escape');

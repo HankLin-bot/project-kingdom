@@ -1,0 +1,65 @@
+{
+ "hero_id": "toby",
+ "name": "托比",
+ "title": "吟游牧师",
+ "hero_class": "support",
+ "rarity": "R",
+ "color": "#e8b33c",
+ "base": {
+  "hp": 300,
+  "attack": 12,
+  "defense": 12,
+  "speed": 1.4,
+  "interval": 1.2,
+  "range": 2.6,
+  "block": 0,
+  "magic": true
+ },
+ "recruit": {
+  "cost": {
+   "gold": 400
+  },
+  "requires": null
+ },
+ "skills": [
+  {
+   "id": "heal",
+   "name": "治愈之光",
+   "type": "active",
+   "desc": "为所有英雄恢复 40% 生命，并修复附近防御塔 30% 耐久",
+   "cooldown": 18,
+   "effect": {
+    "kind": "heal",
+    "hero_pct": 0.4,
+    "tower_pct": 0.3,
+    "radius": 3.5
+   }
+  },
+  {
+   "id": "blessing",
+   "name": "战歌祝福",
+   "type": "active",
+   "desc": "附近防御塔 8 秒内伤害 +50%",
+   "cooldown": 20,
+   "effect": {
+    "kind": "tower_buff",
+    "radius": 3.5,
+    "mult": 1.5,
+    "duration": 8
+   }
+  },
+  {
+   "id": "aura",
+   "name": "激励光环",
+   "type": "passive",
+   "desc": "附近防御塔攻击速度 +15%",
+   "effect": {
+    "kind": "tower_aura",
+    "radius": 2.8,
+    "value": 0.15
+   }
+  }
+ ],
+ "lore": "走遍王国的吟游诗人，琴声能让士兵忘记疲惫。",
+ "order": 4
+}

@@ -29,6 +29,7 @@ export class LoadingScene extends Phaser.Scene {
     for (const k of Object.keys(art.tiles)) this.load.image(k, `assets/maps/${k}.png`);
     for (const k of Object.keys(art.decor)) this.load.image(k, `assets/maps/${k}.png`);
     for (const [k, v] of Object.entries(battleArt.enemies)) this.load.spritesheet(`enemy_${k}`, `assets/enemies/${k}.png`, { frameWidth: v.frameWidth, frameHeight: v.frameHeight });
+    for (const [k, v] of Object.entries(battleArt.heroes)) this.load.spritesheet(`hero_${k}`, `assets/heroes/${k}.png`, { frameWidth: v.frameWidth, frameHeight: v.frameHeight });
     for (const k of Object.keys(battleArt.towers)) this.load.image(k, `assets/towers/${k}.png`);
     for (const k of Object.keys(battleArt.markers)) this.load.image(k, `assets/towers/${k}.png`);
   }

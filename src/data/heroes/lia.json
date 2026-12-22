@@ -1,0 +1,66 @@
+{
+ "hero_id": "lia",
+ "name": "莉亚",
+ "title": "风行射手",
+ "hero_class": "archer",
+ "rarity": "SR",
+ "color": "#4f9a32",
+ "base": {
+  "hp": 260,
+  "attack": 22,
+  "defense": 8,
+  "speed": 1.8,
+  "interval": 0.7,
+  "range": 3.6,
+  "block": 0,
+  "magic": false
+ },
+ "recruit": {
+  "cost": {
+   "gold": 1000,
+   "gem": 10
+  },
+  "requires": "L3"
+ },
+ "skills": [
+  {
+   "id": "arrowrain",
+   "name": "箭雨",
+   "type": "active",
+   "desc": "向敌群射出箭雨，范围内造成 2.5 倍伤害",
+   "cooldown": 14,
+   "effect": {
+    "kind": "aoe_target",
+    "radius": 1.5,
+    "mult": 2.5,
+    "range": 4.5
+   }
+  },
+  {
+   "id": "pierce",
+   "name": "穿云箭",
+   "type": "active",
+   "desc": "狙击离城门最近的敌人，造成 6 倍伤害并无视护甲",
+   "cooldown": 16,
+   "effect": {
+    "kind": "snipe",
+    "mult": 6.0,
+    "range": 7.0,
+    "pierce": 1.0
+   }
+  },
+  {
+   "id": "hawkeye",
+   "name": "鹰眼",
+   "type": "passive",
+   "desc": "20% 几率暴击，造成 2.2 倍伤害",
+   "effect": {
+    "kind": "crit",
+    "chance": 0.2,
+    "mult": 2.2
+   }
+  }
+ ],
+ "lore": "森林里长大的猎手，据说能射中百步外的一片落叶。",
+ "order": 2
+}

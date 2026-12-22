@@ -116,6 +116,8 @@ test('胜利结算：星级、奖励入库、解锁下一关、刷新后保留',
 test('失败结算：没有奖励；再来一次重新开始', async ({ page }) => {
   await page.goto('/'); await waitTitle(page); await newGame(page, '败将');
   const gem0 = await page.evaluate(() => (window as any).__PK_GM__.state.resources.gem);
+  // 不带英雄出战（艾琳一个人也能守住第 1 关）
+  await page.evaluate(() => { (window as any).__PK_GM__.state.hero_formation = []; });
   await startLevel(page, 'L1');
   await page.evaluate(() => { const sim = (window as any).__PK_BATTLE__.sim; sim.callNextWave(); for (let i = 0; i < 60000 && !sim.over; i++) { if (sim.phase === 'between') sim.callNextWave(); sim.step(); } });
   await expect(page.locator('#pk-result .pk-dialog-head')).toContainText('失败', { timeout: 5000 });

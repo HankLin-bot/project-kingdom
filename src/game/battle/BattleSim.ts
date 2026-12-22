@@ -5,6 +5,23 @@
  * - 坐标为格坐标（连续值），距离与射程单位为“格”。
  */
 import { ENEMIES, TOWER_BY_ID, type BattleMapDef, type EnemyDef, type LevelDef, type TowerDef } from './data';
+import { HERO_BY_ID, type HeroDef, type SkillDef } from '@/game/heroes/data';
+import { skillMult, type HeroStats } from '@/game/heroes/stats';
+
+export const HERO_RESPAWN = 12;
+export interface HeroInput { hero_id: string; stats: HeroStats; skillLevels: [number, number] }
+
+export interface HeroUnit {
+  idx: number; id: string; def: HeroDef; stats: HeroStats; skillLv: [number, number];
+  hp: number; maxHp: number;
+  x: number; y: number; tx: number; ty: number;
+  state: 'idle' | 'moving' | 'dead';
+  respawnAt: number; cooldown: number; skillCd: [number, number];
+  buffs: Array<{ stat: string; value: number; until: number }>;
+  engaged: Set<number>;
+  kills: number; damageDone: number;
+  aimX: number; aimY: number; attackedAt: number;
+}
 
 export const STEP = 1 / 30;
 export const BETWEEN_WAVES = 12;      // 波次间隔（秒）
@@ -23,7 +40,7 @@ export interface Enemy {
   hp: number; maxHp: number;
   path: number; d: number;
   x: number; y: number; dx: number; dy: number;
-  slowUntil: number; hitSlow: number;
+  slowUntil: number; hitSlow: number; stunUntil: number;
   cooldown: number; summonCd: number;
   /** 正在攻击的目标（防御设施 spotId），用于渲染攻击动作 */
   attacking: string | null;
@@ -35,6 +52,7 @@ export interface Tower {
   x: number; y: number;
   hp: number; maxHp: number;
   cooldown: number; spent: number; kills: number;
+  buffUntil: number; buffMult: number;
   /** 最近一次攻击目标的方向（渲染用） */
   aimX: number; aimY: number;
 }
@@ -60,6 +78,11 @@ export type BattleEvent =
   | { type: 'summon'; enemy: Enemy }
   | { type: 'wave_start'; wave: number }
   | { type: 'wave_clear'; wave: number }
+  | { type: 'skill'; hero: HeroUnit; skill: SkillDef; x: number; y: number; radius: number }
+  | { type: 'hero_hit'; hero: HeroUnit; damage: number }
+  | { type: 'hero_attack'; hero: HeroUnit; target: Enemy }
+  | { type: 'hero_dead' | 'hero_respawn'; hero: HeroUnit }
+  | { type: 'meteor'; x: number; y: number; radius: number; at: number }
   | { type: 'won' | 'lost' };
 
 /** 可复现的随机数（mulberry32） */
@@ -123,6 +146,8 @@ export class BattleSim {
   projectiles: Projectile[] = [];
   events: BattleEvent[] = [];
   stats = { kills: 0, leaked: 0, goldEarned: 0, damage: 0 };
+  heroes: HeroUnit[] = [];
+  private pending: Array<{ at: number; x: number; y: number; radius: number; damage: number; magic: boolean; from: string }> = [];
 
   readonly paths: PathData[];
   /** 每条路径上的道路设施点：spotId → 在该路径上的距离 */
@@ -132,7 +157,7 @@ export class BattleSim {
   private acc = 0;
   private rand: () => number;
 
-  constructor(readonly level: LevelDef, readonly map: BattleMapDef, readonly seed = 1, readonly bonus: Bonuses = NO_BONUS) {
+  constructor(readonly level: LevelDef, readonly map: BattleMapDef, readonly seed = 1, readonly bonus: Bonuses = NO_BONUS, heroes: HeroInput[] = []) {
     this.rand = rng(seed);
     this.paths = map.paths.map((p) => new PathData(p));
     this.gold = level.start_gold + bonus.extraGold;
@@ -141,6 +166,16 @@ export class BattleSim {
       .map((s) => ({ spot: s.id, d: p.project(s.col + 0.5, s.row + 0.5) }))
       .filter((x): x is { spot: string; d: number } => x.d != null)
       .sort((a, b) => a.d - b.d));
+    // 英雄初始站位：主路中段，依次往前
+    heroes.forEach((h, i) => {
+      const p = this.paths[0].at(this.paths[0].total * (0.5 - 0.12 * i));
+      const def = HERO_BY_ID[h.hero_id];
+      this.heroes.push({
+        idx: i, id: h.hero_id, def, stats: h.stats, skillLv: h.skillLevels,
+        hp: h.stats.hp, maxHp: h.stats.hp, x: p.x, y: p.y, tx: p.x, ty: p.y, state: 'idle',
+        respawnAt: 0, cooldown: 0.5, skillCd: [0, 0], buffs: [], engaged: new Set(), kills: 0, damageDone: 0, aimX: 0, aimY: 1, attackedAt: -9,
+      });
+    });
   }
 
   get totalWaves() { return this.level.waves.length; }
@@ -171,7 +206,7 @@ export class BattleSim {
     if (err) throw new Error(err);
     const s = this.spot(spotId)!, def = TOWER_BY_ID[towerId], lv = def.levels[0];
     this.gold -= lv.cost;
-    const t: Tower = { spot: spotId, def, level: 0, x: s.col + 0.5, y: s.row + 0.5, hp: lv.hp, maxHp: lv.hp, cooldown: 0.3, spent: lv.cost, kills: 0, aimX: 0, aimY: 1 };
+    const t: Tower = { spot: spotId, def, level: 0, x: s.col + 0.5, y: s.row + 0.5, hp: lv.hp, maxHp: lv.hp, cooldown: 0.3, spent: lv.cost, kills: 0, buffUntil: 0, buffMult: 1, aimX: 0, aimY: 1 };
     this.towers.set(spotId, t);
     this.events.push({ type: 'tower_built', spot: spotId, tower: t });
     return t;
@@ -242,9 +277,11 @@ export class BattleSim {
         for (const q of due) this.spawn(q.enemy, q.path, q.d ?? 0);
       }
     }
+    this.updateHeroes(dt);
     this.updateEnemies(dt);
     this.updateTowers(dt);
     this.updateProjectiles(dt);
+    this.updatePending();
 
     if (this.lives <= 0) { this.lives = 0; this.phase = 'lost'; this.events.push({ type: 'lost' }); return; }
     if (this.phase === 'wave' && this.queue.length === 0 && this.enemies.length === 0) {
@@ -274,7 +311,7 @@ export class BattleSim {
     const p = this.paths[path].at(d);
     const e: Enemy = {
       id: ++this.seq, def, hp, maxHp: hp, path, d, x: p.x, y: p.y, dx: p.dx, dy: p.dy,
-      slowUntil: 0, hitSlow: 0, cooldown: 0, summonCd: def.summon?.every ?? 0, attacking: null, speedNow: def.MOVE_SPEED,
+      slowUntil: 0, hitSlow: 0, stunUntil: 0, cooldown: 0, summonCd: def.summon?.every ?? 0, attacking: null, speedNow: def.MOVE_SPEED,
     };
     // 同一位置出生的敌人略微错开，避免完全重叠
     e.d = Math.max(0, d - this.rand() * 0.2);
@@ -290,6 +327,7 @@ export class BattleSim {
       const path = this.paths[e.path];
       e.attacking = null;
       e.cooldown = Math.max(0, e.cooldown - dt);
+      if (this.t < e.stunUntil) { e.speedNow = 0; keep.push(e); continue; }
 
       // 首领召唤
       if (e.def.summon) {
@@ -311,8 +349,19 @@ export class BattleSim {
         const t = this.towers.get(ps.spot);
         if (t && t.def.tower_id === 'wall') { blocked = t; break; }
       }
-      // 远程敌人：射程内有防御塔时停下射击
+      // 被近战英雄拦住：停下与英雄交战
+      const hero = blocked ? null : this.blockingHero(e);
+      if (hero) {
+        e.attacking = `h${hero.idx}`;
+        e.speedNow = 0;
+        if (e.cooldown <= 0) { e.cooldown = 1 / e.def.ATTACK_SPEED; this.damageHero(hero, e.def.ATK); }
+        const p0 = path.at(e.d); e.x = p0.x; e.y = p0.y;
+        keep.push(e);
+        continue;
+      }
+      // 远程敌人：射程内有防御塔或英雄时边走边射
       let shootAt: Tower | null = null;
+      let shootHero: HeroUnit | null = null;
       if (!blocked && e.def.ENEMY_TYPE === 'ranged') {
         let best = Infinity;
         for (const t of this.towers.values()) {
@@ -320,7 +369,13 @@ export class BattleSim {
           const dist = Math.hypot(t.x - e.x, t.y - e.y);
           if (dist <= e.def.ATTACK_RANGE && dist < best) { best = dist; shootAt = t; }
         }
+        for (const h of this.heroes) {
+          if (h.state === 'dead') continue;
+          const dist = Math.hypot(h.x - e.x, h.y - e.y);
+          if (dist <= e.def.ATTACK_RANGE && dist < best) { best = dist; shootAt = null; shootHero = h; }
+        }
       }
+      if (shootHero && e.cooldown <= 0) { e.cooldown = 1 / e.def.ATTACK_SPEED; this.damageHero(shootHero, e.def.ATK); }
       // 远程敌人边走边射（射击时减速到 70%）；被城墙挡住时停下攻击城墙
       if (shootAt && e.cooldown <= 0) {
         e.cooldown = 1 / e.def.ATTACK_SPEED;
@@ -343,7 +398,7 @@ export class BattleSim {
           if (Math.hypot(t.x - e.x, t.y - e.y) <= (lv.radius ?? 1)) slow = Math.max(slow, lv.slow ?? 0);
         }
         if (this.t < e.slowUntil) slow = Math.max(slow, e.hitSlow);
-        e.speedNow = e.def.MOVE_SPEED * (1 - slow) * (shootAt ? 0.7 : 1);
+        e.speedNow = e.def.MOVE_SPEED * (1 - slow) * (shootAt || shootHero ? 0.7 : 1);
         e.d += e.speedNow * dt;
       }
       if (e.d >= path.total) {
@@ -372,7 +427,7 @@ export class BattleSim {
     for (const t of this.towers.values()) {
       const lv = t.def.levels[t.level];
       if (!lv.damage || !lv.interval || !lv.range) continue;
-      t.cooldown -= dt;
+      t.cooldown -= dt * (1 + this.towerAura(t));
       if (t.cooldown > 0) continue;
       // 目标：射程内走得最远（最接近城门）的敌人
       let target: Enemy | null = null;
@@ -388,7 +443,7 @@ export class BattleSim {
       const speed = kind === 'arrow' ? 10 : kind === 'ballista' ? 14 : kind === 'cannon' ? 6 : 8;
       const p: Projectile = {
         id: ++this.seq, kind, from: t.spot, x: t.x, y: t.y - 0.2, targetId: target.id, tx: target.x, ty: target.y, speed,
-        damage: lv.damage * this.bonus.towerDamage, magic: t.def.damage_type === 'magic', pierce: lv.pierce_def ?? 0,
+        damage: lv.damage * this.bonus.towerDamage * (this.t < t.buffUntil ? t.buffMult : 1), magic: t.def.damage_type === 'magic', pierce: lv.pierce_def ?? 0,
         splash: lv.splash ?? 0, hitSlow: lv.hit_slow ?? 0, hitSlowTime: lv.hit_slow_time ?? 0, alive: true,
       };
       // 炮弹打地面：瞄准敌人约 0.7 秒后的位置（简单提前量）
@@ -433,7 +488,9 @@ export class BattleSim {
       for (const e of this.enemies) if (e.hp > 0 && Math.hypot(e.x - p.x, e.y - p.y) <= p.splash) this.damage(e, p);
     } else {
       const e = this.enemies.find((x) => x.id === p.targetId && x.hp > 0);
-      if (e) this.damage(e, p);
+      if (!e) return;
+      if (p.from.startsWith('h')) { const h = this.heroes[Number(p.from.slice(1))]; if (h) this.heroHit(h, e, p.damage, { magic: p.magic }); }
+      else this.damage(e, p);
     }
   }
 
@@ -450,13 +507,247 @@ export class BattleSim {
     this.stats.damage += dmg;
     if (p.hitSlow > 0) { e.hitSlow = Math.max(this.t < e.slowUntil ? e.hitSlow : 0, p.hitSlow); e.slowUntil = this.t + p.hitSlowTime; }
     this.events.push({ type: 'hit', enemy: e, damage: dmg, magic: p.magic });
-    if (e.hp <= 0) {
-      this.gold += e.def.REWARD;
-      this.stats.kills++;
-      this.stats.goldEarned += e.def.REWARD;
-      this.events.push({ type: 'death', enemy: e, reward: e.def.REWARD });
-      const src = this.towers.get(p.from);
-      if (src) src.kills++;
+    if (e.hp <= 0) this.killEnemy(e, p.from);
+  }
+
+  /* ================= 英雄 ================= */
+
+  private credit(from: string) {
+    if (from.startsWith('h')) { const h = this.heroes[Number(from.slice(1))]; if (h) h.kills++; }
+    else { const t = this.towers.get(from); if (t) t.kills++; }
+  }
+
+  private passive(h: HeroUnit) { return h.def.skills[2].effect; }
+  private buff(h: HeroUnit, stat: string) { return h.buffs.find((b) => b.stat === stat && b.until > this.t)?.value; }
+  heroDefense(h: HeroUnit) { const p = this.passive(h); return h.stats.defense * (p.kind === 'guard' ? Number(p.def_mult) : 1); }
+  heroBlock(h: HeroUnit) { const p = this.passive(h); return h.stats.block > 0 ? (p.kind === 'guard' ? Number(p.block) : h.stats.block) : 0; }
+
+  /** 能拦住该敌人的近战英雄（每名英雄同时最多拦 block 个） */
+  private blockingHero(e: Enemy): HeroUnit | null {
+    for (const h of this.heroes) {
+      if (h.state !== 'idle') continue;
+      const block = this.heroBlock(h);
+      if (!block) continue;
+      if (Math.hypot(h.x - e.x, h.y - e.y) > 0.55) continue;
+      if (h.engaged.has(e.id) || h.engaged.size < block) { h.engaged.add(e.id); return h; }
+    }
+    return null;
+  }
+
+  private damageHero(h: HeroUnit, raw: number) {
+    if (h.state === 'dead') return;
+    if (this.buff(h, 'dodge')) return;
+    let dmg = raw * (100 / (100 + this.heroDefense(h)));
+    const red = this.buff(h, 'dmg_reduction');
+    if (red) dmg *= 1 - red;
+    h.hp -= dmg;
+    h.attackedAt = this.t;
+    this.events.push({ type: 'hero_hit', hero: h, damage: dmg });
+    if (h.hp <= 0) {
+      h.hp = 0; h.state = 'dead'; h.respawnAt = this.t + HERO_RESPAWN; h.engaged.clear();
+      this.events.push({ type: 'hero_dead', hero: h });
+    }
+  }
+
+  /** 英雄对敌人造成伤害（含暴击、斩杀、吸血） */
+  private heroHit(h: HeroUnit, e: Enemy, raw: number, opts: { magic?: boolean; pierce?: number; skill?: boolean } = {}) {
+    if (e.hp <= 0) return;
+    const p = this.passive(h);
+    let amount = raw;
+    if (opts.skill && p.kind === 'spell_power') amount *= Number(p.value);
+    if (!opts.skill && p.kind === 'crit' && this.rand() < Number(p.chance)) amount *= Number(p.mult);
+    if (p.kind === 'execute' && e.hp / e.maxHp < Number(p.threshold)) amount *= Number(p.mult);
+    const dmg = BattleSim.computeDamage(amount, e.def, opts.magic ?? h.stats.magic, opts.pierce ?? 0);
+    e.hp -= dmg;
+    h.damageDone += dmg;
+    this.stats.damage += dmg;
+    if (p.kind === 'lifesteal') h.hp = Math.min(h.maxHp, h.hp + dmg * Number(p.value));
+    this.events.push({ type: 'hit', enemy: e, damage: dmg, magic: opts.magic ?? h.stats.magic });
+    if (e.hp <= 0) this.killEnemy(e, `h${h.idx}`);
+  }
+
+  private killEnemy(e: Enemy, from: string) {
+    this.gold += e.def.REWARD;
+    this.stats.kills++;
+    this.stats.goldEarned += e.def.REWARD;
+    this.events.push({ type: 'death', enemy: e, reward: e.def.REWARD });
+    this.credit(from);
+  }
+
+  private towerAura(t: Tower) {
+    let a = 0;
+    for (const h of this.heroes) {
+      if (h.state === 'dead') continue;
+      const p = this.passive(h);
+      if (p.kind === 'tower_aura' && Math.hypot(h.x - t.x, h.y - t.y) <= Number(p.radius)) a = Math.max(a, Number(p.value));
+    }
+    return a;
+  }
+
+  private updateHeroes(dt: number) {
+    for (const h of this.heroes) {
+      h.skillCd[0] = Math.max(0, h.skillCd[0] - dt);
+      h.skillCd[1] = Math.max(0, h.skillCd[1] - dt);
+      h.buffs = h.buffs.filter((b) => b.until > this.t);
+      if (h.state === 'dead') {
+        if (this.t >= h.respawnAt) { h.state = 'idle'; h.hp = h.maxHp; this.events.push({ type: 'hero_respawn', hero: h }); }
+        continue;
+      }
+      // 清理已经不在身边的交战对象
+      for (const id of h.engaged) {
+        const e = this.enemies.find((x) => x.id === id);
+        if (!e || e.hp <= 0 || Math.hypot(e.x - h.x, e.y - h.y) > 0.8) h.engaged.delete(id);
+      }
+      if (h.state === 'moving') {
+        const dx = h.tx - h.x, dy = h.ty - h.y, dist = Math.hypot(dx, dy);
+        const step = h.stats.speed * dt;
+        if (dist <= step) { h.x = h.tx; h.y = h.ty; h.state = 'idle'; }
+        else { h.x += (dx / dist) * step; h.y += (dy / dist) * step; h.aimX = dx; h.aimY = dy; }
+        continue;
+      }
+      // 脱战回血：2 秒没挨打，每秒回复 3%
+      if (this.t - h.attackedAt > 2) h.hp = Math.min(h.maxHp, h.hp + h.maxHp * 0.03 * dt);
+      h.cooldown -= dt;
+      if (h.cooldown > 0) continue;
+      const range = h.stats.range;
+      let target: Enemy | null = null;
+      for (const id of h.engaged) { const e = this.enemies.find((x) => x.id === id && x.hp > 0); if (e) { target = e; break; } }
+      if (!target) {
+        for (const e of this.enemies) {
+          if (e.hp <= 0 || Math.hypot(e.x - h.x, e.y - h.y) > range) continue;
+          if (!target || this.progress(e) > this.progress(target)) target = e;
+        }
+      }
+      if (!target) { h.cooldown = 0; continue; }
+      h.cooldown = h.stats.interval;
+      h.aimX = target.x - h.x; h.aimY = target.y - h.y;
+      const atk = h.stats.attack * (this.buff(h, 'atk_mult') ?? 1);
+      this.events.push({ type: 'hero_attack', hero: h, target });
+      if (range > 1.2) {
+        const p: Projectile = {
+          id: ++this.seq, kind: h.stats.magic ? 'hero_magic' : 'hero_arrow', from: `h${h.idx}`, x: h.x, y: h.y - 0.2, targetId: target.id, tx: target.x, ty: target.y,
+          speed: 10, damage: atk, magic: h.stats.magic, pierce: 0, splash: 0, hitSlow: 0, hitSlowTime: 0, alive: true,
+        };
+        this.projectiles.push(p);
+      } else this.heroHit(h, target, atk);
+    }
+  }
+
+  /** 移动英雄到道路上的某点（只能站在道路上） */
+  moveHero(idx: number, x: number, y: number): string | null {
+    const h = this.heroes[idx];
+    if (!h || h.state === 'dead') return '英雄阵亡中，稍后复活';
+    let best: { x: number; y: number } | null = null, bestDist = 1.3;
+    for (const p of this.paths) {
+      const d = p.project(x, y, bestDist);
+      if (d == null) continue;
+      const pt = p.at(d);
+      const dist = Math.hypot(pt.x - x, pt.y - y);
+      if (dist <= bestDist) { bestDist = dist; best = pt; }
+    }
+    if (!best) return '英雄只能站在道路上';
+    h.tx = best.x; h.ty = best.y; h.state = 'moving'; h.engaged.clear();
+    return null;
+  }
+
+  /** 释放主动技能。成功返回 null，否则返回原因 */
+  castSkill(idx: number, si: 0 | 1): string | null {
+    const h = this.heroes[idx];
+    if (!h) return '没有这名英雄';
+    if (h.state === 'dead') return '英雄阵亡中';
+    if (h.skillCd[si] > 0) return `冷却中（${Math.ceil(h.skillCd[si])} 秒）`;
+    if (this.over) return '战斗已结束';
+    const skill = h.def.skills[si];
+    const ef = skill.effect;
+    const mult = skillMult(h.skillLv[si]);
+    const atk = h.stats.attack * (this.buff(h, 'atk_mult') ?? 1);
+    const magic = h.stats.magic;
+    const near = (x: number, y: number, r: number) => this.enemies.filter((e) => e.hp > 0 && Math.hypot(e.x - x, e.y - y) <= r);
+    let fx = h.x, fy = h.y, fr = Number(ef.radius ?? 0);
+    switch (ef.kind) {
+      case 'aoe_self': {
+        const targets = near(h.x, h.y, Number(ef.radius));
+        if (!targets.length) return '身边没有敌人';
+        for (const e of targets) this.heroHit(h, e, atk * Number(ef.mult) * mult, { skill: true });
+        break;
+      }
+      case 'aoe_target': {
+        const range = Number(ef.range), r = Number(ef.radius);
+        let best: Enemy | null = null, bestN = 0;
+        for (const e of near(h.x, h.y, range)) { const n = near(e.x, e.y, r).length; if (n > bestN) { bestN = n; best = e; } }
+        if (!best) return '射程内没有敌人';
+        fx = best.x; fy = best.y;
+        const dmg = atk * Number(ef.mult) * mult;
+        if (ef.delay) {
+          this.pending.push({ at: this.t + Number(ef.delay), x: fx, y: fy, radius: r, damage: dmg, magic, from: `h${h.idx}` });
+          this.events.push({ type: 'meteor', x: fx, y: fy, radius: r, at: this.t + Number(ef.delay) });
+        } else {
+          for (const e of near(fx, fy, r)) {
+            this.heroHit(h, e, dmg, { skill: true });
+            if (ef.slow) { e.hitSlow = Number(ef.slow); e.slowUntil = this.t + Number(ef.slow_time); }
+          }
+        }
+        break;
+      }
+      case 'buff_self': {
+        h.buffs.push({ stat: String(ef.stat), value: Number(ef.value), until: this.t + Number(ef.duration) * (ef.stat === 'atk_mult' ? 1 : mult) });
+        if (ef.slow_radius) for (const e of near(h.x, h.y, Number(ef.slow_radius))) { e.hitSlow = Number(ef.slow); e.slowUntil = this.t + Number(ef.duration); }
+        if (ef.stat === 'atk_mult') h.buffs[h.buffs.length - 1].value = Number(ef.value) * mult;
+        fr = 1;
+        break;
+      }
+      case 'stun_self': {
+        const targets = near(h.x, h.y, Number(ef.radius));
+        if (!targets.length) return '身边没有敌人';
+        for (const e of targets) { e.stunUntil = this.t + Number(ef.stun) * mult; this.heroHit(h, e, atk * Number(ef.mult) * mult, { skill: true }); }
+        break;
+      }
+      case 'heal': {
+        for (const o of this.heroes) if (o.state !== 'dead') o.hp = Math.min(o.maxHp, o.hp + o.maxHp * Number(ef.hero_pct) * mult);
+        for (const t of this.towers.values()) if (Math.hypot(t.x - h.x, t.y - h.y) <= Number(ef.radius)) t.hp = Math.min(t.maxHp, t.hp + t.maxHp * Number(ef.tower_pct) * mult);
+        break;
+      }
+      case 'tower_buff': {
+        let n = 0;
+        for (const t of this.towers.values()) if (Math.hypot(t.x - h.x, t.y - h.y) <= Number(ef.radius)) { t.buffUntil = this.t + Number(ef.duration); t.buffMult = 1 + (Number(ef.mult) - 1) * mult; n++; }
+        if (!n) return '附近没有防御塔';
+        break;
+      }
+      case 'snipe': {
+        let target: Enemy | null = null;
+        for (const e of near(h.x, h.y, Number(ef.range))) if (!target || this.progress(e) > this.progress(target)) target = e;
+        if (!target) return '射程内没有敌人';
+        fx = target.x; fy = target.y; fr = 0.5;
+        this.heroHit(h, target, atk * Number(ef.mult) * mult, { skill: true, pierce: Number(ef.pierce) });
+        break;
+      }
+      case 'blink_strike': {
+        let target: Enemy | null = null;
+        for (const e of near(h.x, h.y, Number(ef.range))) if (!target || e.hp > target.hp) target = e;
+        if (!target) return '附近没有敌人';
+        h.x = h.tx = target.x; h.y = h.ty = target.y; h.state = 'idle'; h.engaged.clear();
+        fx = target.x; fy = target.y; fr = 0.6;
+        this.heroHit(h, target, atk * Number(ef.mult) * mult, { skill: true });
+        break;
+      }
+      default: return '被动技能不能释放';
+    }
+    h.skillCd[si] = Number(skill.cooldown);
+    this.events.push({ type: 'skill', hero: h, skill, x: fx, y: fy, radius: fr });
+    return null;
+  }
+
+  private updatePending() {
+    if (!this.pending.length) return;
+    const due = this.pending.filter((p) => p.at <= this.t);
+    if (!due.length) return;
+    this.pending = this.pending.filter((p) => p.at > this.t);
+    for (const p of due) {
+      const h = this.heroes[Number(p.from.slice(1))];
+      this.events.push({ type: 'explode', x: p.x, y: p.y, radius: p.radius });
+      for (const e of this.enemies) if (e.hp > 0 && Math.hypot(e.x - p.x, e.y - p.y) <= p.radius) {
+        if (h) this.heroHit(h, e, p.damage, { magic: p.magic, skill: true });
+      }
     }
   }
 
@@ -470,6 +761,7 @@ export class BattleSim {
       enemies: this.enemies.map((e) => [e.id, e.def.enemy_id, Math.round(e.hp * 100), Math.round(e.d * 1000)]),
       towers: [...this.towers.values()].map((t) => [t.spot, t.def.tower_id, t.level, Math.round(t.hp)]),
       stats: { ...this.stats, damage: Math.round(this.stats.damage) },
+      heroes: this.heroes.map((h) => [h.id, Math.round(h.hp), h.state, Math.round(h.x * 100), Math.round(h.y * 100), h.kills]),
     });
   }
 }

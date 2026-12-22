@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { eventBus } from './EventBus';
 
-export type SceneKey = 'Title' | 'MainCity' | 'WorldMap' | 'Battle';
+export type SceneKey = 'Title' | 'MainCity' | 'WorldMap' | 'Battle' | 'Hero';
 
 /** 带淡入淡出的场景切换，保证同一时间只有一个主场景在运行 */
 export class SceneRouter {

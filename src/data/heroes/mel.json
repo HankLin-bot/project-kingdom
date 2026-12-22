@@ -1,0 +1,68 @@
+{
+ "hero_id": "mel",
+ "name": "梅尔",
+ "title": "霜火法师",
+ "hero_class": "mage",
+ "rarity": "SSR",
+ "color": "#7a5aa8",
+ "base": {
+  "hp": 240,
+  "attack": 30,
+  "defense": 6,
+  "speed": 1.3,
+  "interval": 1.3,
+  "range": 3.0,
+  "block": 0,
+  "magic": true
+ },
+ "recruit": {
+  "cost": {
+   "gold": 2000,
+   "gem": 30
+  },
+  "requires": "L5"
+ },
+ "skills": [
+  {
+   "id": "frostnova",
+   "name": "冰霜新星",
+   "type": "active",
+   "desc": "冻住敌群（减速 80%，3 秒）并造成 1.5 倍魔法伤害",
+   "cooldown": 15,
+   "effect": {
+    "kind": "aoe_target",
+    "radius": 1.6,
+    "mult": 1.5,
+    "range": 3.5,
+    "slow": 0.8,
+    "slow_time": 3
+   }
+  },
+  {
+   "id": "meteor",
+   "name": "陨石术",
+   "type": "active",
+   "desc": "1 秒后陨石砸向敌群，范围内造成 5 倍魔法伤害",
+   "cooldown": 24,
+   "effect": {
+    "kind": "aoe_target",
+    "radius": 1.4,
+    "mult": 5.0,
+    "range": 4.0,
+    "delay": 1.0
+   }
+  },
+  {
+   "id": "arcane",
+   "name": "奥术精通",
+   "type": "passive",
+   "desc": "技能伤害 +30%（普攻本就无视护甲）",
+   "effect": {
+    "kind": "spell_power",
+    "value": 1.3
+   }
+  }
+ ],
+ "lore": "学院最年轻的大法师，同时驾驭冰与火。",
+ "order": 3
+}

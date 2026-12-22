@@ -1,0 +1,67 @@
+{
+ "hero_id": "cyrus",
+ "name": "赛勒斯",
+ "title": "影刃",
+ "hero_class": "warrior",
+ "rarity": "SSR",
+ "color": "#3a3a44",
+ "base": {
+  "hp": 380,
+  "attack": 34,
+  "defense": 15,
+  "speed": 1.9,
+  "interval": 0.6,
+  "range": 0.8,
+  "block": 1,
+  "magic": false
+ },
+ "recruit": {
+  "cost": {
+   "gold": 2200,
+   "gem": 30
+  },
+  "requires": "L7"
+ },
+ "skills": [
+  {
+   "id": "shadowstrike",
+   "name": "影袭",
+   "type": "active",
+   "desc": "瞬移到附近血量最多的敌人身边，造成 4 倍伤害",
+   "cooldown": 10,
+   "effect": {
+    "kind": "blink_strike",
+    "range": 4.0,
+    "mult": 4.0
+   }
+  },
+  {
+   "id": "smoke",
+   "name": "烟幕",
+   "type": "active",
+   "desc": "周围敌人减速 50%，自身 4 秒内闪避所有攻击",
+   "cooldown": 18,
+   "effect": {
+    "kind": "buff_self",
+    "stat": "dodge",
+    "value": 1.0,
+    "duration": 4,
+    "slow_radius": 1.6,
+    "slow": 0.5
+   }
+  },
+  {
+   "id": "execute",
+   "name": "致命",
+   "type": "passive",
+   "desc": "对生命低于 30% 的敌人造成 1.8 倍伤害",
+   "effect": {
+    "kind": "execute",
+    "threshold": 0.3,
+    "mult": 1.8
+   }
+  }
+ ],
+ "lore": "来历不明的剑客，只在夜里出现。",
+ "order": 5
+}

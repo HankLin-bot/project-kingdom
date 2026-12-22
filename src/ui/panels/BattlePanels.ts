@@ -7,15 +7,13 @@ import { TOWERS, TOWER_BY_ID, ENEMIES, MAPS, LEVELS, levelEnemies, type LevelDef
 import type { BattleResult } from '@/game/managers/BattleManager';
 import { RESOURCE_NAME } from '@/game/managers/ResourceManager';
 import type { ResourceType } from '@/game/config/GameState';
-import battleArt from '@/data/art/battle_manifest.json';
+import { spriteThumb } from '../components/sprites';
+import { HERO_BY_ID } from '@/game/heroes/data';
 
 const towerThumb = (id: string, lv = 1) => id === 'arrow' ? `assets/buildings/arrow_tower_t${lv}.png` : id === 'wall' ? `assets/buildings/wall_t${Math.max(2, lv)}.png` : `assets/towers/${id}_t${lv}.png`;
 
-export function enemyThumb(id: string, height = 54) {
-  const info = (battleArt.enemies as Record<string, { frameWidth: number; frameHeight: number; frames: number }>)[id];
-  const k = height / info.frameHeight;
-  return h('span', { class: 'pk-enemy-thumb', style: `width:${Math.round(info.frameWidth * k)}px;height:${height}px;background-image:url(assets/enemies/${id}.png);background-size:${Math.round(info.frameWidth * info.frames * k)}px ${height}px` });
-}
+export const enemyThumb = (id: string, height = 54) => spriteThumb('enemies', id, height);
+export const heroFace = (id: string, height = 78) => spriteThumb('heroes', id, height);
 
 export interface BattleUIActions {
   onExit: () => void;
@@ -41,6 +39,9 @@ export class BattleUI {
   private type: string | null = null;
   private finished = false;
   private pauseDlg: { close: () => void } | null = null;
+  private heroBar: HTMLElement;
+  private heroCards: Array<{ card: HTMLElement; hp: HTMLElement; rs: HTMLElement; skills: HTMLButtonElement[] }> = [];
+  private heroSel: number | null = null;
 
   constructor(private ui: UIManager, private gm: GameManager, private scene: BattleScene, private a: BattleUIActions) {
     const sim = scene.sim;
@@ -65,15 +66,33 @@ export class BattleUI {
       this.trayBtns.set(t.tower_id, b);
       this.tray.append(b);
     }
+    this.heroBar = h('div', { class: 'pk-herobar', id: 'pk-herobar' });
+    sim.heroes.forEach((hu, i) => {
+      const def = hu.def;
+      const hp = h('i', { style: 'width:100%' });
+      const rs = h('div', { class: 'rs pk-hidden' });
+      const face = h('div', { class: 'face', style: `background:${def.color}`, 'data-hero': String(i) }, heroFace(hu.id), rs);
+      face.addEventListener('click', () => this.toggleHero(i));
+      const skills = [0, 1].map((si) => {
+        const sk = def.skills[si];
+        const b = h('button', { class: 'pk-skill', type: 'button', style: `background:${def.color}`, 'data-skill': `${i}-${si}`, title: sk.desc }, sk.name.slice(0, 2), h('span', { class: 'cd' })) as HTMLButtonElement;
+        b.addEventListener('click', () => this.cast(i, si as 0 | 1));
+        return b;
+      });
+      const card = h('div', { class: 'pk-herocard' }, h('div', {}, face, h('div', { class: 'hp' }, hp)), ...skills);
+      this.heroCards.push({ card, hp, rs, skills });
+      this.heroBar.append(card);
+    });
+    if (!sim.heroes.length) this.heroBar.classList.add('pk-hidden');
     this.selPanel = h('div', { class: 'pk-bt-sel pk-hidden', id: 'pk-bt-sel' });
     this.hint = h('div', { class: 'pk-bt-hint', id: 'pk-bt-hint' }, '点击空地或下方的防御设施开始建造');
     this.waveBtn = button('开始战斗', () => this.callWave(), { variant: 'green', big: true, id: 'pk-bt-wave-btn' });
     this.actions = h('div', { class: 'pk-bt-actions' }, this.waveBtn);
-    const bottom = h('div', { class: 'pk-bt-bottom' }, this.hint, this.selPanel, this.tray, this.actions);
+    const bottom = h('div', { class: 'pk-bt-bottom' }, this.hint, this.heroBar, this.selPanel, this.tray, this.actions);
     this.el = h('div', { class: 'pk-layer', id: 'pk-battle-ui' }, top, bottom);
     for (const ev of ['pointerdown', 'wheel', 'touchstart']) [top, bottom].forEach((n) => n.addEventListener(ev, (e) => e.stopPropagation()));
 
-    scene.events.on('battle.tap', (id: string | null) => this.onTap(id));
+    scene.events.on('battle.tap', (id: string | null, info?: { x: number; y: number; hero: number | null }) => this.onTap(id, info));
     scene.events.on('battle.event', (e: BattleEvent) => this.onEvent(e));
     scene.events.on('battle.autopause', () => { if (!this.finished && !scene.paused) this.pause(); });
     this.timer = setInterval(() => this.refresh(), 150);
@@ -105,11 +124,51 @@ export class BattleUI {
       this.waveBtn.disabled = false; this.waveBtn.classList.remove('pk-hidden');
     } else this.waveBtn.classList.add('pk-hidden');
     if (this.spot && this.sim.towers.has(this.spot)) this.renderSel();
+    // 英雄栏
+    s.heroes.forEach((hu, i) => {
+      const c = this.heroCards[i];
+      if (!c) return;
+      const dead = hu.state === 'dead';
+      c.card.classList.toggle('dead', dead);
+      c.card.classList.toggle('sel', this.heroSel === i);
+      c.hp.style.width = `${Math.max(0, hu.hp / hu.maxHp) * 100}%`;
+      c.rs.classList.toggle('pk-hidden', !dead);
+      if (dead) c.rs.textContent = `${Math.ceil(hu.respawnAt - s.t)}`;
+      c.skills.forEach((b, si) => {
+        const cd = hu.skillCd[si], max = hu.def.skills[si].cooldown ?? 1;
+        const el = b.querySelector('.cd') as HTMLElement;
+        el.style.setProperty('--p', `${(cd / max) * 100}%`);
+        el.textContent = cd > 0 ? String(Math.ceil(cd)) : '';
+        b.disabled = dead;
+      });
+    });
   }
 
-  private onTap(id: string | null) {
+  private toggleHero(i: number) {
+    if (this.finished) return;
+    this.heroSel = this.heroSel === i ? null : i;
+    this.scene.selectHero(this.heroSel);
+    if (this.heroSel != null) { this.spot = null; this.type = null; this.scene.select(null); this.scene.highlight(null); this.selPanel.classList.add('pk-hidden'); this.tray.classList.remove('pk-hidden'); }
+    this.hint.textContent = this.heroSel != null ? `点击道路，让${this.sim.heroes[i].def.name}移动过去` : '点击空地或下方的防御设施开始建造';
+    this.refresh();
+  }
+
+  private cast(i: number, si: 0 | 1) {
+    const err = this.sim.castSkill(i, si);
+    if (err) this.ui.toast(`${this.sim.heroes[i].def.skills[si].name}：${err}`, 'error');
+    this.refresh();
+  }
+
+  private onTap(id: string | null, info?: { x: number; y: number; hero: number | null }) {
     if (this.finished) return;
     const s = this.sim;
+    if (info?.hero != null) { this.toggleHero(info.hero); return; }
+    if (this.heroSel != null && info) {
+      const err = s.moveHero(this.heroSel, info.x, info.y);
+      if (err) this.ui.toast(err, 'error');
+      else { this.heroSel = null; this.scene.selectHero(null); this.hint.textContent = '点击空地或下方的防御设施开始建造'; }
+      return;
+    }
     if (!id) { this.clearSel(); return; }
     const sp = s.spot(id)!;
     if (s.towers.has(id)) { this.type = null; this.spot = id; this.scene.highlight(null); this.scene.select(id); this.renderSel(); return; }
@@ -249,9 +308,12 @@ export function showBattleResult(ui: UIManager, r: BattleResult, level: LevelDef
       h('div', {}, `剩余耐久 ${r.livesLeft} · 击败 ${r.kills} 个敌人`),
       rewards.length ? h('div', { class: 'pk-section', style: 'margin-top:10px' }, r.firstClear ? '首次通关奖励' : '通关奖励') : null,
       h('div', { class: 'pk-offline' }, h('div', { class: 'big' }, ...rewards.map(([k, v]) => h('div', {}, icon(`res_${k}`), `+${v}`)))),
-      Object.keys(r.overflow).length ? h('div', { class: 'pk-note warn' }, `仓库已满，损失：${Object.entries(r.overflow).map(([k, v]) => `${RESOURCE_NAME[k as ResourceType]} ${v}`).join('、')}`) : null)
+      Object.keys(r.overflow).length ? h('div', { class: 'pk-note warn' }, `仓库已满，损失：${Object.entries(r.overflow).map(([k, v]) => `${RESOURCE_NAME[k as ResourceType]} ${v}`).join('、')}`) : null,
+      r.drop ? h('div', { class: 'pk-note', style: 'margin-top:6px' }, `获得装备：${r.drop}（在英雄界面装备）`) : null,
+      heroXpRows(r))
     : h('div', { style: 'text-align:center' }, h('div', { style: 'font-size:48px' }, '🛡'), h('div', { style: 'margin:6px 0' }, `城门失守……击败了 ${r.kills} 个敌人。`),
-      h('div', { class: 'pk-note' }, '小提示：弩塔和魔法塔克制重甲；黑铁骑士的盾牌挡不住魔法；城墙和路障放在道路上能拖住敌人。'));
+      h('div', { class: 'pk-note' }, '小提示：弩塔和魔法塔克制重甲；黑铁骑士的盾牌挡不住魔法；城墙和路障放在道路上能拖住敌人；英雄技能冷却好了记得放。'),
+      heroXpRows(r));
   const next = r.won ? nextLevelId(level) : null;
   ui.dialog({
     title: r.won ? '胜利！' : '失败', id: 'pk-result', closable: false,
@@ -264,8 +326,47 @@ export function showBattleResult(ui: UIManager, r: BattleResult, level: LevelDef
   });
 }
 
+function heroXpRows(r: BattleResult) {
+  if (!r.heroXp.length) return null;
+  return h('div', { style: 'margin-top:8px' }, ...r.heroXp.map((x) => h('div', { class: 'pk-row', style: 'padding:4px 0' },
+    heroFace(x.heroId, 34), h('span', { class: 'grow', style: 'text-align:left' }, `${x.name}（击杀 ${x.kills}）`),
+    h('b', {}, `+${x.xp} 经验${x.levels ? ` · 升 ${x.levels} 级！` : ''}`))));
+}
+
 function nextLevelId(l: LevelDef): string | null {
   return LEVELS.find((x) => x.index === l.index + 1)?.id ?? null;
+}
+
+/** 编队显示 + 调整按钮 */
+function teamRow(ui: UIManager, gm: GameManager): HTMLElement {
+  const box = h('div', { class: 'pk-team', id: 'pk-team' });
+  const render = () => {
+    const f = gm.heroes.formation;
+    box.replaceChildren(
+      ...(f.length ? f.map((id) => h('span', { class: 'm' }, heroFace(id, 30), `${HERO_BY_ID[id].name} Lv.${gm.heroes.get(id)!.level}`)) : [h('span', { class: 'sub' }, '没有英雄出战')]),
+      button('调整', () => openFormation(ui, gm, render), { variant: 'blue', id: 'pk-team-edit' }),
+    );
+  };
+  render();
+  return box;
+}
+
+export function openFormation(ui: UIManager, gm: GameManager, done?: () => void) {
+  const body = h('div', {});
+  const render = () => {
+    const f = gm.heroes.formation;
+    body.replaceChildren(
+      h('div', { class: 'pk-note', style: 'margin-bottom:6px' }, `已选 ${f.length}/${gm.heroes.formationSlots}。英雄大厅 5 级可带 3 名英雄。`),
+      ...gm.heroes.list.map((hs) => {
+        const d = HERO_BY_ID[hs.hero_id];
+        const on = f.includes(hs.hero_id);
+        return h('div', { class: 'pk-row' }, heroFace(hs.hero_id, 40),
+          h('div', { class: 'grow' }, h('div', { class: 'label' }, `${d.name} · ${d.title}`), h('div', { class: 'sub' }, `Lv.${hs.level} · ${'★'.repeat(hs.star_level)} · 战力 ${gm.heroes.power(hs.hero_id)}`)),
+          button(on ? '下阵' : '上阵', () => { try { gm.heroes.toggleFormation(hs.hero_id); } catch (e) { ui.toast((e as Error).message, 'error'); } render(); }, { variant: on ? 'wood' : 'green', id: `pk-form-${hs.hero_id}` }));
+      }));
+  };
+  render();
+  ui.dialog({ title: '编队', body, id: 'pk-formation', onClose: done });
 }
 
 /** 关卡介绍弹窗（世界地图点击关卡） */
@@ -281,6 +382,8 @@ export function openLevelInfo(ui: UIManager, gm: GameManager, levelId: string, o
     h('div', { class: 'pk-row' }, h('span', { class: 'grow label' }, '城镇耐久'), `${l.lives}${b.extraLives ? ` + ${b.extraLives}（城堡加成）` : ''}`),
     h('div', { class: 'pk-row' }, h('span', { class: 'grow label' }, '初始金币'), `${l.start_gold}${b.extraGold ? ` + ${b.extraGold}（市政厅加成）` : ''}`),
     b.towerDamage > 1 ? h('div', { class: 'pk-row' }, h('span', { class: 'grow label' }, '防御伤害'), `+${Math.round((b.towerDamage - 1) * 100)}%（主城防御塔加成）`) : null,
+    h('div', { class: 'pk-section' }, `出战英雄（最多 ${gm.heroes.formationSlots} 名）`),
+    teamRow(ui, gm),
     h('div', { class: 'pk-section' }, '敌人'),
     h('div', { class: 'pk-enemy-list' }, ...levelEnemies(l).map((id) => h('div', { title: ENEMIES[id].desc }, enemyThumb(id), h('div', {}, ENEMIES[id].name)))),
     h('div', { class: 'pk-section' }, st.stars ? '重复通关奖励' : '首次通关奖励'),

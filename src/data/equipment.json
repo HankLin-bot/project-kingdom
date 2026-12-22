@@ -1,0 +1,149 @@
+{
+ "items": [
+  {
+   "item_id": "iron_sword",
+   "name": "铁剑",
+   "slot": "weapon",
+   "tier": 1,
+   "stats": {
+    "attack": 8
+   },
+   "cost": {
+    "iron": 30,
+    "wood": 20,
+    "gold": 60
+   },
+   "blacksmith": 1
+  },
+  {
+   "item_id": "steel_sword",
+   "name": "精钢剑",
+   "slot": "weapon",
+   "tier": 2,
+   "stats": {
+    "attack": 18
+   },
+   "cost": {
+    "iron": 100,
+    "gold": 220
+   },
+   "blacksmith": 4
+  },
+  {
+   "item_id": "dragon_blade",
+   "name": "龙纹剑",
+   "slot": "weapon",
+   "tier": 3,
+   "stats": {
+    "attack": 32,
+    "speed": 0.1
+   },
+   "cost": {
+    "iron": 240,
+    "gold": 520,
+    "gem": 10
+   },
+   "blacksmith": 7
+  },
+  {
+   "item_id": "leather_armor",
+   "name": "皮甲",
+   "slot": "armor",
+   "tier": 1,
+   "stats": {
+    "hp": 80,
+    "defense": 5
+   },
+   "cost": {
+    "wood": 40,
+    "food": 40,
+    "gold": 50
+   },
+   "blacksmith": 1
+  },
+  {
+   "item_id": "chainmail",
+   "name": "锁子甲",
+   "slot": "armor",
+   "tier": 2,
+   "stats": {
+    "hp": 200,
+    "defense": 14
+   },
+   "cost": {
+    "iron": 120,
+    "gold": 200
+   },
+   "blacksmith": 4
+  },
+  {
+   "item_id": "holy_plate",
+   "name": "圣铠",
+   "slot": "armor",
+   "tier": 3,
+   "stats": {
+    "hp": 420,
+    "defense": 28
+   },
+   "cost": {
+    "iron": 260,
+    "gold": 480,
+    "gem": 10
+   },
+   "blacksmith": 7
+  },
+  {
+   "item_id": "charm",
+   "name": "幸运护符",
+   "slot": "accessory",
+   "tier": 1,
+   "stats": {
+    "attack": 4,
+    "hp": 40
+   },
+   "cost": {
+    "stone": 40,
+    "gold": 80
+   },
+   "blacksmith": 1
+  },
+  {
+   "item_id": "silver_ring",
+   "name": "银戒",
+   "slot": "accessory",
+   "tier": 2,
+   "stats": {
+    "attack": 10,
+    "hp": 90,
+    "defense": 5
+   },
+   "cost": {
+    "iron": 60,
+    "gold": 260
+   },
+   "blacksmith": 4
+  },
+  {
+   "item_id": "crown_gem",
+   "name": "王冠宝石",
+   "slot": "accessory",
+   "tier": 3,
+   "stats": {
+    "attack": 18,
+    "hp": 180,
+    "defense": 10
+   },
+   "cost": {
+    "iron": 120,
+    "gold": 600,
+    "gem": 15
+   },
+   "blacksmith": 7
+  }
+ ],
+ "drops": {
+  "L2": "iron_sword",
+  "L4": "leather_armor",
+  "L6": "charm"
+ }
+}

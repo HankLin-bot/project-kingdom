@@ -44,6 +44,50 @@
    "frames": 10
   }
  },
+ "heroes": {
+  "erin": {
+   "frameWidth": 151,
+   "frameHeight": 144,
+   "ox": 0.5,
+   "oy": 0.9375,
+   "frames": 10
+  },
+  "garon": {
+   "frameWidth": 158,
+   "frameHeight": 152,
+   "ox": 0.5,
+   "oy": 0.9408,
+   "frames": 10
+  },
+  "lia": {
+   "frameWidth": 145,
+   "frameHeight": 135,
+   "ox": 0.5,
+   "oy": 0.9333,
+   "frames": 10
+  },
+  "mel": {
+   "frameWidth": 145,
+   "frameHeight": 135,
+   "ox": 0.5,
+   "oy": 0.9333,
+   "frames": 10
+  },
+  "toby": {
+   "frameWidth": 139,
+   "frameHeight": 128,
+   "ox": 0.5,
+   "oy": 0.9297,
+   "frames": 10
+  },
+  "cyrus": {
+   "frameWidth": 148,
+   "frameHeight": 140,
+   "ox": 0.5,
+   "oy": 0.9357,
+   "frames": 10
+  }
+ },
  "towers": {
   "ballista_t1": {
    "w": 192,

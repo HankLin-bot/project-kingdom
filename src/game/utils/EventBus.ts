@@ -19,6 +19,7 @@ export interface GameEvents {
   'economy.tick': { at: number };
   'offline.summary': import('@/game/managers/TimeManager').AdvanceResult;
   'hero.level_up': { heroId: string; level: number };
+  'hero.changed': { heroId: string | null };
   'battle.completed': { levelId: string; victory: boolean };
   'quest.completed': { questId: string };
   'save.completed': { at: number };

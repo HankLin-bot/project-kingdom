@@ -31,6 +31,7 @@
 | resident_* (6 职业) | 居民 | 64×64 | ⬜ Phase 3 |
 | enemy_footman, enemy_runner, enemy_brute, enemy_archer, enemy_elite, boss_* | 敌人 ×6 | 64/128 | ⬜ Phase 4 |
 | tower_arrow, tower_ballista, tower_cannon, tower_mage, barricade | 防御 ×5 | 128×160 | ⬜ Phase 4 |
-| hero_* ×6（立绘 + 战斗帧） | 英雄 | 256 立绘 / 64 帧 | ⬜ Phase 5 |
+| hero_* ×6（战斗帧，英雄大厅放大展示） | 英雄 | 行走 4 帧 × 正/背 + 攻击帧 | ✅ tools/battle_art.py |
+| eq_* ×9 | 装备图标 | 96 | ✅ tools/ui_icons.py |
 | icon_res_* ×6、UI 九宫格、按钮、进度条 | UI | | ⬜ Phase 1 |
 | 音效 / BGM | 音频 | OGG+MP3 | ⬜ Phase 8 |

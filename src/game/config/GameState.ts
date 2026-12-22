@@ -3,8 +3,9 @@
  * 存档 = 序列化后的 GameState。字段改动必须提升 SAVE_VERSION 并在 SaveMigration 中写迁移。
  */
 import mainCity from '@/data/maps/main_city.json';
+import type { HeroState, ItemInstance } from '@/game/heroes/stats';
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 export type ResourceType = 'wood' | 'food' | 'stone' | 'iron' | 'gold' | 'gem';
 
@@ -22,6 +23,11 @@ export interface BuildingInstance {
   busyType?: 'build' | 'upgrade' | null;
   /** 水平镜像（城墙等可改变方向），v2 新增 */
   flipped: boolean;
+}
+
+/** 起始英雄：艾琳 */
+export function starterHeroes(): HeroState[] {
+  return [{ hero_id: 'erin', level: 1, star_level: 1, experience: 0, skills: [1, 1], equipment: { weapon: null, armor: null, accessory: null } }];
 }
 
 /** 起始居民：两名农民在农场、两名工人在伐木场 */
@@ -76,7 +82,13 @@ export interface GameState {
   resident_seq: number;
   /** v3：资源获取/消耗记录（最近 60 条） */
   resource_log: ResourceLogEntry[];
-  heroes: unknown[];
+  /** v5：拥有的英雄 */
+  heroes: HeroState[];
+  /** v5：出战编队（hero_id） */
+  hero_formation: string[];
+  /** v5：装备背包 */
+  items: ItemInstance[];
+  item_seq: number;
   technologies: Record<string, number>;
   military: Record<string, number>;
   quests: Record<string, { progress: number; done: boolean }>;
@@ -98,7 +110,10 @@ export function createNewGameState(now = Date.now()): GameState {
     arrival_progress: 0,
     resident_seq: 4,
     resource_log: [],
-    heroes: [],
+    heroes: starterHeroes(),
+    hero_formation: ['erin'],
+    items: [],
+    item_seq: 0,
     technologies: {},
     military: {},
     quests: {},

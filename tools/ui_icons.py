@@ -264,6 +264,67 @@ def ui_queue():
     save(s, 'ui_clock')
 
 
-for f in [wood, food, stone, iron, gold, gem, nav_build, nav_hero, nav_world, nav_tech, nav_quest, nav_city, ui_gear, ui_gift, ui_people, ui_queue]:
+TIER = {1: ('#9aa3ad', '#8a5a2b'), 2: ('#cfd8e4', '#3e6fb0'), 3: ('#f2c230', '#a8262a')}
+
+
+def eq_weapon(t, name):
+    metal, accent = TIER[t]
+    s, c = new(); shadow(c, cy=116)
+    c.save(); c.translate(64, 64); c.rotate(-0.78)
+    shade(c, lambda c: (c.move_to(-7, -44), c.line_to(0, -56), c.line_to(7, -44), c.line_to(7, 14), c.line_to(-7, 14), c.close_path()), rgb(metal))
+    c.set_source_rgba(1, 1, 1, 0.5); c.set_line_width(2.5); c.move_to(-2, -44); c.line_to(-2, 10); c.stroke()
+    shade(c, lambda c: rrect(c, -20, 12, 40, 9, 4), rgb(accent))
+    shade(c, lambda c: rrect(c, -5, 21, 10, 22, 3), rgb('#5a3a1c'))
+    shade(c, lambda c: c.arc(0, 47, 6, 0, 2 * math.pi), rgb(accent))
+    if t == 3:
+        shade(c, lambda c: c.arc(0, -18, 5, 0, 2 * math.pi), rgb('#c2433a'), 3)
+    c.restore()
+    save(s, name)
+
+
+def eq_armor(t, name):
+    metal, accent = TIER[t]
+    s, c = new(); shadow(c)
+    def body(c):
+        c.move_to(30, 30); c.line_to(48, 22); c.curve_to(56, 34, 72, 34, 80, 22); c.line_to(98, 30)
+        c.line_to(104, 58); c.line_to(90, 62); c.line_to(90, 104); c.line_to(38, 104); c.line_to(38, 62); c.line_to(24, 58); c.close_path()
+    shade(c, body, rgb(metal if t > 1 else '#a8743e'))
+    if t >= 2:
+        c.set_source_rgba(0, 0, 0, 0.25); c.set_line_width(3)
+        for y in (60, 74, 88):
+            c.move_to(42, y); c.line_to(86, y); c.stroke()
+    shade(c, lambda c: rrect(c, 40, 92, 48, 10, 4), rgb(accent))
+    if t == 3:
+        c.move_to(64, 44); c.line_to(64, 80); c.move_to(52, 56); c.line_to(76, 56)
+        c.set_source_rgb(*rgb('#f2c230')); c.set_line_width(6); c.stroke()
+    save(s, name)
+
+
+def eq_accessory(t, name):
+    metal, accent = TIER[t]
+    s, c = new(); shadow(c)
+    if t == 1:
+        c.set_source_rgb(*rgb('#8a5a2b')); c.set_line_width(4)
+        c.arc(64, 44, 26, math.pi * 1.1, math.pi * 1.9); c.stroke()
+        shade(c, lambda c: (c.move_to(64, 62), c.curve_to(40, 46, 46, 30, 64, 44), c.curve_to(82, 30, 88, 46, 64, 62 + 34), c.close_path()), rgb('#4f9a32'))
+    elif t == 2:
+        c.set_line_width(14); c.set_source_rgb(*rgb('#3a3a44')); c.arc(64, 74, 30, 0, 2 * math.pi); c.stroke()
+        c.set_line_width(10); c.set_source_rgb(*rgb(metal)); c.arc(64, 74, 30, 0, 2 * math.pi); c.stroke()
+        shade(c, lambda c: (c.move_to(64, 26), c.line_to(78, 42), c.line_to(64, 58), c.line_to(50, 42), c.close_path()), rgb('#3fb8e0'))
+    else:
+        shade(c, lambda c: (c.move_to(24, 92), c.line_to(28, 40), c.line_to(46, 62), c.line_to(64, 30), c.line_to(82, 62), c.line_to(100, 40), c.line_to(104, 92), c.close_path()), rgb(metal))
+        for x in (40, 64, 88):
+            shade(c, lambda c, x=x: c.arc(x, 80, 6, 0, 2 * math.pi), rgb(accent), 3)
+        shade(c, lambda c: (c.move_to(64, 36), c.line_to(70, 46), c.line_to(64, 56), c.line_to(58, 46), c.close_path()), rgb('#3fb8e0'), 3)
+    save(s, name)
+
+
+def equipment_icons():
+    for t, n in [(1, 'iron_sword'), (2, 'steel_sword'), (3, 'dragon_blade')]: eq_weapon(t, 'eq_' + n)
+    for t, n in [(1, 'leather_armor'), (2, 'chainmail'), (3, 'holy_plate')]: eq_armor(t, 'eq_' + n)
+    for t, n in [(1, 'charm'), (2, 'silver_ring'), (3, 'crown_gem')]: eq_accessory(t, 'eq_' + n)
+
+
+for f in [wood, food, stone, iron, gold, gem, nav_build, nav_hero, nav_world, nav_tech, nav_quest, nav_city, ui_gear, ui_gift, ui_people, ui_queue, equipment_icons]:
     f()
 print('done', len(os.listdir(OUT)))

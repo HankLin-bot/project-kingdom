@@ -9,6 +9,7 @@ import { ResourceManager } from './ResourceManager';
 import { PopulationManager } from './PopulationManager';
 import { TimeManager, type AdvanceResult } from './TimeManager';
 import { BattleManager } from './BattleManager';
+import { HeroManager } from './HeroManager';
 
 export interface Settings { sfx: boolean; music: boolean }
 const SETTINGS_KEY = 'settings';
@@ -35,6 +36,7 @@ export class GameManager {
   population!: PopulationManager;
   time!: TimeManager;
   battle!: BattleManager;
+  heroes!: HeroManager;
   /** 最近一次进入游戏时的离线结算（UI 用来弹出离线收益） */
   lastOffline: AdvanceResult | null = null;
 
@@ -149,7 +151,8 @@ export class GameManager {
     this.buildings = new BuildingManager(s, this.bus, this.resources, changed);
     this.population = new PopulationManager(s, this.bus, changed);
     this.time = new TimeManager(s, this.resources, this.buildings);
-    this.battle = new BattleManager(s, this.bus, this.resources, () => { this.markDirty(); void this.saveNow(); });
+    this.heroes = new HeroManager(s, this.bus, this.resources, changed);
+    this.battle = new BattleManager(s, this.bus, this.resources, () => { this.markDirty(); void this.saveNow(); }, this.heroes);
     // 离线收益结算（新游戏时为 0）
     this.lastOffline = this.time.advance(Date.now(), true);
     if (this.lastOffline.elapsedSec > 0 || this.lastOffline.anomaly) changed();

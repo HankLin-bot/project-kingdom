@@ -1,6 +1,8 @@
 import type { GameState, ResourceType } from '@/game/config/GameState';
 import type { EventBus, GameEvents } from '@/game/utils/EventBus';
 import type { ResourceManager } from './ResourceManager';
+import type { HeroManager } from './HeroManager';
+import { ITEM_BY_ID, HERO_BY_ID } from '@/game/heroes/data';
 import { BattleSim, type Bonuses } from '@/game/battle/BattleSim';
 import { LEVELS, LEVEL_BY_ID, MAPS, type LevelDef } from '@/game/battle/data';
 
@@ -24,6 +26,10 @@ export interface BattleResult {
   overflow: Partial<Record<ResourceType, number>>;
   kills: number;
   livesLeft: number;
+  /** 参战英雄获得的经验 */
+  heroXp: Array<{ heroId: string; name: string; xp: number; levels: number; kills: number }>;
+  /** 首次通关掉落的装备名 */
+  drop: string | null;
 }
 
 /**
@@ -32,7 +38,7 @@ export interface BattleResult {
 export class BattleManager {
   current: BattleSim | null = null;
 
-  constructor(private state: GameState, private bus: EventBus<GameEvents>, private rm: ResourceManager, private onChange: () => void) {}
+  constructor(private state: GameState, private bus: EventBus<GameEvents>, private rm: ResourceManager, private onChange: () => void, private heroes?: HeroManager) {}
 
   private record(id: string) { return this.state.battle_progress.levels[id]; }
 
@@ -69,7 +75,7 @@ export class BattleManager {
     const st = this.status(id);
     if (!st.unlocked) throw new Error(st.reason ?? '关卡未解锁');
     const level = st.level;
-    this.current = new BattleSim(level, MAPS[level.map], seed, this.bonuses());
+    this.current = new BattleSim(level, MAPS[level.map], seed, this.bonuses(), this.heroes?.battleInput() ?? []);
     return this.current;
   }
 
@@ -79,7 +85,7 @@ export class BattleManager {
     const won = sim.phase === 'won';
     const prev = this.record(id);
     const firstClear = won && !(prev?.stars > 0);
-    const result: BattleResult = { levelId: id, won, stars: sim.stars, firstClear, rewards: {}, overflow: {}, kills: sim.stats.kills, livesLeft: sim.lives };
+    const result: BattleResult = { levelId: id, won, stars: sim.stars, firstClear, rewards: {}, overflow: {}, kills: sim.stats.kills, livesLeft: sim.lives, heroXp: [], drop: null };
     if (won) {
       const table = firstClear ? sim.level.first : sim.level.repeat;
       for (const [k, v] of Object.entries(table) as Array<[ResourceType, number]>) {
@@ -89,6 +95,13 @@ export class BattleManager {
       }
       this.state.battle_progress.levels[id] = { stars: Math.max(prev?.stars ?? 0, sim.stars), clears: (prev?.clears ?? 0) + 1, best_lives: Math.max(prev?.best_lives ?? 0, sim.lives) };
       if (!this.state.battle_progress.clearedLevels.includes(id)) this.state.battle_progress.clearedLevels.push(id);
+      if (firstClear && this.heroes) { const it = this.heroes.grantDrop(id); if (it) result.drop = ITEM_BY_ID[it.item_id].name; }
+    }
+    // 参战英雄获得经验（失败也有少量经验）
+    if (this.heroes) for (const h of sim.heroes) {
+      const xp = this.heroes.battleXp(won, sim.level.index, h.kills);
+      const levels = this.heroes.addXp(h.id, xp);
+      result.heroXp.push({ heroId: h.id, name: HERO_BY_ID[h.id].name, xp, levels, kills: h.kills });
     }
     this.current = null;
     this.onChange();

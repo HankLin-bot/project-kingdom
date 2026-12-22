@@ -12,7 +12,8 @@ ROOT = sys.argv[1] if len(sys.argv) > 1 else '.'
 S = 1.5
 OUT_E = os.path.join(ROOT, 'public/assets/enemies'); os.makedirs(OUT_E, exist_ok=True)
 OUT_T = os.path.join(ROOT, 'public/assets/towers'); os.makedirs(OUT_T, exist_ok=True)
-manifest = {'scale': S, 'enemies': {}, 'towers': {}, 'markers': {}}
+OUT_H = os.path.join(ROOT, 'public/assets/heroes'); os.makedirs(OUT_H, exist_ok=True)
+manifest = {'scale': S, 'enemies': {}, 'heroes': {}, 'towers': {}, 'markers': {}}
 
 # ======================= 角色 =======================
 
@@ -78,6 +79,21 @@ def weapon(ch, kind, hx, hy, ang, color_metal=hexc('#b8bec8')):
         ch.line(rot(0, 4), rot(0, -2), hexc('#3a2a1a'), 2.4)
         ch.line(rot(-5, -2), rot(5, -2), hexc('#c8a040'), 2.2)
         ch.poly([rot(-2, -2), rot(2, -2), rot(1.5, -24), rot(0, -27), rot(-1.5, -24)]); ch.fill(color_metal)
+    elif kind == 'greatsword':
+        ch.line(rot(0, 6), rot(0, -2), hexc('#3a2a1a'), 3)
+        ch.line(rot(-7, -2), rot(7, -2), hexc('#c8a040'), 2.6)
+        ch.poly([rot(-3, -2), rot(3, -2), rot(2.5, -34), rot(0, -38), rot(-2.5, -34)]); ch.fill(color_metal)
+    elif kind == 'staff':
+        ch.line(rot(0, 10), rot(0, -26), hexc('#6b4220'), 2.6)
+        ch.circle(*rot(0, -29), 4.5); ch.fill(hexc('#b890ff'))
+    elif kind == 'holystaff':
+        ch.line(rot(0, 10), rot(0, -24), hexc('#e8d090'), 2.4)
+        p = rot(0, -29)
+        ch.poly([(p[0], p[1] - 6), (p[0] + 2, p[1] - 2), (p[0] + 6, p[1]), (p[0] + 2, p[1] + 2), (p[0], p[1] + 6), (p[0] - 2, p[1] + 2), (p[0] - 6, p[1]), (p[0] - 2, p[1] - 2)]); ch.fill(hexc('#ffe08a'))
+    elif kind == 'twin':
+        for dx in (0, -9):
+            ch.line(rot(dx, 3), rot(dx, -3), hexc('#2a2a30'), 2)
+            ch.poly([rot(dx - 1.8, -3), rot(dx + 1.8, -3), rot(dx, -17)]); ch.fill(hexc('#cfd4dc'))
     elif kind == 'bow':
         c, k = ch.c, ch.k
         p = [rot(0, -16), rot(7, 0), rot(0, 16)]
@@ -144,8 +160,22 @@ def draw_char(c, spec, frame, back, attack):
         if spec.get('tusks'):
             for side in (-1, 1):
                 ch.poly([(side * 3, hy + 5), (side * 4.5, hy + 1.5), (side * 5.5, hy + 5)]); ch.fill(hexc('#f2ead0'))
+    if spec.get('hair'):
+        hc = hexc(spec['hair'])
+        c.new_sub_path(); c.arc(0, (hy - 1) * k, (hr + 1.2) * k, math.pi * (1.0 if not back else 0.0), 2 * math.pi); c.close_path(); ch.fill(hc)
+        if spec.get('longhair'):
+            ch.rrect(-hr - 1, hy - 2, 5, 16, 2.5); ch.fill(hc); ch.rrect(hr - 4, hy - 2, 5, 16, 2.5); ch.fill(hc)
+        if back:
+            ch.circle(0, hy, hr + 0.5); ch.fill(hc)
     if spec.get('helmet'):
         c.new_sub_path(); c.arc(0, hy * k, (hr + 1) * k, math.pi, 2 * math.pi); c.close_path(); ch.fill(hexc(spec['helmet']))
+    if spec.get('plume'):
+        ch.poly([(-2, hy - hr), (3, hy - hr - 12), (8, hy - hr - 10), (3, hy - hr + 1)]); ch.fill(hexc(spec['plume']))
+    if spec.get('hat'):
+        ch.poly([(-hr - 5, hy - 3), (hr + 5, hy - 3), (4, hy - hr - 20), (-2, hy - hr - 16)]); ch.fill(hexc(spec['hat']))
+        ch.rrect(-hr - 5, hy - 5, (hr + 5) * 2, 4, 2); ch.fill(darker(hexc(spec['hat']), 0.15))
+    if spec.get('mask') and not back:
+        ch.rrect(-hr + 1, hy + 2, hr * 2 - 2, 6, 3); ch.fill(hexc(spec['mask']))
         if spec.get('knight') and not back:
             ch.rrect(-hr, hy - 1, hr * 2, 4, 1); ch.fill(hexc(spec['helmet']))
             ch.rrect(-6, hy, 12, 2, 1); c.set_source_rgb(*hexc('#ffd040')); c.fill()
@@ -164,6 +194,16 @@ def draw_char(c, spec, frame, back, attack):
         weapon(ch, spec['weapon'], wx, wy, wang)
 
 
+HERO_SPECS = {
+    'erin': dict(size=1.05, skin='#f2c9a0', armor='#b8433a', pants='#5a3a28', hair='#c8602a', longhair=True, weapon='greatsword', cape='#7a2020'),
+    'garon': dict(size=1.12, skin='#f2c9a0', armor='#7a8aa8', pants='#3a4258', helmet='#aab4c4', plume='#3e6fb0', weapon='sword', shield='#3e6fb0', knight=True, cape='#2f5c9a'),
+    'lia': dict(size=0.98, skin='#f2d2b0', armor='#4f8a3a', pants='#4a3a28', hair='#e8c050', longhair=True, hood='#3a6a2a', weapon='bow'),
+    'mel': dict(size=0.98, skin='#f2d2b0', armor='#6a4a9a', pants='#3a2a5a', hair='#d8e0f0', longhair=True, hat='#5a3a8a', weapon='staff', cape='#4a2a7a'),
+    'toby': dict(size=0.92, skin='#f2c9a0', armor='#e8d8a8', pants='#8a6a3a', hair='#8a5a2b', weapon='holystaff', cape='#e8b33c', fat=False),
+    'cyrus': dict(size=1.02, skin='#e8c0a0', armor='#2a2a33', pants='#1a1a22', hair='#1a1a22', hood='#2a2a33', mask='#1a1a22', weapon='twin', cape='#3a1a2a'),
+}
+
+
 def enemy_sheet(eid, spec):
     fw = int((64 * spec['size'] + 34) * S)
     fh = int(80 * spec['size'] * S + 12 * S)
@@ -177,8 +217,9 @@ def enemy_sheet(eid, spec):
         c.save(); c.translate(i * fw + fw / 2, fh - 6 * S)
         draw_char(c, spec, f, back, atk)
         c.restore()
-    surf.write_to_png(os.path.join(OUT_E, f'{eid}.png'))
-    manifest['enemies'][eid] = {'frameWidth': fw, 'frameHeight': fh, 'ox': 0.5, 'oy': round((fh - 6 * S) / fh, 4), 'frames': len(frames)}
+    out_dir, group = (OUT_H, 'heroes') if eid in HERO_SPECS else (OUT_E, 'enemies')
+    surf.write_to_png(os.path.join(out_dir, f'{eid}.png'))
+    manifest[group][eid] = {'frameWidth': fw, 'frameHeight': fh, 'ox': 0.5, 'oy': round((fh - 6 * S) / fh, 4), 'frames': len(frames)}
 
 
 # ======================= 防御塔 =======================
@@ -325,6 +366,7 @@ def markers():
 
 if __name__ == '__main__':
     for eid, spec in SPECS.items(): enemy_sheet(eid, spec)
+    for hid, spec in HERO_SPECS.items(): enemy_sheet(hid, spec)
     for t in (1, 2, 3):
         ballista(t); cannon(t); mage(t); barricade(t)
     markers()

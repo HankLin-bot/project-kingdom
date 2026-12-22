@@ -2,14 +2,15 @@ import Phaser from 'phaser';
 import { GameManager } from '@/game/managers/GameManager';
 import { cellToWorld, worldToCellFloat } from '@/game/utils/IsoMath';
 import { attachCameraControls } from '@/game/utils/CameraControls';
-import type { BattleSim, Enemy, Projectile, Tower, BattleEvent } from '@/game/battle/BattleSim';
+import type { BattleSim, Enemy, Projectile, Tower, BattleEvent, HeroUnit } from '@/game/battle/BattleSim';
 import { TOWER_BY_ID } from '@/game/battle/data';
 import art from '@/data/art/manifest.json';
 import battleArt from '@/data/art/battle_manifest.json';
 
 type ArtInfo = { w: number; h: number; ox: number; oy: number };
 const ART = art as unknown as { scale: number; tiles: Record<string, ArtInfo>; decor: Record<string, ArtInfo>; buildings: Record<string, ArtInfo> };
-const BART = battleArt as unknown as { scale: number; enemies: Record<string, { frameWidth: number; frameHeight: number; ox: number; oy: number }>; towers: Record<string, ArtInfo>; markers: Record<string, ArtInfo> };
+type SheetInfo = { frameWidth: number; frameHeight: number; ox: number; oy: number };
+const BART = battleArt as unknown as { scale: number; enemies: Record<string, SheetInfo>; heroes: Record<string, SheetInfo>; towers: Record<string, ArtInfo>; markers: Record<string, ArtInfo> };
 const S = ART.scale;
 const UI_DEPTH = 1_000_000;
 
@@ -38,6 +39,8 @@ export class BattleScene extends Phaser.Scene {
   private projPool: Phaser.GameObjects.Image[] = [];
   private textPool: Phaser.GameObjects.Text[] = [];
   private towerViews = new Map<string, Phaser.GameObjects.Image>();
+  private heroViews: Array<{ sprite: Phaser.GameObjects.Sprite; label: Phaser.GameObjects.Text; ring: Phaser.GameObjects.Ellipse; timer: Phaser.GameObjects.Text; atkUntil: number }> = [];
+  selectedHero: number | null = null;
   private spotMarkers = new Map<string, Phaser.GameObjects.Image>();
   private bars!: Phaser.GameObjects.Graphics;
   private overlay!: Phaser.GameObjects.Graphics;
@@ -103,6 +106,15 @@ export class BattleScene extends Phaser.Scene {
     }
 
     this.bars = this.add.graphics().setDepth(UI_DEPTH);
+    this.heroViews = this.sim.heroes.map((h) => {
+      const info = BART.heroes[h.id];
+      const sprite = this.add.sprite(0, 0, `hero_${h.id}`, 0).setOrigin(info.ox, info.oy).setScale(1.15 / BART.scale);
+      const label = this.add.text(0, 0, h.def.name, { fontFamily: 'sans-serif', fontSize: '13px', fontStyle: 'bold', color: '#fff4d0', stroke: '#1a3a6a', strokeThickness: 4, resolution: 2 }).setOrigin(0.5, 1).setDepth(UI_DEPTH - 1);
+      const ring = this.add.ellipse(0, 0, 70, 34).setStrokeStyle(4, 0x8ec5ff, 0.95).setDepth(-420).setVisible(false);
+      const timer = this.add.text(0, 0, '', { fontFamily: 'sans-serif', fontSize: '16px', fontStyle: 'bold', color: '#ffffff', stroke: '#000', strokeThickness: 4, resolution: 2 }).setOrigin(0.5).setDepth(UI_DEPTH).setVisible(false);
+      return { sprite, label, ring, timer, atkUntil: 0 };
+    });
+    this.selectedHero = null;
     this.overlay = this.add.graphics().setDepth(-440);
 
     // ---- 相机：竖屏下让地图宽度刚好占满屏幕 ----
@@ -140,15 +152,16 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private createAnimations() {
-    for (const [id, info] of Object.entries(BART.enemies)) {
-      void info;
+    const all: Array<[string, string]> = [...Object.keys(BART.enemies).map((id) => [id, `enemy_${id}`] as [string, string]), ...Object.keys(BART.heroes).map((id) => [id, `hero_${id}`] as [string, string])];
+    for (const [id, tex] of all) {
       const mk = (key: string, frames: number[], rate: number, repeat = -1) => {
-        if (!this.anims.exists(key)) this.anims.create({ key, frames: this.anims.generateFrameNumbers(`enemy_${id}`, { frames }), frameRate: rate, repeat });
+        if (!this.anims.exists(key)) this.anims.create({ key, frames: this.anims.generateFrameNumbers(tex, { frames }), frameRate: rate, repeat });
       };
       mk(`${id}_walk_f`, [0, 1, 2, 3], 8);
       mk(`${id}_walk_b`, [5, 6, 7, 8], 8);
       mk(`${id}_atk_f`, [0, 4, 4, 0], 6);
       mk(`${id}_atk_b`, [5, 9, 9, 5], 6);
+      mk(`${id}_idle_f`, [0], 1);
     }
   }
 
@@ -184,6 +197,30 @@ export class BattleScene extends Phaser.Scene {
     for (const spot of [...this.towerViews.keys()]) if (!this.sim.towers.has(spot)) { this.removeTowerView(spot); this.towerLevels.delete(spot); }
   }
 
+  private syncHeroes() {
+    this.sim.heroes.forEach((h, i) => {
+      const v = this.heroViews[i];
+      if (!v) return;
+      const p = this.W(h.x, h.y);
+      const dead = h.state === 'dead';
+      v.sprite.setVisible(!dead).setPosition(p.x, p.y).setDepth(p.y + 0.5);
+      v.label.setVisible(!dead).setPosition(p.x, p.y - v.sprite.displayHeight * v.sprite.originY - 4);
+      v.ring.setVisible(this.selectedHero === i && !dead).setPosition(p.x, p.y);
+      if (dead) {
+        const home = this.W(h.tx, h.ty);
+        v.timer.setVisible(true).setPosition(home.x, home.y - 30).setText(`${h.def.name} ${Math.ceil(h.respawnAt - this.sim.t)}s`);
+        return;
+      }
+      v.timer.setVisible(false);
+      const sx = h.aimX - h.aimY, sy = h.aimX + h.aimY;
+      const back = sy < -0.05 && h.state === 'moving';
+      const key = h.state === 'moving' ? `${h.id}_walk_${back ? 'b' : 'f'}` : this.time.now < v.atkUntil ? `${h.id}_atk_f` : `${h.id}_idle_f`;
+      if (v.sprite.anims.currentAnim?.key !== key) v.sprite.play(key);
+      v.sprite.anims.timeScale = this.speed;
+      if (Math.abs(sx) > 0.01) v.sprite.setFlipX(sx < 0);
+    });
+  }
+
   private removeTowerView(spot: string) {
     this.towerViews.get(spot)?.destroy();
     this.towerViews.delete(spot);
@@ -197,6 +234,7 @@ export class BattleScene extends Phaser.Scene {
     if (!this.paused && !this.sim.over) this.sim.update(delta / 1000, this.speed);
     for (const ev of this.sim.drain()) this.onEvent(ev);
     this.syncTowers();
+    this.syncHeroes();
     this.syncEnemies();
     this.syncProjectiles();
     this.drawBars();
@@ -240,6 +278,16 @@ export class BattleScene extends Phaser.Scene {
         break;
       }
       case 'explode': this.boom(ev.x, ev.y, ev.radius); break;
+      case 'hero_attack': { const v = this.heroViews[ev.hero.idx]; if (v) v.atkUntil = this.time.now + 350 / this.speed; break; }
+      case 'hero_hit': {
+        const v = this.heroViews[ev.hero.idx];
+        if (v && !v.sprite.isTinted) { v.sprite.setTintFill(0xffb0a0); this.time.delayedCall(60, () => v.sprite.clearTint()); }
+        break;
+      }
+      case 'hero_dead': this.puff(ev.hero.x, ev.hero.y, 0x8ec5ff); this.floatText(ev.hero.x, ev.hero.y, `${ev.hero.def.name}倒下了`, '#8ec5ff'); break;
+      case 'hero_respawn': this.puff(ev.hero.x, ev.hero.y, 0xffe08a); break;
+      case 'skill': this.skillFx(ev.hero, ev.x, ev.y, ev.radius, ev.skill.name); break;
+      case 'meteor': this.meteorFx(ev.x, ev.y, ev.at - this.sim.t); break;
       case 'summon': this.puff(ev.enemy.x, ev.enemy.y, 0x9a5a3a); break;
       default: break;
     }
@@ -312,29 +360,48 @@ export class BattleScene extends Phaser.Scene {
       const w = this.W(p.x, p.y);
       const rest = Math.hypot(p.tx - p.x, p.ty - p.y);
       const k = v.startDist > 0 ? 1 - rest / v.startDist : 1;
-      const arc = p.kind === 'cannon' ? Math.sin(Math.PI * k) * 70 : p.kind === 'mage' ? 0 : Math.sin(Math.PI * k) * 18;
+      const arc = p.kind === 'cannon' ? Math.sin(Math.PI * k) * 70 : p.kind === 'mage' || p.kind === 'hero_magic' ? 0 : Math.sin(Math.PI * k) * 18;
       const height = 46 * (1 - k) + 18;
       v.img.setPosition(w.x, w.y - height - arc).setDepth(UI_DEPTH - 5);
-      if (p.kind === 'arrow' || p.kind === 'ballista') {
+      if (p.kind === 'arrow' || p.kind === 'ballista' || p.kind === 'hero_arrow') {
         const t = this.W(p.tx, p.ty);
         v.img.setRotation(Math.atan2(t.y - 18 - (w.y - height - arc), t.x - w.x));
-      } else if (p.kind === 'mage') v.img.setScale(0.9 + Math.sin(this.time.now / 60) * 0.15);
+      } else if (p.kind === 'mage' || p.kind === 'hero_magic') v.img.setScale(0.9 + Math.sin(this.time.now / 60) * 0.15);
     }
     for (const [id, v] of this.projViews) if (!alive.has(id)) { v.img.setVisible(false).setActive(false); this.projPool.push(v.img); this.projViews.delete(id); }
   }
 
   private acquireProj(p: Projectile): ProjView {
-    const key = p.kind === 'arrow' ? 'pj_arrow' : p.kind === 'ballista' ? 'pj_bolt' : p.kind === 'cannon' ? 'pj_ball' : 'pj_magic';
+    const key = p.kind === 'arrow' || p.kind === 'hero_arrow' ? 'pj_arrow' : p.kind === 'ballista' ? 'pj_bolt' : p.kind === 'cannon' ? 'pj_ball' : 'pj_magic';
     let img = this.projPool.pop();
     if (!img) img = this.add.image(0, 0, key);
     img.setTexture(key).setVisible(true).setActive(true).setRotation(0).setScale(1);
-    if (p.kind === 'mage') img.setBlendMode(Phaser.BlendModes.ADD); else img.setBlendMode(Phaser.BlendModes.NORMAL);
+    if (p.kind === 'mage' || p.kind === 'hero_magic') img.setBlendMode(Phaser.BlendModes.ADD); else img.setBlendMode(Phaser.BlendModes.NORMAL);
     const v = { img, startDist: Math.hypot(p.tx - p.x, p.ty - p.y) };
     this.projViews.set(p.id, v);
     return v;
   }
 
   /* ---------- 特效 ---------- */
+
+  private skillFx(h: HeroUnit, x: number, y: number, radius: number, name: string) {
+    const color = Phaser.Display.Color.HexStringToColor(h.def.color).color;
+    const p = this.W(x, y);
+    const ring = this.add.ellipse(p.x, p.y, 30, 15).setStrokeStyle(6, color, 1).setFillStyle(color, 0.25).setDepth(-430);
+    const r = Math.max(1, radius);
+    this.tweens.add({ targets: ring, scaleX: r * 4.5, scaleY: r * 4.5, alpha: 0, duration: 500, onComplete: () => ring.destroy() });
+    const hp = this.W(h.x, h.y);
+    this.floatText(h.x, h.y, name, '#' + color.toString(16).padStart(6, '0'));
+    void hp;
+  }
+
+  private meteorFx(x: number, y: number, delay: number) {
+    const p = this.W(x, y);
+    const m = this.add.circle(p.x + 160, p.y - 420, 18, 0xff7030).setDepth(UI_DEPTH - 3);
+    const glow = this.add.circle(p.x + 160, p.y - 420, 32, 0xffc060, 0.4).setDepth(UI_DEPTH - 4);
+    const mark = this.add.ellipse(p.x, p.y, 90, 45).setStrokeStyle(3, 0xff7030, 0.9).setDepth(-430);
+    this.tweens.add({ targets: [m, glow], x: p.x, y: p.y, duration: Math.max(200, delay * 1000 / this.speed), ease: 'Quad.In', onComplete: () => { m.destroy(); glow.destroy(); mark.destroy(); } });
+  }
 
   private boom(x: number, y: number, radius: number) {
     const p = this.W(x, y);
@@ -373,6 +440,14 @@ export class BattleScene extends Phaser.Scene {
       g.fillStyle(0x1a0f06, 0.85).fillRect(v.sprite.x - w / 2 - 1, top - 1, w + 2, 6);
       g.fillStyle(r > 0.5 ? 0x8fd16a : r > 0.25 ? 0xe8b33c : 0xe0503a).fillRect(v.sprite.x - w / 2, top, w * r, 4);
     }
+    this.sim.heroes.forEach((h, i) => {
+      const v = this.heroViews[i];
+      if (!v || h.state === 'dead') return;
+      const top = v.label.y + 2;
+      const r = Math.max(0, h.hp / h.maxHp);
+      g.fillStyle(0x0a1a2a, 0.9).fillRect(v.sprite.x - 25, top - 1, 50, 7);
+      g.fillStyle(r > 0.3 ? 0x4aa8ff : 0xe0503a).fillRect(v.sprite.x - 24, top, 48 * r, 5);
+    });
     for (const t of this.sim.towers.values()) {
       if (t.hp >= t.maxHp || t.def.tower_id === 'barricade') continue;
       const img = this.towerViews.get(t.spot);
@@ -429,10 +504,18 @@ export class BattleScene extends Phaser.Scene {
     if (!spot) {
       for (const [id, img] of this.towerViews) if (img.getBounds().contains(wx, wy)) { spot = this.sim.spot(id); break; }
     }
-    this.events.emit('battle.tap', spot?.id ?? null);
+    // 点到英雄
+    let hero: number | null = null;
+    this.heroViews.forEach((v, i) => { if (v.sprite.visible && v.sprite.getBounds().contains(wx, wy)) hero = i; });
+    this.events.emit('battle.tap', spot?.id ?? null, { x: f.col, y: f.row, hero });
   }
 
   select(spot: string | null) { this.selectedSpot = spot; }
+  selectHero(i: number | null) { this.selectedHero = i; }
+  /** 测试辅助：英雄的屏幕坐标 */
+  heroToScreen(i: number) { const h = this.sim.heroes[i]; return this.worldToScreen(this.W(h.x, h.y)); }
+  cellToScreenF(x: number, y: number) { return this.worldToScreen(this.W(x, y)); }
+  private worldToScreen(p: { x: number; y: number }) { const cam = this.cameras.main; const vx = cam.scrollX + cam.width / 2 - cam.width / (2 * cam.zoom); const vy = cam.scrollY + cam.height / 2 - cam.height / (2 * cam.zoom); return { x: (p.x - vx) * cam.zoom, y: (p.y - vy) * cam.zoom }; }
   highlight(kind: 'tower' | 'path' | null) { this.highlightKind = kind; }
 
   /** 测试辅助：塔位中心的屏幕坐标 */

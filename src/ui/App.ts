@@ -6,6 +6,7 @@ import { openSettings, openProfile, openComingSoon, openEvents } from './panels/
 import { CityPanels } from './panels/CityPanels';
 import { openResidents, openResourceDetail, showOfflineSummary } from './panels/EconomyPanels';
 import { BattleUI, openLevelInfo } from './panels/BattlePanels';
+import { HeroUI } from './panels/HeroPanels';
 import type { BattleScene } from '@/game/scenes/BattleScene';
 import type { MainCityScene } from '@/game/scenes/MainCityScene';
 import { getBuildingDef } from '@/game/config/buildingData';
@@ -21,6 +22,8 @@ export class App {
   private hud: HUD | null = null;
   private city: CityPanels | null = null;
   private battleUI: BattleUI | null = null;
+  private heroUI: HeroUI | null = null;
+  private heroReturn: 'MainCity' | 'WorldMap' = 'MainCity';
   private game: Phaser.Game;
 
   constructor(private gm: GameManager, game: Phaser.Game) {
@@ -144,10 +147,27 @@ export class App {
         this.hud?.setInWorld(toWorld);
         return void this.router.go(toWorld ? 'WorldMap' : 'MainCity');
       }
-      case 'hero': return openComingSoon(this.ui, '英雄', 'nav_hero', 'Phase 5', ['6 名原创英雄：战士、骑士、射手、法师、辅助', '招募、升级、升星、装备与技能', '编队出战，影响塔防与野外战斗']);
+      case 'hero': return void this.openHeroes();
       case 'tech': return openComingSoon(this.ui, '科技', 'nav_tech', 'Phase 6', ['经济、军事、防御、发展四大科技树', '20 项科技，有前置条件和研究时间']);
       case 'quest': return openComingSoon(this.ui, '任务', 'nav_quest', 'Phase 7', ['30 个主线任务、20 个成就、每日任务', '由建造、战斗等游戏事件自动推进']);
     }
+  }
+
+  /* ---------------- 英雄 ---------------- */
+
+  async openHeroes() {
+    this.heroReturn = this.router.current === 'WorldMap' ? 'WorldMap' : 'MainCity';
+    this.ui.dialogs.closeAll();
+    this.heroUI?.destroy();
+    this.heroUI = new HeroUI(this.ui, this.gm, () => this.closeHeroes(), this.game);
+    this.ui.setScreen(this.heroUI.el);
+    await this.router.go('Hero', { heroId: this.gm.heroes.formation[0] ?? 'erin' });
+  }
+
+  private closeHeroes() {
+    this.heroUI?.destroy(); this.heroUI = null;
+    if (this.hud) { this.hud.setInWorld(this.heroReturn === 'WorldMap'); this.ui.setScreen(this.hud.el); }
+    void this.router.go(this.heroReturn);
   }
 
   /* ---------------- 战斗 ---------------- */
@@ -182,6 +202,7 @@ export class App {
   async back() {
     if (this.ui.handleBack()) return;
     if (this.router.current === 'Battle' && this.battleUI?.handleBack()) return;
+    if (this.heroUI) { this.closeHeroes(); return; }
     if (this.router.current === 'MainCity' && this.city?.handleBack()) return;
     if (this.router.current === 'WorldMap') { this.hud?.setInWorld(false); return void this.router.go('MainCity'); }
     if (this.gm.platform.platform !== 'android') return;
