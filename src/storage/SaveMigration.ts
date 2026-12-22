@@ -31,6 +31,11 @@ export const MIGRATIONS: Record<number, Migration> = {
     resident_seq: 4,
     resource_log: [],
   }),
+  /** v3 → v4（Phase 4）：关卡星级记录 */
+  3: (s) => {
+    const cleared: string[] = s.battle_progress?.clearedLevels ?? [];
+    return { ...s, battle_progress: { clearedLevels: cleared, levels: Object.fromEntries(cleared.map((id) => [id, { stars: 1, clears: 1, best_lives: 0 }])) } };
+  },
 };
 
 export class SaveVersionError extends Error {}

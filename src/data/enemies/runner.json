@@ -1,0 +1,14 @@
+{
+ "enemy_id": "runner",
+ "name": "哥布林斥候",
+ "ENEMY_TYPE": "fast",
+ "HP": 50,
+ "ATK": 5,
+ "DEF": 0,
+ "MOVE_SPEED": 1.9,
+ "ATTACK_RANGE": 0.6,
+ "ATTACK_SPEED": 1.2,
+ "REWARD": 7,
+ "lives": 1,
+ "desc": "移动很快，血量低"
+}

@@ -1,0 +1,21 @@
+{
+ "tower_id": "wall",
+ "name": "城墙",
+ "placement": "path",
+ "damage_type": "none",
+ "desc": "放在道路上挡住敌人，敌人必须先把它打破",
+ "levels": [
+  {
+   "cost": 60,
+   "hp": 300
+  },
+  {
+   "cost": 60,
+   "hp": 520
+  },
+  {
+   "cost": 90,
+   "hp": 820
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "enemy_id": "elite",
+ "name": "黑铁骑士",
+ "ENEMY_TYPE": "elite",
+ "HP": 260,
+ "ATK": 24,
+ "DEF": 30,
+ "MOVE_SPEED": 0.9,
+ "ATTACK_RANGE": 0.7,
+ "ATTACK_SPEED": 1.0,
+ "REWARD": 28,
+ "lives": 2,
+ "shield": 0.5,
+ "desc": "重盾：物理伤害减半，魔法伤害不受影响"
+}

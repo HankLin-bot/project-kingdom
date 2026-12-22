@@ -4,7 +4,7 @@
  */
 import mainCity from '@/data/maps/main_city.json';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 export type ResourceType = 'wood' | 'food' | 'stone' | 'iron' | 'gold' | 'gem';
 
@@ -81,7 +81,8 @@ export interface GameState {
   military: Record<string, number>;
   quests: Record<string, { progress: number; done: boolean }>;
   world_map: { unlockedRegions: string[] };
-  battle_progress: { clearedLevels: string[] };
+  /** v4：每关星级与通关次数 */
+  battle_progress: { clearedLevels: string[]; levels: Record<string, { stars: number; clears: number; best_lives: number }> };
 }
 
 export function createNewGameState(now = Date.now()): GameState {
@@ -102,6 +103,6 @@ export function createNewGameState(now = Date.now()): GameState {
     military: {},
     quests: {},
     world_map: { unlockedRegions: ['home'] },
-    battle_progress: { clearedLevels: [] },
+    battle_progress: { clearedLevels: [], levels: {} },
   };
 }

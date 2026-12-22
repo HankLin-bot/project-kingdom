@@ -1,0 +1,14 @@
+{
+ "enemy_id": "archer",
+ "name": "兽人弓手",
+ "ENEMY_TYPE": "ranged",
+ "HP": 70,
+ "ATK": 7,
+ "DEF": 5,
+ "MOVE_SPEED": 0.9,
+ "ATTACK_RANGE": 2.6,
+ "ATTACK_SPEED": 0.5,
+ "REWARD": 10,
+ "lives": 1,
+ "desc": "会停下来射击射程内的防御塔"
+}

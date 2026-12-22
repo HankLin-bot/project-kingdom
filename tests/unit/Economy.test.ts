@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createNewGameState, type GameState } from '@/game/config/GameState';
+import { createNewGameState, SAVE_VERSION, type GameState } from '@/game/config/GameState';
 import { EventBus, type GameEvents } from '@/game/utils/EventBus';
 import { ResourceManager, InsufficientResourcesError } from '@/game/managers/ResourceManager';
 import { BuildingManager, BuildError } from '@/game/managers/BuildingManager';
@@ -265,7 +265,7 @@ describe('存档 v2 → v3', () => {
         { instanceId: 'x1', buildingId: 'farm', col: 6, row: 9, level: 1, busyUntil: null, flipped: false },
       ] };
     const s = migrateSave(v2);
-    expect(s.save_version).toBe(3);
+    expect(s.save_version).toBe(SAVE_VERSION);
     expect(s.residents).toHaveLength(4);
     expect(s.residents.filter((r) => r.workplace === 'x1')).toHaveLength(2);
     expect(s.residents.filter((r) => r.workplace === null && r.status === 'idle')).toHaveLength(2);

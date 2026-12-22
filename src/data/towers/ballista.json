@@ -1,0 +1,33 @@
+{
+ "tower_id": "ballista",
+ "name": "弩塔",
+ "placement": "tower",
+ "damage_type": "physical",
+ "desc": "高伤害、射程远、射速慢，专克重甲",
+ "levels": [
+  {
+   "cost": 110,
+   "damage": 67,
+   "interval": 2.0,
+   "range": 4.2,
+   "hp": 340,
+   "pierce_def": 0.5
+  },
+  {
+   "cost": 90,
+   "damage": 105,
+   "interval": 1.9,
+   "range": 4.5,
+   "hp": 450,
+   "pierce_def": 0.5
+  },
+  {
+   "cost": 130,
+   "damage": 161,
+   "interval": 1.8,
+   "range": 4.8,
+   "hp": 590,
+   "pierce_def": 0.5
+  }
+ ]
+}

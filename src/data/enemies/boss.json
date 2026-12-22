@@ -1,0 +1,19 @@
+{
+ "enemy_id": "boss",
+ "name": "兽人军阀",
+ "ENEMY_TYPE": "boss",
+ "HP": 2600,
+ "ATK": 60,
+ "DEF": 35,
+ "MOVE_SPEED": 0.5,
+ "ATTACK_RANGE": 0.8,
+ "ATTACK_SPEED": 0.8,
+ "REWARD": 200,
+ "lives": 10,
+ "summon": {
+  "enemy": "footman",
+  "count": 2,
+  "every": 10
+ },
+ "desc": "首领：每 10 秒召唤两名步兵，抵达城门扣 10 点耐久"
+}

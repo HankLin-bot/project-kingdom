@@ -1,0 +1,167 @@
+{
+ "id": "L10",
+ "name": "军阀决战",
+ "map": "canyon",
+ "hp_mult": 1.75,
+ "start_gold": 800,
+ "lives": 20,
+ "town_level": 4,
+ "waves": [
+  {
+   "groups": [
+    {
+     "enemy": "footman",
+     "count": 18,
+     "interval": 0.7,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "footman",
+     "count": 12,
+     "interval": 0.8,
+     "delay": 0,
+     "path": 1
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "elite",
+     "count": 6,
+     "interval": 1.6,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "archer",
+     "count": 10,
+     "interval": 0.9,
+     "delay": 0,
+     "path": 1
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "brute",
+     "count": 8,
+     "interval": 1.8,
+     "delay": 0,
+     "path": 1
+    },
+    {
+     "enemy": "runner",
+     "count": 16,
+     "interval": 0.5,
+     "delay": 0,
+     "path": 0
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "elite",
+     "count": 8,
+     "interval": 1.4,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "brute",
+     "count": 6,
+     "interval": 1.8,
+     "delay": 0,
+     "path": 1
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "runner",
+     "count": 24,
+     "interval": 0.35,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "archer",
+     "count": 12,
+     "interval": 0.8,
+     "delay": 0,
+     "path": 1
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "brute",
+     "count": 10,
+     "interval": 1.4,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "elite",
+     "count": 8,
+     "interval": 1.4,
+     "delay": 0,
+     "path": 1
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "boss",
+     "count": 1,
+     "interval": 1,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "elite",
+     "count": 6,
+     "interval": 2.0,
+     "delay": 4,
+     "path": 1
+    },
+    {
+     "enemy": "brute",
+     "count": 4,
+     "interval": 3.0,
+     "delay": 8,
+     "path": 0
+    },
+    {
+     "enemy": "footman",
+     "count": 16,
+     "interval": 0.8,
+     "delay": 10,
+     "path": 1
+    }
+   ]
+  }
+ ],
+ "boss_hp_mult": 1.0,
+ "first": {
+  "gold": 1200,
+  "wood": 1000,
+  "stone": 800,
+  "iron": 300,
+  "gem": 50
+ },
+ "repeat": {
+  "gold": 360,
+  "wood": 300,
+  "stone": 240,
+  "iron": 90
+ },
+ "index": 10,
+ "prev": "L9"
+}

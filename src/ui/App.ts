@@ -5,6 +5,8 @@ import { HUD, type NavKey } from './panels/HUD';
 import { openSettings, openProfile, openComingSoon, openEvents } from './panels/Panels';
 import { CityPanels } from './panels/CityPanels';
 import { openResidents, openResourceDetail, showOfflineSummary } from './panels/EconomyPanels';
+import { BattleUI, openLevelInfo } from './panels/BattlePanels';
+import type { BattleScene } from '@/game/scenes/BattleScene';
 import type { MainCityScene } from '@/game/scenes/MainCityScene';
 import { getBuildingDef } from '@/game/config/buildingData';
 import { GameManager } from '@/game/managers/GameManager';
@@ -18,6 +20,7 @@ export class App {
   readonly router: SceneRouter;
   private hud: HUD | null = null;
   private city: CityPanels | null = null;
+  private battleUI: BattleUI | null = null;
   private game: Phaser.Game;
 
   constructor(private gm: GameManager, game: Phaser.Game) {
@@ -26,6 +29,7 @@ export class App {
     window.addEventListener('pk:back', () => void this.back());
     window.addEventListener('keydown', (e) => { if (e.key === 'Escape') void this.back(); });
     window.addEventListener('pk:update-available', () => this.offerUpdate());
+    game.events.on('world.level', (id: string) => { if (this.hud && !this.ui.dialogs.size) openLevelInfo(this.ui, this.gm, id, () => void this.startBattle(id)); });
     gm.bus.on('save.failed', ({ error }) => this.ui.toast(`存档失败：${error}`, 'error'));
     gm.bus.on('offline.summary', (r) => { if (this.hud) showOfflineSummary(this.ui, this.gm, r); });
     gm.bus.on('building.built', ({ buildingId }) => { if (this.hud) this.ui.toast(`${getBuildingDef(buildingId).building_name}建造完成`, 'ok'); });
@@ -146,9 +150,38 @@ export class App {
     }
   }
 
-  /** 返回键 / Esc：关弹窗 → 世界地图回主城 → 主城询问退出 */
+  /* ---------------- 战斗 ---------------- */
+
+  async startBattle(levelId: string) {
+    try { this.gm.battle.start(levelId); } catch (e) { this.ui.toast((e as Error).message, 'error'); return; }
+    this.ui.dialogs.closeAll();
+    this.battleUI?.destroy(); this.battleUI = null;
+    this.ui.setScreen(null);
+    const game = this.game;
+    game.events.once('battle.ready', () => {
+      const scene = game.scene.getScene('Battle') as BattleScene;
+      this.battleUI = new BattleUI(this.ui, this.gm, scene, {
+        onExit: () => this.leaveBattle(),
+        onRetry: () => void this.startBattle(levelId),
+        onNext: (id) => { const st = this.gm.battle.status(id); if (st.unlocked) void this.startBattle(id); else { this.ui.toast(st.reason ?? '未解锁', 'error'); this.leaveBattle(); } },
+      });
+      this.ui.setScreen(this.battleUI.el);
+    });
+    if (this.router.current === 'Battle') this.router.current = null;
+    await this.router.go('Battle');
+  }
+
+  private leaveBattle() {
+    this.battleUI = null;
+    this.gm.battle.current = null;
+    if (this.hud) { this.hud.setInWorld(true); this.ui.setScreen(this.hud.el); }
+    void this.router.go('WorldMap');
+  }
+
+  /** 返回键 / Esc：关弹窗 → 战斗暂停 → 世界地图回主城 → 主城询问退出 */
   async back() {
     if (this.ui.handleBack()) return;
+    if (this.router.current === 'Battle' && this.battleUI?.handleBack()) return;
     if (this.router.current === 'MainCity' && this.city?.handleBack()) return;
     if (this.router.current === 'WorldMap') { this.hud?.setInWorld(false); return void this.router.go('MainCity'); }
     if (this.gm.platform.platform !== 'android') return;

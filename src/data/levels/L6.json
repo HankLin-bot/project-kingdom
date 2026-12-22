@@ -1,0 +1,134 @@
+{
+ "id": "L6",
+ "name": "沼泽长夜",
+ "map": "forest",
+ "hp_mult": 1.45,
+ "start_gold": 540,
+ "lives": 20,
+ "town_level": 2,
+ "waves": [
+  {
+   "groups": [
+    {
+     "enemy": "runner",
+     "count": 10,
+     "interval": 0.75,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "runner",
+     "count": 6,
+     "interval": 0.75,
+     "delay": 3,
+     "path": 1
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "brute",
+     "count": 4,
+     "interval": 2.5,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "archer",
+     "count": 6,
+     "interval": 1.2,
+     "delay": 0,
+     "path": 1
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "elite",
+     "count": 4,
+     "interval": 2.0,
+     "delay": 0,
+     "path": 1
+    },
+    {
+     "enemy": "footman",
+     "count": 12,
+     "interval": 0.8,
+     "delay": 0,
+     "path": 0
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "archer",
+     "count": 10,
+     "interval": 1.0,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "brute",
+     "count": 3,
+     "interval": 3.0,
+     "delay": 2,
+     "path": 1
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "elite",
+     "count": 5,
+     "interval": 2.0,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "runner",
+     "count": 14,
+     "interval": 0.5,
+     "delay": 3,
+     "path": 1
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "brute",
+     "count": 6,
+     "interval": 2.0,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "footman",
+     "count": 16,
+     "interval": 0.7,
+     "delay": 0,
+     "path": 1
+    }
+   ]
+  }
+ ],
+ "first": {
+  "gold": 550,
+  "wood": 500,
+  "stone": 350,
+  "iron": 120,
+  "gem": 15
+ },
+ "repeat": {
+  "gold": 165,
+  "wood": 150,
+  "stone": 105,
+  "iron": 35
+ },
+ "index": 6,
+ "prev": "L5"
+}

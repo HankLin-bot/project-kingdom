@@ -1,0 +1,159 @@
+{
+ "id": "L9",
+ "name": "赤岩要塞",
+ "map": "canyon",
+ "hp_mult": 1.65,
+ "start_gold": 720,
+ "lives": 20,
+ "town_level": 4,
+ "waves": [
+  {
+   "groups": [
+    {
+     "enemy": "footman",
+     "count": 16,
+     "interval": 0.8,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "archer",
+     "count": 8,
+     "interval": 1.0,
+     "delay": 0,
+     "path": 1
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "elite",
+     "count": 4,
+     "interval": 2.0,
+     "delay": 0,
+     "path": 1
+    },
+    {
+     "enemy": "brute",
+     "count": 4,
+     "interval": 2.4,
+     "delay": 2,
+     "path": 0
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "runner",
+     "count": 22,
+     "interval": 0.4,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "runner",
+     "count": 12,
+     "interval": 0.4,
+     "delay": 2,
+     "path": 1
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "brute",
+     "count": 8,
+     "interval": 1.8,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "archer",
+     "count": 10,
+     "interval": 0.9,
+     "delay": 0,
+     "path": 1
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "elite",
+     "count": 8,
+     "interval": 1.5,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "footman",
+     "count": 16,
+     "interval": 0.7,
+     "delay": 0,
+     "path": 1
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "brute",
+     "count": 6,
+     "interval": 1.6,
+     "delay": 0,
+     "path": 1
+    },
+    {
+     "enemy": "elite",
+     "count": 6,
+     "interval": 1.6,
+     "delay": 0,
+     "path": 0
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "runner",
+     "count": 20,
+     "interval": 0.4,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "brute",
+     "count": 6,
+     "interval": 1.6,
+     "delay": 2,
+     "path": 1
+    },
+    {
+     "enemy": "elite",
+     "count": 6,
+     "interval": 1.6,
+     "delay": 4,
+     "path": 0
+    }
+   ]
+  }
+ ],
+ "first": {
+  "gold": 850,
+  "wood": 750,
+  "stone": 600,
+  "iron": 220,
+  "gem": 25
+ },
+ "repeat": {
+  "gold": 255,
+  "wood": 225,
+  "stone": 180,
+  "iron": 65
+ },
+ "index": 9,
+ "prev": "L8"
+}

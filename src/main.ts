@@ -6,6 +6,7 @@ import { LoadingScene } from '@/game/scenes/LoadingScene';
 import { TitleScene } from '@/game/scenes/TitleScene';
 import { MainCityScene } from '@/game/scenes/MainCityScene';
 import { WorldMapScene } from '@/game/scenes/WorldMapScene';
+import { BattleScene } from '@/game/scenes/BattleScene';
 import { App } from '@/ui/App';
 
 async function start() {
@@ -20,7 +21,7 @@ async function start() {
     render: { antialias: true, roundPixels: false },
     input: { activePointers: 2 },
     fps: { target: 60, min: 30 },
-    scene: [BootScene, LoadingScene, TitleScene, MainCityScene, WorldMapScene],
+    scene: [BootScene, LoadingScene, TitleScene, MainCityScene, WorldMapScene, BattleScene],
   });
 
   const app = new App(gm, game);

@@ -215,3 +215,46 @@
 .pk-offline .big img { width: 32px; height: 32px; }
 .pk-side-btn .pk-badge.green { background: var(--green-2); }
 .pk-queue { font-size: 11px; font-weight: 900; color: #fff4d0; text-align: center; margin-top: -6px; text-shadow: 0 1px 0 #000; }
+
+/* ---------- 战斗（Phase 4） ---------- */
+.pk-bt-top { position: absolute; left: 0; right: 0; top: 0; padding: calc(var(--safe-t) + 6px) calc(var(--safe-r) + 8px) 6px calc(var(--safe-l) + 8px);
+  display: flex; flex-direction: column; gap: 6px; background: linear-gradient(#000b, #0000); pointer-events: none !important; }
+.pk-bt-top > * { pointer-events: auto; }
+.pk-bt-row { display: flex; gap: 6px; align-items: center; }
+.pk-bt-chip { display: flex; align-items: center; gap: 4px; height: 34px; padding: 0 10px; border-radius: 17px; background: #1a0f06c0; border: 2px solid #8a5a2b;
+  color: #fff; font-weight: 900; font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pk-bt-chip img { width: 26px; height: 26px; margin-left: -6px; }
+.pk-bt-chip.lives { border-color: #e0503a; }
+.pk-bt-chip.lives b { color: #ff9a8a; }
+.pk-bt-title { flex: 1; min-width: 0; color: #fff4d0; font-weight: 900; font-size: 15px; text-shadow: 0 1px 2px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pk-bt-title small { display: block; font-size: 11px; color: var(--gold-1); }
+.pk-bt-bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px calc(var(--safe-r) + 6px) calc(var(--safe-b) + 8px) calc(var(--safe-l) + 6px);
+  background: linear-gradient(#0000, #000c 35%); display: flex; flex-direction: column; gap: 8px; align-items: stretch; pointer-events: none !important; }
+.pk-bt-bottom > * { pointer-events: auto; }
+.pk-tray { display: flex; gap: 6px; overflow-x: auto; padding: 2px; scrollbar-width: none; }
+.pk-tray::-webkit-scrollbar { display: none; }
+.pk-tray button { flex: 1 0 58px; min-width: 58px; max-width: 76px; height: 82px; border-radius: 12px; border: 3px solid var(--wood-edge); padding: 2px;
+  background: linear-gradient(#a8743e, var(--wood-2)); color: #fff4d0; font: inherit; font-size: 11px; font-weight: 900; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; box-shadow: 0 3px 0 var(--wood-edge); }
+.pk-tray button img { width: 48px; height: 46px; object-fit: contain; }
+.pk-tray button .c { display: flex; align-items: center; gap: 1px; color: var(--gold-1); }
+.pk-tray button .c img { width: 14px; height: 14px; }
+.pk-tray button.on { border-color: var(--gold-1); background: linear-gradient(#d8a050, #8a5a2b); transform: translateY(-3px); }
+.pk-tray button.dim { filter: grayscale(.8) brightness(.8); }
+.pk-tray button.hidden { display: none; }
+.pk-bt-actions { display: flex; gap: 8px; justify-content: center; }
+.pk-bt-actions .pk-btn { flex: 1; max-width: 260px; }
+.pk-bt-hint { text-align: center; color: #fff4d0; font-size: 12px; font-weight: 700; text-shadow: 0 1px 2px #000; min-height: 16px; }
+.pk-bt-sel { background: linear-gradient(var(--parch-1), var(--parch-2)); border: 3px solid var(--wood-edge); border-radius: 14px; padding: 8px 10px; color: var(--ink); }
+.pk-bt-sel .t { font-weight: 900; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+.pk-bt-sel .st { font-size: 12px; color: var(--ink-soft); margin: 4px 0 6px; display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.pk-bt-sel .row { display: flex; gap: 8px; }
+.pk-bt-sel .row .pk-btn { flex: 1; font-size: 14px; padding: 6px; }
+.pk-stars { display: flex; gap: 6px; justify-content: center; font-size: 40px; line-height: 1; margin: 4px 0 8px; }
+.pk-stars span { color: #6b5a40; text-shadow: 0 2px 0 #2e1b0b; }
+.pk-stars span.on { color: #ffd84a; animation: pk-pop .4s cubic-bezier(.2,1.6,.5,1) both; }
+.pk-stars span.on:nth-child(2) { animation-delay: .15s; } .pk-stars span.on:nth-child(3) { animation-delay: .3s; }
+.pk-enemy-thumb { width: 44px; height: 54px; background-repeat: no-repeat; background-position: 0 0; display: inline-block; vertical-align: bottom; }
+.pk-enemy-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.pk-enemy-list > div { text-align: center; font-size: 11px; width: 60px; }
+.pk-node-info .row2 { display: flex; gap: 6px; flex-wrap: wrap; }

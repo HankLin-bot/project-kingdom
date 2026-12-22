@@ -1,0 +1,109 @@
+{
+ "id": "L3",
+ "name": "军阀先锋",
+ "map": "plains",
+ "hp_mult": 1.15,
+ "start_gold": 360,
+ "lives": 20,
+ "town_level": 1,
+ "waves": [
+  {
+   "groups": [
+    {
+     "enemy": "footman",
+     "count": 10,
+     "interval": 1.1,
+     "delay": 0,
+     "path": 0
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "brute",
+     "count": 2,
+     "interval": 4.0,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "footman",
+     "count": 8,
+     "interval": 1.0,
+     "delay": 2,
+     "path": 0
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "archer",
+     "count": 6,
+     "interval": 1.2,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "runner",
+     "count": 8,
+     "interval": 0.8,
+     "delay": 4,
+     "path": 0
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "footman",
+     "count": 12,
+     "interval": 0.9,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "brute",
+     "count": 3,
+     "interval": 3.0,
+     "delay": 6,
+     "path": 0
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "boss",
+     "count": 1,
+     "interval": 1,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "footman",
+     "count": 8,
+     "interval": 1.5,
+     "delay": 4,
+     "path": 0
+    }
+   ]
+  }
+ ],
+ "boss_hp_mult": 0.45,
+ "first": {
+  "gold": 400,
+  "wood": 300,
+  "stone": 200,
+  "iron": 50,
+  "gem": 10
+ },
+ "repeat": {
+  "gold": 120,
+  "wood": 90,
+  "stone": 60
+ },
+ "index": 3,
+ "prev": "L2"
+}

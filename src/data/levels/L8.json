@@ -1,0 +1,134 @@
+{
+ "id": "L8",
+ "name": "峡谷入口",
+ "map": "canyon",
+ "hp_mult": 1.65,
+ "start_gold": 660,
+ "lives": 20,
+ "town_level": 3,
+ "waves": [
+  {
+   "groups": [
+    {
+     "enemy": "footman",
+     "count": 12,
+     "interval": 0.9,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "footman",
+     "count": 12,
+     "interval": 0.9,
+     "delay": 0,
+     "path": 1
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "archer",
+     "count": 10,
+     "interval": 1.0,
+     "delay": 0,
+     "path": 1
+    },
+    {
+     "enemy": "brute",
+     "count": 3,
+     "interval": 3.0,
+     "delay": 2,
+     "path": 0
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "elite",
+     "count": 5,
+     "interval": 1.8,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "runner",
+     "count": 12,
+     "interval": 0.5,
+     "delay": 2,
+     "path": 1
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "brute",
+     "count": 6,
+     "interval": 2.0,
+     "delay": 0,
+     "path": 1
+    },
+    {
+     "enemy": "archer",
+     "count": 8,
+     "interval": 1.0,
+     "delay": 0,
+     "path": 0
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "runner",
+     "count": 20,
+     "interval": 0.4,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "elite",
+     "count": 4,
+     "interval": 2.0,
+     "delay": 2,
+     "path": 1
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "brute",
+     "count": 6,
+     "interval": 1.8,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "elite",
+     "count": 6,
+     "interval": 1.8,
+     "delay": 0,
+     "path": 1
+    }
+   ]
+  }
+ ],
+ "first": {
+  "gold": 750,
+  "wood": 650,
+  "stone": 500,
+  "iron": 180,
+  "gem": 20
+ },
+ "repeat": {
+  "gold": 225,
+  "wood": 195,
+  "stone": 150,
+  "iron": 55
+ },
+ "index": 8,
+ "prev": "L7"
+}

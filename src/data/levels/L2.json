@@ -1,0 +1,82 @@
+{
+ "id": "L2",
+ "name": "麦田守卫",
+ "map": "plains",
+ "hp_mult": 1.05,
+ "start_gold": 300,
+ "lives": 20,
+ "town_level": 1,
+ "waves": [
+  {
+   "groups": [
+    {
+     "enemy": "footman",
+     "count": 8,
+     "interval": 1.3,
+     "delay": 0,
+     "path": 0
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "archer",
+     "count": 4,
+     "interval": 1.6,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "footman",
+     "count": 6,
+     "interval": 1.2,
+     "delay": 3,
+     "path": 0
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "runner",
+     "count": 8,
+     "interval": 0.8,
+     "delay": 0,
+     "path": 0
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "footman",
+     "count": 10,
+     "interval": 1.0,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "archer",
+     "count": 5,
+     "interval": 1.4,
+     "delay": 5,
+     "path": 0
+    }
+   ]
+  }
+ ],
+ "first": {
+  "gold": 250,
+  "wood": 250,
+  "stone": 150,
+  "gem": 5
+ },
+ "repeat": {
+  "gold": 75,
+  "wood": 75,
+  "stone": 45
+ },
+ "index": 2,
+ "prev": "L1"
+}

@@ -1,0 +1,71 @@
+{
+ "id": "L1",
+ "name": "边境哨所",
+ "map": "plains",
+ "hp_mult": 1.0,
+ "start_gold": 260,
+ "lives": 20,
+ "town_level": 1,
+ "waves": [
+  {
+   "groups": [
+    {
+     "enemy": "footman",
+     "count": 6,
+     "interval": 1.6,
+     "delay": 0,
+     "path": 0
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "footman",
+     "count": 8,
+     "interval": 1.3,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "runner",
+     "count": 3,
+     "interval": 1.0,
+     "delay": 6,
+     "path": 0
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "footman",
+     "count": 10,
+     "interval": 1.1,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "runner",
+     "count": 5,
+     "interval": 0.9,
+     "delay": 4,
+     "path": 0
+    }
+   ]
+  }
+ ],
+ "first": {
+  "gold": 200,
+  "wood": 200,
+  "stone": 100,
+  "gem": 5
+ },
+ "repeat": {
+  "gold": 60,
+  "wood": 60,
+  "stone": 30
+ },
+ "index": 1,
+ "prev": null
+}

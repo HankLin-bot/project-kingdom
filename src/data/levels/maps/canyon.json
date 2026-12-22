@@ -1,0 +1,386 @@
+{
+ "id": "canyon",
+ "name": "赤岩峡谷",
+ "theme": "canyon",
+ "cols": 30,
+ "rows": 30,
+ "terrain": [
+  "::R==:XXXXXXXXXXXXXXXXXXXXXXXX",
+  "::::=::XXXXXXXXXXXXXXXXXXXXXXX",
+  "::R:=:::XXXXXXXXXXXXXXXXXXXXXX",
+  "=:::====:XXXXXXXXXXXXXXXXXXXXX",
+  "=========:XXXXXXXXXXXXXXXXXXXX",
+  ":::==:::==:XXXXXXXXXXXXXXXXXXX",
+  "X::==::::=::XXXXXXXXXXXXXXXXXX",
+  "XX:==::R==:::XXXXXXXXXXXXXXXXX",
+  "XXX:==:======:XXXXXXXXXXXXXXXX",
+  "XXXX:======::::XXXXXXXXXXXXXXX",
+  "XXXXX:::==::::::XXXXXXXXXXXXXX",
+  "XXXXXX::=::::::R:XXXXXXXXXXXXX",
+  "XXXXXXX:==::::::::XXXXXXXXXXXX",
+  "XXXXXXXX:==:::::=::XXXXXXXXXXX",
+  "XXXXXXXXX:========::XXXXXXXXXX",
+  "XXXXXXXXXX::::::::=::XXXXXXXXX",
+  "XXXXXXXXXXX::::::::=::XXXXXXXX",
+  "XXXXXXXXXXXX:::::::=:::XXXXXXX",
+  "XXXXXXXXXXXXX::::::=::::XXXXXX",
+  "XXXXXXXXXXXXXX:::::=:::R:XXXXX",
+  "XXXXXXXXXXXXXXX::::=:::R::XXXX",
+  "XXXXXXXXXXXXXXXX:::=::::RR:XXX",
+  "XXXXXXXXXXXXXXXXX:::=:::::::XX",
+  "XXXXXXXXXXXXXXXXXX:::===:::::X",
+  "XXXXXXXXXXXXXXXXXXX::::==:::XX",
+  "XXXXXXXXXXXXXXXXXXXX:::::=:XXX",
+  "XXXXXXXXXXXXXXXXXXXXXRR:::XXXX",
+  "XXXXXXXXXXXXXXXXXXXXXX:::XXXXX",
+  "XXXXXXXXXXXXXXXXXXXXXXX:XXXXXX",
+  "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+ ],
+ "paths": [
+  [
+   [
+    -1.25,
+    2.25
+   ],
+   [
+    1.25,
+    4.75
+   ],
+   [
+    7.25,
+    3.75
+   ],
+   [
+    9.25,
+    5.75
+   ],
+   [
+    8.75,
+    12.25
+   ],
+   [
+    11.25,
+    14.75
+   ],
+   [
+    17.0,
+    14.0
+   ],
+   [
+    19.5,
+    16.5
+   ],
+   [
+    19.5,
+    21.5
+   ],
+   [
+    21.5,
+    23.5
+   ],
+   [
+    24.0,
+    24.0
+   ],
+   [
+    26.0,
+    26.0
+   ]
+  ],
+  [
+   [
+    2.25,
+    -1.25
+   ],
+   [
+    4.75,
+    1.25
+   ],
+   [
+    3.75,
+    7.25
+   ],
+   [
+    5.75,
+    9.25
+   ],
+   [
+    9.25,
+    5.75
+   ],
+   [
+    8.75,
+    12.25
+   ],
+   [
+    11.25,
+    14.75
+   ],
+   [
+    17.0,
+    14.0
+   ],
+   [
+    19.5,
+    16.5
+   ],
+   [
+    19.5,
+    21.5
+   ],
+   [
+    21.5,
+    23.5
+   ],
+   [
+    24.0,
+    24.0
+   ],
+   [
+    26.0,
+    26.0
+   ]
+  ]
+ ],
+ "spots": [
+  {
+   "id": "t0",
+   "col": 12,
+   "row": 15,
+   "kind": "tower"
+  },
+  {
+   "id": "t1",
+   "col": 5,
+   "row": 2,
+   "kind": "tower"
+  },
+  {
+   "id": "t2",
+   "col": 2,
+   "row": 5,
+   "kind": "tower"
+  },
+  {
+   "id": "t3",
+   "col": 13,
+   "row": 13,
+   "kind": "tower"
+  },
+  {
+   "id": "t4",
+   "col": 21,
+   "row": 24,
+   "kind": "tower"
+  },
+  {
+   "id": "t5",
+   "col": 20,
+   "row": 17,
+   "kind": "tower"
+  },
+  {
+   "id": "t6",
+   "col": 18,
+   "row": 21,
+   "kind": "tower"
+  },
+  {
+   "id": "t7",
+   "col": 18,
+   "row": 18,
+   "kind": "tower"
+  },
+  {
+   "id": "t8",
+   "col": 20,
+   "row": 20,
+   "kind": "tower"
+  },
+  {
+   "id": "t9",
+   "col": 4,
+   "row": 9,
+   "kind": "tower"
+  },
+  {
+   "id": "t10",
+   "col": 1,
+   "row": 3,
+   "kind": "tower"
+  },
+  {
+   "id": "t11",
+   "col": 7,
+   "row": 5,
+   "kind": "tower"
+  },
+  {
+   "id": "t12",
+   "col": 8,
+   "row": 3,
+   "kind": "tower"
+  },
+  {
+   "id": "t13",
+   "col": 3,
+   "row": 1,
+   "kind": "tower"
+  },
+  {
+   "id": "t14",
+   "col": 9,
+   "row": 14,
+   "kind": "tower"
+  },
+  {
+   "id": "t15",
+   "col": 10,
+   "row": 12,
+   "kind": "tower"
+  },
+  {
+   "id": "t16",
+   "col": 5,
+   "row": 7,
+   "kind": "tower"
+  },
+  {
+   "id": "t17",
+   "col": 22,
+   "row": 22,
+   "kind": "tower"
+  },
+  {
+   "id": "t18",
+   "col": 7,
+   "row": 12,
+   "kind": "tower"
+  },
+  {
+   "id": "t19",
+   "col": 13,
+   "row": 8,
+   "kind": "tower"
+  },
+  {
+   "id": "t20",
+   "col": 10,
+   "row": 5,
+   "kind": "tower"
+  },
+  {
+   "id": "t21",
+   "col": 15,
+   "row": 15,
+   "kind": "tower"
+  },
+  {
+   "id": "t22",
+   "col": 6,
+   "row": 10,
+   "kind": "tower"
+  },
+  {
+   "id": "t23",
+   "col": 11,
+   "row": 7,
+   "kind": "tower"
+  },
+  {
+   "id": "t24",
+   "col": 18,
+   "row": 13,
+   "kind": "tower"
+  },
+  {
+   "id": "t25",
+   "col": 17,
+   "row": 16,
+   "kind": "tower"
+  },
+  {
+   "id": "t26",
+   "col": 26,
+   "row": 24,
+   "kind": "tower"
+  },
+  {
+   "id": "t27",
+   "col": 23,
+   "row": 25,
+   "kind": "tower"
+  },
+  {
+   "id": "t28",
+   "col": 19,
+   "row": 23,
+   "kind": "tower"
+  },
+  {
+   "id": "t29",
+   "col": 16,
+   "row": 12,
+   "kind": "tower"
+  },
+  {
+   "id": "t30",
+   "col": 11,
+   "row": 10,
+   "kind": "tower"
+  },
+  {
+   "id": "p0",
+   "col": 9,
+   "row": 8,
+   "kind": "path",
+   "path": 0
+  },
+  {
+   "id": "p1",
+   "col": 11,
+   "row": 14,
+   "kind": "path",
+   "path": 0
+  },
+  {
+   "id": "p2",
+   "col": 18,
+   "row": 15,
+   "kind": "path",
+   "path": 0
+  },
+  {
+   "id": "p3",
+   "col": 19,
+   "row": 21,
+   "kind": "path",
+   "path": 0
+  },
+  {
+   "id": "p4",
+   "col": 4,
+   "row": 4,
+   "kind": "path",
+   "path": 1
+  },
+  {
+   "id": "p5",
+   "col": 3,
+   "row": 7,
+   "kind": "path",
+   "path": 1
+  },
+  {
+   "id": "p6",
+   "col": 5,
+   "row": 9,
+   "kind": "path",
+   "path": 1
+  }
+ ],
+ "gate": [
+  26.0,
+  26.0
+ ]
+}

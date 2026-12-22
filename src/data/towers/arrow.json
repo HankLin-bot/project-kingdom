@@ -1,0 +1,30 @@
+{
+ "tower_id": "arrow",
+ "name": "箭塔",
+ "placement": "tower",
+ "damage_type": "physical",
+ "desc": "单体远程攻击，射速快",
+ "levels": [
+  {
+   "cost": 60,
+   "damage": 17,
+   "interval": 0.8,
+   "range": 3.2,
+   "hp": 310
+  },
+  {
+   "cost": 60,
+   "damage": 27,
+   "interval": 0.75,
+   "range": 3.4,
+   "hp": 420
+  },
+  {
+   "cost": 90,
+   "damage": 39,
+   "interval": 0.7,
+   "range": 3.7,
+   "hp": 560
+  }
+ ]
+}

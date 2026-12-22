@@ -1,0 +1,33 @@
+{
+ "tower_id": "cannon",
+ "name": "炮塔",
+ "placement": "tower",
+ "damage_type": "physical",
+ "desc": "范围伤害，适合对付成群的敌人",
+ "levels": [
+  {
+   "cost": 130,
+   "damage": 42,
+   "interval": 2.4,
+   "range": 3.0,
+   "splash": 1.1,
+   "hp": 360
+  },
+  {
+   "cost": 110,
+   "damage": 67,
+   "interval": 2.3,
+   "range": 3.2,
+   "splash": 1.25,
+   "hp": 480
+  },
+  {
+   "cost": 150,
+   "damage": 101,
+   "interval": 2.2,
+   "range": 3.4,
+   "splash": 1.4,
+   "hp": 630
+  }
+ ]
+}

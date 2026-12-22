@@ -1,0 +1,109 @@
+{
+ "id": "L5",
+ "name": "黑铁来袭",
+ "map": "forest",
+ "hp_mult": 1.35,
+ "start_gold": 480,
+ "lives": 20,
+ "town_level": 2,
+ "waves": [
+  {
+   "groups": [
+    {
+     "enemy": "footman",
+     "count": 12,
+     "interval": 1.0,
+     "delay": 0,
+     "path": 0
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "elite",
+     "count": 2,
+     "interval": 3.0,
+     "delay": 0,
+     "path": 1
+    },
+    {
+     "enemy": "footman",
+     "count": 8,
+     "interval": 1.0,
+     "delay": 2,
+     "path": 0
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "runner",
+     "count": 12,
+     "interval": 0.6,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "archer",
+     "count": 6,
+     "interval": 1.2,
+     "delay": 0,
+     "path": 1
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "elite",
+     "count": 4,
+     "interval": 2.5,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "brute",
+     "count": 2,
+     "interval": 3.5,
+     "delay": 3,
+     "path": 1
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "footman",
+     "count": 16,
+     "interval": 0.7,
+     "delay": 0,
+     "path": 1
+    },
+    {
+     "enemy": "elite",
+     "count": 3,
+     "interval": 2.5,
+     "delay": 6,
+     "path": 0
+    }
+   ]
+  }
+ ],
+ "first": {
+  "gold": 500,
+  "wood": 450,
+  "stone": 300,
+  "iron": 100,
+  "gem": 10
+ },
+ "repeat": {
+  "gold": 150,
+  "wood": 130,
+  "stone": 90,
+  "iron": 30
+ },
+ "index": 5,
+ "prev": "L4"
+}

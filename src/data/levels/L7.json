@@ -1,0 +1,142 @@
+{
+ "id": "L7",
+ "name": "森林之王",
+ "map": "forest",
+ "hp_mult": 1.55,
+ "start_gold": 600,
+ "lives": 20,
+ "town_level": 3,
+ "waves": [
+  {
+   "groups": [
+    {
+     "enemy": "footman",
+     "count": 14,
+     "interval": 0.9,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "archer",
+     "count": 6,
+     "interval": 1.2,
+     "delay": 0,
+     "path": 1
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "elite",
+     "count": 4,
+     "interval": 2.0,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "brute",
+     "count": 3,
+     "interval": 3.0,
+     "delay": 2,
+     "path": 1
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "runner",
+     "count": 16,
+     "interval": 0.5,
+     "delay": 0,
+     "path": 1
+    },
+    {
+     "enemy": "archer",
+     "count": 8,
+     "interval": 1.0,
+     "delay": 2,
+     "path": 0
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "brute",
+     "count": 5,
+     "interval": 2.2,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "elite",
+     "count": 4,
+     "interval": 2.2,
+     "delay": 2,
+     "path": 1
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "footman",
+     "count": 20,
+     "interval": 0.6,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "runner",
+     "count": 12,
+     "interval": 0.5,
+     "delay": 3,
+     "path": 1
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
+     "enemy": "boss",
+     "count": 1,
+     "interval": 1,
+     "delay": 0,
+     "path": 0
+    },
+    {
+     "enemy": "elite",
+     "count": 3,
+     "interval": 3.0,
+     "delay": 5,
+     "path": 1
+    },
+    {
+     "enemy": "footman",
+     "count": 10,
+     "interval": 1.2,
+     "delay": 6,
+     "path": 0
+    }
+   ]
+  }
+ ],
+ "boss_hp_mult": 0.75,
+ "first": {
+  "gold": 700,
+  "wood": 600,
+  "stone": 450,
+  "iron": 150,
+  "gem": 20
+ },
+ "repeat": {
+  "gold": 210,
+  "wood": 180,
+  "stone": 135,
+  "iron": 45
+ },
+ "index": 7,
+ "prev": "L6"
+}

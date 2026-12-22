@@ -1,0 +1,14 @@
+{
+ "enemy_id": "footman",
+ "name": "兽人步兵",
+ "ENEMY_TYPE": "normal",
+ "HP": 80,
+ "ATK": 8,
+ "DEF": 10,
+ "MOVE_SPEED": 1.0,
+ "ATTACK_RANGE": 0.6,
+ "ATTACK_SPEED": 1.0,
+ "REWARD": 8,
+ "lives": 1,
+ "desc": "最常见的敌人，数量多"
+}

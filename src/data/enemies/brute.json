@@ -1,0 +1,14 @@
+{
+ "enemy_id": "brute",
+ "name": "食人魔",
+ "ENEMY_TYPE": "heavy",
+ "HP": 320,
+ "ATK": 30,
+ "DEF": 40,
+ "MOVE_SPEED": 0.6,
+ "ATTACK_RANGE": 0.7,
+ "ATTACK_SPEED": 0.7,
+ "REWARD": 25,
+ "lives": 2,
+ "desc": "血厚、护甲高，适合用弩塔和魔法塔对付"
+}

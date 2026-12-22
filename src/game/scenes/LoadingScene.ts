@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { TILE_W, TILE_H } from '@/game/utils/IsoMath';
 import art from '@/data/art/manifest.json';
+import battleArt from '@/data/art/battle_manifest.json';
 
 const ICONS = ['res_wood', 'res_food', 'res_stone', 'res_iron', 'res_gold', 'res_gem',
   'nav_build', 'nav_hero', 'nav_world', 'nav_tech', 'nav_quest', 'nav_city', 'ui_gear', 'ui_gift', 'ui_people', 'ui_clock'];
@@ -27,6 +28,9 @@ export class LoadingScene extends Phaser.Scene {
     for (const k of Object.keys(art.overlays)) this.load.image(k, `assets/buildings/${k}.png`);
     for (const k of Object.keys(art.tiles)) this.load.image(k, `assets/maps/${k}.png`);
     for (const k of Object.keys(art.decor)) this.load.image(k, `assets/maps/${k}.png`);
+    for (const [k, v] of Object.entries(battleArt.enemies)) this.load.spritesheet(`enemy_${k}`, `assets/enemies/${k}.png`, { frameWidth: v.frameWidth, frameHeight: v.frameHeight });
+    for (const k of Object.keys(battleArt.towers)) this.load.image(k, `assets/towers/${k}.png`);
+    for (const k of Object.keys(battleArt.markers)) this.load.image(k, `assets/towers/${k}.png`);
   }
 
   create() {
@@ -39,7 +43,21 @@ export class LoadingScene extends Phaser.Scene {
       for (let r = 16; r > 0; r -= 2) g.fillStyle(0xffffff, 0.08).fillCircle(16, 16, r);
       g.generateTexture('puff', 32, 32); g.destroy();
     }
+    this.makeProjectiles();
     this.game.events.emit('loading.done');
+  }
+
+  /** 弹道贴图（程序生成） */
+  private makeProjectiles() {
+    const mk = (key: string, w: number, h: number, draw: (g: Phaser.GameObjects.Graphics) => void) => {
+      if (this.textures.exists(key)) return;
+      const g = this.make.graphics({ x: 0, y: 0 }, false);
+      draw(g); g.generateTexture(key, w, h); g.destroy();
+    };
+    mk('pj_arrow', 26, 6, (g) => { g.fillStyle(0x6b4220).fillRect(2, 2, 18, 2); g.fillStyle(0xd8dde4).fillTriangle(18, 0, 26, 3, 18, 6); g.fillStyle(0xf2ead0).fillTriangle(0, 0, 6, 3, 0, 6); });
+    mk('pj_bolt', 36, 8, (g) => { g.fillStyle(0x4a2d14).fillRect(2, 2, 26, 4); g.fillStyle(0xcfd4dc).fillTriangle(26, 0, 36, 4, 26, 8); g.fillStyle(0xc2433a).fillTriangle(0, 0, 8, 4, 0, 8); });
+    mk('pj_ball', 16, 16, (g) => { g.fillStyle(0x1a1a1e).fillCircle(8, 8, 7); g.fillStyle(0x6a6a74).fillCircle(5, 5, 2.5); });
+    mk('pj_magic', 28, 28, (g) => { for (let r = 14; r > 0; r -= 2) g.fillStyle(0xb890ff, 0.12).fillCircle(14, 14, r); g.fillStyle(0xffffff, 0.9).fillCircle(14, 14, 4); });
   }
 
   private makeTileTexture(key: string, fill: number, edge: number, alpha = 1) {

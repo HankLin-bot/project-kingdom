@@ -1,0 +1,323 @@
+{
+ "id": "forest",
+ "name": "暗影森林",
+ "theme": "forest",
+ "cols": 30,
+ "rows": 30,
+ "terrain": [
+  "...==.XXXXXXXXXXXXXXXXXXXXXXXX",
+  "....==.XXXXXXXXXXXXXXXXXXXXXXX",
+  ".....=..XXXXXXXXXXXXXXXXXXXXXX",
+  "=....=...XXXXXXXXXXXXXXXXXXXXX",
+  "==...=...fXXXXXXXXXXXXXXXXXXXX",
+  ".======..b.XXXXXXXXXXXXXXXXXXX",
+  "X....==....bXXXXXXXXXXXXXXXXXX",
+  "XXb....=.....XXXXXXXXXXXXXXXXX",
+  "XXX...T.==....XXXXXXXXXXXXXXXX",
+  "XXXX.....=====.XXXXXXXXXXXXXXX",
+  "XXXXX........==.XXXXXXXXXXXXXX",
+  "XXXXXXR.......==.XXXXXXXXXXXXX",
+  "XXXXXXX.b...T.R==.XXXXXXXXXXXX",
+  "XXXXXXXX....R...=..XXXXXXXXXXX",
+  "XXXXXXXXX..R....=...XXXXXXXXXX",
+  "XXXXXXXXXX......=....XXXXXXXXX",
+  "XXXXXXXXXXX...f.=.....XXXXXXXX",
+  "XXXXXXXXXXXX....==..b..XXXXXXX",
+  "XXXXXXXXXXXXX.R..=......XXXXXX",
+  "XXXXXXXXXXXXXX....=......XXXXX",
+  "XXXXXXXXXXXXXXX....==.....XXXX",
+  "XXXXXXXXXXXXXXXX....==.....XXX",
+  "XXXXXXXXXXXXXXXXX.....=...XXXX",
+  "XXXXXXXXXXXXXXXXXX.....=.XXXXX",
+  "XXXXXXXXXXXXXXXXXXX.....XXXXXX",
+  "XXXXXXXXXXXXXXXXXXXX...XXXXXXX",
+  "XXXXXXXXXXXXXXXXXXXXX.XXXXXXXX",
+  "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+  "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+  "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+ ],
+ "paths": [
+  [
+   [
+    -1.25,
+    2.25
+   ],
+   [
+    1.75,
+    5.25
+   ],
+   [
+    6.0,
+    6.0
+   ],
+   [
+    9.0,
+    9.0
+   ],
+   [
+    13.25,
+    9.75
+   ],
+   [
+    16.25,
+    12.75
+   ],
+   [
+    17.0,
+    18.0
+   ],
+   [
+    19.5,
+    20.5
+   ],
+   [
+    22.0,
+    22.0
+   ],
+   [
+    24.0,
+    24.0
+   ]
+  ],
+  [
+   [
+    2.25,
+    -1.25
+   ],
+   [
+    5.25,
+    1.75
+   ],
+   [
+    6.0,
+    6.0
+   ],
+   [
+    9.0,
+    9.0
+   ],
+   [
+    13.25,
+    9.75
+   ],
+   [
+    16.25,
+    12.75
+   ],
+   [
+    17.0,
+    18.0
+   ],
+   [
+    19.5,
+    20.5
+   ],
+   [
+    22.0,
+    22.0
+   ],
+   [
+    24.0,
+    24.0
+   ]
+  ]
+ ],
+ "spots": [
+  {
+   "id": "t0",
+   "col": 3,
+   "row": 6,
+   "kind": "tower"
+  },
+  {
+   "id": "t1",
+   "col": 6,
+   "row": 3,
+   "kind": "tower"
+  },
+  {
+   "id": "t2",
+   "col": 11,
+   "row": 8,
+   "kind": "tower"
+  },
+  {
+   "id": "t3",
+   "col": 15,
+   "row": 14,
+   "kind": "tower"
+  },
+  {
+   "id": "t4",
+   "col": 21,
+   "row": 20,
+   "kind": "tower"
+  },
+  {
+   "id": "t5",
+   "col": 1,
+   "row": 3,
+   "kind": "tower"
+  },
+  {
+   "id": "t6",
+   "col": 2,
+   "row": 0,
+   "kind": "tower"
+  },
+  {
+   "id": "t7",
+   "col": 15,
+   "row": 10,
+   "kind": "tower"
+  },
+  {
+   "id": "t8",
+   "col": 13,
+   "row": 11,
+   "kind": "tower"
+  },
+  {
+   "id": "t9",
+   "col": 0,
+   "row": 5,
+   "kind": "tower"
+  },
+  {
+   "id": "t10",
+   "col": 5,
+   "row": 0,
+   "kind": "tower"
+  },
+  {
+   "id": "t11",
+   "col": 17,
+   "row": 13,
+   "kind": "tower"
+  },
+  {
+   "id": "t12",
+   "col": 20,
+   "row": 22,
+   "kind": "tower"
+  },
+  {
+   "id": "t13",
+   "col": 10,
+   "row": 10,
+   "kind": "tower"
+  },
+  {
+   "id": "t14",
+   "col": 4,
+   "row": 4,
+   "kind": "tower"
+  },
+  {
+   "id": "t15",
+   "col": 15,
+   "row": 17,
+   "kind": "tower"
+  },
+  {
+   "id": "t16",
+   "col": 17,
+   "row": 20,
+   "kind": "tower"
+  },
+  {
+   "id": "t17",
+   "col": 23,
+   "row": 21,
+   "kind": "tower"
+  },
+  {
+   "id": "t18",
+   "col": 7,
+   "row": 5,
+   "kind": "tower"
+  },
+  {
+   "id": "t19",
+   "col": 19,
+   "row": 18,
+   "kind": "tower"
+  },
+  {
+   "id": "t20",
+   "col": 7,
+   "row": 9,
+   "kind": "tower"
+  },
+  {
+   "id": "t21",
+   "col": 5,
+   "row": 7,
+   "kind": "tower"
+  },
+  {
+   "id": "t22",
+   "col": 9,
+   "row": 7,
+   "kind": "tower"
+  },
+  {
+   "id": "t23",
+   "col": 22,
+   "row": 24,
+   "kind": "tower"
+  },
+  {
+   "id": "t24",
+   "col": 18,
+   "row": 16,
+   "kind": "tower"
+  },
+  {
+   "id": "p0",
+   "col": 8,
+   "row": 8,
+   "kind": "path",
+   "path": 0
+  },
+  {
+   "id": "p1",
+   "col": 13,
+   "row": 10,
+   "kind": "path",
+   "path": 0
+  },
+  {
+   "id": "p2",
+   "col": 16,
+   "row": 15,
+   "kind": "path",
+   "path": 0
+  },
+  {
+   "id": "p3",
+   "col": 18,
+   "row": 19,
+   "kind": "path",
+   "path": 0
+  },
+  {
+   "id": "p4",
+   "col": 4,
+   "row": 0,
+   "kind": "path",
+   "path": 1
+  },
+  {
+   "id": "p5",
+   "col": 5,
+   "row": 3,
+   "kind": "path",
+   "path": 1
+  }
+ ],
+ "gate": [
+  24.0,
+  24.0
+ ]
+}
