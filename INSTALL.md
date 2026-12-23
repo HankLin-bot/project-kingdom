@@ -5,7 +5,7 @@
 | 方式 | 适合 | 地址 |
 |---|---|---|
 | Android APK | 安卓手机长期游玩（推荐） | https://github.com/HankLin-bot/project-kingdom/releases/download/apk/project-kingdom.apk |
-| 网页版 / PWA | 任何手机浏览器，可添加到桌面 | https://hanklin-bot.github.io/project-kingdom/ （需先开启 GitHub Pages，见第 2 节） |
+| 网页版 / PWA | 任何手机浏览器，可添加到桌面 | https://hanklin-bot.github.io/project-kingdom/ |
 | 版本发布包 | APK、网页版压缩包、美术素材压缩包 | https://github.com/HankLin-bot/project-kingdom/releases |
 
 ---
@@ -36,9 +36,9 @@
 
 ## 2. 网页版与 PWA（添加到手机桌面）
 
-### 开启 GitHub Pages（只需一次）
+### 开启 GitHub Pages（本仓库已开启；自己 fork 的仓库需做一次）
 1. 电脑或手机浏览器打开 https://github.com/HankLin-bot/project-kingdom/settings/pages
-2. **Build and deployment → Source** 选择 **GitHub Actions**。
+2. **Build and deployment → Source** 选择 **GitHub Actions**（下面出现的 Jekyll / Static HTML 卡片不用管，本项目的构建流程会自己部署）。
 3. 到 **Actions** 页面重新运行最近一次 “Build Android APK”（或推送任意新提交）。完成后网页版发布在
    https://hanklin-bot.github.io/project-kingdom/
 

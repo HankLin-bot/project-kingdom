@@ -10,7 +10,7 @@
 | | 地址 |
 |---|---|
 | Android APK（推荐） | https://github.com/HankLin-bot/project-kingdom/releases/download/apk/project-kingdom.apk |
-| 网页版 / PWA | https://hanklin-bot.github.io/project-kingdom/ （需先开启 GitHub Pages，见 `INSTALL.md`） |
+| 网页版 / PWA | https://hanklin-bot.github.io/project-kingdom/ |
 | 版本发布（APK、网页版、美术素材压缩包） | https://github.com/HankLin-bot/project-kingdom/releases |
 
 安装、更新、存档迁移、网页部署与从源码构建：**`INSTALL.md`**。
