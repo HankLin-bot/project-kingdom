@@ -57,7 +57,9 @@ jobs:
         run: |
           APK=android/app/build/outputs/apk/release/app-release.apk
           ls -la $APK
-          keytool -printcert -jarfile $APK | grep -E "SHA256|Owner"
+          # 新版 APK 使用 v2/v3 签名，keytool 读不出来，用 SDK 自带的 apksigner 校验并打印证书
+          SIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$SIGNER" verify --verbose --print-certs "$APK" | grep -E "Verified using|certificate SHA-256|certificate DN"
       - uses: actions/upload-artifact@v4
         with:
           name: project-kingdom-apk
