@@ -9,6 +9,7 @@ import type { PlatformAdapter } from '@/platform/PlatformAdapter';
 import { allBuildingDefs as buildings } from '@/game/config/buildingData';
 
 const fakePlatform: PlatformAdapter = {
+  vibrate: () => {},
   platform: 'web', init: async () => {}, createStorage: async () => new MemoryStorageAdapter(),
   onPause: () => {}, onResume: () => {}, exportFile: async () => {}, exitApp: async () => {},
 };

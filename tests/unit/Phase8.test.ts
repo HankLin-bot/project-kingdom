@@ -5,6 +5,7 @@ import { createNewGameState } from '@/game/config/GameState';
 import { decodeSave } from '@/storage/SaveMigration';
 import { initResolution, RES, textRes } from '@/game/utils/Resolution';
 import { AudioManager } from '@/game/audio/AudioManager';
+import { vibratePattern, type PlatformAdapter } from '@/platform/PlatformAdapter';
 
 describe('自动备份', () => {
   it('间隔不足不重复备份；最多保留 3 份；可读出并校验', async () => {
@@ -70,5 +71,23 @@ describe('音效', () => {
     expect(a.currentMusic).toBe('music_city');
     a.setMusic('music_battle');
     expect(a.currentMusic).toBe('music_battle');
+  });
+});
+
+describe('震动', () => {
+  it('震动交给平台层；节奏 [震, 停, 震] 依次执行；设置关闭后不震', async () => {
+    const calls: Array<[number, number]> = [];
+    const t0 = Date.now();
+    const p = { vibrate: (ms: number) => calls.push([ms, Date.now() - t0]) } as unknown as PlatformAdapter;
+    const settings = { sfx: true, music: true, vibrate: true };
+    const a = new AudioManager({ cache: {}, sound: {}, scene: { getScenes: () => [] } } as any, settings);
+    a.vibrator = (pat) => vibratePattern(p, pat);
+    a.vibrate([30, 60, 30]);
+    await new Promise((r) => setTimeout(r, 150));
+    expect(calls.map((c) => c[0])).toEqual([30, 30]);
+    expect(calls[1][1]).toBeGreaterThanOrEqual(80);
+    settings.vibrate = false;
+    a.vibrate(40);
+    expect(calls).toHaveLength(2);
   });
 });

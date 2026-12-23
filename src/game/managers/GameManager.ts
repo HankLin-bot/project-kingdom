@@ -21,11 +21,13 @@ export interface Settings {
   quality: 'high' | 'saver';
   /** 显示帧率 */
   showFps: boolean;
+  /** 高刷新率：不限制帧率（120Hz 屏幕上为 120 帧，更耗电）；关闭时最高 60 帧。重启后生效 */
+  highFps: boolean;
   /** 震动反馈 */
   vibrate: boolean;
 }
 const SETTINGS_KEY = 'settings';
-const DEFAULT_SETTINGS: Settings = { sfx: true, music: true, quality: 'high', showFps: false, vibrate: true };
+const DEFAULT_SETTINGS: Settings = { sfx: true, music: true, quality: 'high', showFps: false, vibrate: true, highFps: false };
 export const AUTOSAVE_MS = 30_000;
 
 /**

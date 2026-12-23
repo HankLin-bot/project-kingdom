@@ -14,6 +14,15 @@ export interface PlatformAdapter {
   exportFile(filename: string, content: string): Promise<void>;
   /** 退出应用（仅 Android 有效） */
   exitApp(): Promise<void>;
+  /** 震动反馈（毫秒）。Android 用原生震动插件，网页用浏览器震动接口 */
+  vibrate(ms: number): void;
+}
+
+/** 按 [震, 停, 震, …] 的节奏调用单次震动 */
+export function vibratePattern(p: PlatformAdapter, pattern: number | number[]) {
+  const seq = Array.isArray(pattern) ? pattern : [pattern];
+  let t = 0;
+  seq.forEach((ms, i) => { if (i % 2 === 0) setTimeout(() => p.vibrate(ms), t); t += ms; });
 }
 
 export async function detectPlatform(): Promise<PlatformAdapter> {

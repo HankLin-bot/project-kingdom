@@ -51,4 +51,6 @@ export class WebAdapter implements PlatformAdapter {
   }
 
   async exitApp() { /* 网页无法自行关闭 */ }
+
+  vibrate(ms: number) { try { navigator.vibrate?.(ms); } catch { /* 不支持 */ } }
 }

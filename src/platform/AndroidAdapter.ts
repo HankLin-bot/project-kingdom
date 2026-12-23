@@ -50,6 +50,14 @@ export class AndroidAdapter implements PlatformAdapter {
     }
   }
 
+  vibrate(ms: number) {
+    // 原生震动：WebView 不支持浏览器的 navigator.vibrate
+    void import('@capacitor/haptics').then(({ Haptics, ImpactStyle }) => {
+      if (ms <= 25) return Haptics.impact({ style: ms <= 15 ? ImpactStyle.Light : ImpactStyle.Medium });
+      return Haptics.vibrate({ duration: ms });
+    }).catch(() => undefined);
+  }
+
   async exitApp() {
     const { App } = await import('@capacitor/app');
     await App.exitApp();

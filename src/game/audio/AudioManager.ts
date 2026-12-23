@@ -27,6 +27,11 @@ export class AudioManager {
   /** 播放统计（测试用） */
   readonly played: string[] = [];
 
+  /** 震动由平台层实现（main.ts 注入） */
+  vibrator: (pattern: number | number[]) => void = (p) => { try { navigator.vibrate?.(p); } catch { /* 不支持 */ } };
+  /** 震动统计（测试用） */
+  readonly vibrated: Array<number | number[]> = [];
+
   constructor(private game: Phaser.Game, private settings: AudioSettings, bus?: EventBus<GameEvents>) {
     bus?.on('settings.changed', ({ key }) => { if (key === 'music') this.applyMusic(); });
   }
@@ -76,7 +81,9 @@ export class AudioManager {
 
   vibrate(pattern: number | number[]) {
     if (!this.settings.vibrate) return;
-    try { navigator.vibrate?.(pattern); } catch { /* 不支持 */ }
+    this.vibrated.push(pattern);
+    if (this.vibrated.length > 20) this.vibrated.shift();
+    this.vibrator(pattern);
   }
 }
 

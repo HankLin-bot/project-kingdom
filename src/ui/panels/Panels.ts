@@ -42,6 +42,9 @@ export function openSettings(ui: UIManager, gm: GameManager, a: SettingsActions)
     h('div', { class: 'pk-row' },
       h('div', { class: 'grow' }, h('div', { class: 'label' }, '省电模式'), h('div', { class: 'sub' }, '降低分辨率并限制 30 帧，更省电、发热更少（重启游戏后生效）')),
       toggle(gm.settings.quality === 'saver', (v) => { void gm.setSetting('quality', v ? 'saver' : 'high'); ui.toast('重启游戏后生效', 'info'); }, 'pk-toggle-saver')),
+    h('div', { class: 'pk-row' },
+      h('div', { class: 'grow' }, h('div', { class: 'label' }, '高刷新率'), h('div', { class: 'sub' }, '不限制帧率（120Hz 屏幕可达 120 帧），画面更顺但更耗电；关闭时最高 60 帧（重启游戏后生效）')),
+      toggle(gm.settings.highFps, (v) => { void gm.setSetting('highFps', v); ui.toast('重启游戏后生效', 'info'); }, 'pk-toggle-highfps')),
     h('div', { class: 'pk-row' }, h('div', { class: 'grow label' }, '显示帧率'), toggle(gm.settings.showFps, (v) => gm.setSetting('showFps', v), 'pk-toggle-fps')),
 
     h('div', { class: 'pk-section' }, '存档'),

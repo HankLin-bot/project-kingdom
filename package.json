@@ -1,6 +1,6 @@
 {
   "name": "project-kingdom",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "private": true,
   "type": "module",
   "description": "Project Kingdom - 单机中世纪王国经营 + 塔防 (Phaser 3 + TypeScript + Capacitor)",
@@ -24,6 +24,7 @@
     "@capacitor/app": "9.0.2",
     "@capacitor/core": "9.2.0",
     "@capacitor/filesystem": "9.0.0",
+    "@capacitor/haptics": "9.0.0",
     "@capacitor/share": "9.0.2",
     "idb": "8.0.4",
     "phaser": "3.90.0"

@@ -34,19 +34,25 @@ test('音效与音乐：真实操作触发音效、切换场景换音乐、设�
   expect((await played(page)).length).toBe(n);
 });
 
-test('设置：帧率显示、省电模式（重启后画布为 1 倍分辨率）', async ({ page }) => {
+test('设置：帧率上限、震动、帧率显示、省电模式（重启后画布为 1 倍分辨率）', async ({ page }) => {
   await page.goto('/'); await waitTitle(page); await newGame(page, '省电');
   const w2 = await page.evaluate(() => (window as any).__PK_GAME__.scale.width);
   const css = await page.evaluate(() => window.innerWidth);
   expect(w2).toBe(css * 2); // Pixel 7 像素密度 2.625 → 2 倍
+  expect(await page.evaluate(() => (window as any).__PK_GAME__.loop.fpsLimit)).toBe(60); // 默认最高 60 帧
+  // 建筑完成时震动（交给平台层）
+  await page.evaluate(() => { const gm = (window as any).__PK_GM__; const f = gm.state.buildings.find((b: any) => b.buildingId === 'farm'); gm.state.resources.gem = 99; gm.state.buildings.find((b: any) => b.buildingId === 'castle').level = 3; gm.buildings.upgrade(f.instanceId); gm.buildings.speedUp(f.instanceId); });
+  await expect.poll(() => page.evaluate(() => (window as any).__PK_AUDIO__.vibrated.length)).toBeGreaterThan(0);
   await page.click('#pk-settings-btn');
   await page.click('#pk-toggle-fps');
   await expect(page.locator('#pk-fps')).toContainText('FPS', { timeout: 2000 });
+  await page.click('#pk-toggle-highfps');
   await page.click('#pk-toggle-saver');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(500);
   await page.reload(); await waitTitle(page);
   expect(await page.evaluate(() => (window as any).__PK_GAME__.scale.width)).toBe(css);
+  expect(await page.evaluate(() => (window as any).__PK_GAME__.loop.fpsLimit)).toBe(30); // 省电模式优先
   await page.click('#pk-continue'); await waitCity(page);
   // 1 倍分辨率下点击建筑仍然准确
   const castle = await page.evaluate(() => (window as any).__PK_GM__.state.buildings.find((b: any) => b.buildingId === 'castle'));
@@ -71,4 +77,11 @@ test('自动备份：立即备份 → 进度变化 → 从备份恢复', async (
   await waitCity(page);
   await expect(page.locator('#pk-hud-name')).toHaveText('备份');
   expect(await page.evaluate(() => Math.floor((window as any).__PK_GM__.state.resources.gold))).toBeGreaterThanOrEqual(777);
+});
+
+test('高刷新率：开启后重启不限帧率', async ({ page }) => {
+  await page.goto('/'); await waitTitle(page);
+  await page.evaluate(async () => { await (window as any).__PK_GM__.setSetting('highFps', true); });
+  await page.reload(); await waitTitle(page);
+  expect(await page.evaluate(() => (window as any).__PK_GAME__.loop.fpsLimit)).toBe(0);
 });

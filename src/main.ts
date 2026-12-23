@@ -11,6 +11,7 @@ import { HeroScene } from '@/game/scenes/HeroScene';
 import { App } from '@/ui/App';
 import { initResolution, RES, textRes } from '@/game/utils/Resolution';
 import { AudioManager, setAudio } from '@/game/audio/AudioManager';
+import { vibratePattern } from '@/platform/PlatformAdapter';
 
 // 文字默认按渲染倍率生成纹理，否则高分屏上发虚
 const origText = Phaser.GameObjects.GameObjectFactory.prototype.text;
@@ -36,7 +37,8 @@ async function start() {
     scale: { mode: Phaser.Scale.NONE, width: s0.w, height: s0.h, zoom: 1 / RES },
     render: { antialias: true, roundPixels: false, powerPreference: saver ? 'low-power' : 'high-performance' },
     input: { activePointers: 2 },
-    fps: { target: saver ? 30 : 60, min: 20, limit: saver ? 30 : 0 },
+    // 帧率上限：省电 30；默认 60（120Hz 屏幕上省一半电）；开启高刷新率时不限
+    fps: { target: saver ? 30 : 60, min: 20, limit: saver ? 30 : gm.settings.highFps ? 0 : 60 },
     scene: [BootScene, LoadingScene, TitleScene, MainCityScene, WorldMapScene, BattleScene, HeroScene],
   });
 
@@ -50,6 +52,7 @@ async function start() {
   window.visualViewport?.addEventListener('resize', onResize);
 
   const audioMgr = new AudioManager(game, gm.settings, gm.bus);
+  audioMgr.vibrator = (pattern) => vibratePattern(platform, pattern);
   setAudio(audioMgr);
   const app = new App(gm, game);
   game.events.once('loading.done', () => {
