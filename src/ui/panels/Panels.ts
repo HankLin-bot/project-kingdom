@@ -62,7 +62,7 @@ export function openSettings(ui: UIManager, gm: GameManager, a: SettingsActions)
     h('div', { class: 'pk-section' }, '其他'),
     h('div', { class: 'pk-row' }, h('div', { class: 'grow label' }, '返回开始画面'), button('返回', a.onTitle, { variant: 'wood', id: 'pk-to-title' })),
     h('div', { class: 'pk-row' }, h('div', { class: 'grow label' }, '开始新游戏'), button('新游戏', a.onNewGame, { variant: 'red', id: 'pk-settings-new' })),
-    h('div', { class: 'pk-row' }, h('div', { class: 'grow sub' }, `存储：${gm.storage.name} · 平台：${gm.platform.platform}`)),
+    h('div', { class: 'pk-row' }, h('div', { class: 'grow sub', id: 'pk-version' }, `版本 ${__APP_VERSION__} · 存储：${gm.storage.name} · 平台：${gm.platform.platform}`)),
   );
   ui.dialog({ title: '设置', body, id: 'pk-settings', onClose: off });
 }

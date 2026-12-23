@@ -1,14 +1,19 @@
-# 推送到 GitHub 后自动构建调试版 APK（无需本机安装 Android Studio）。
-# 构建完成后在 Actions → 本次运行 → Artifacts 中下载 project-kingdom-debug-apk。
+# 推送到 GitHub 后自动构建（无需本机安装 Android Studio）：
+# - 签名的正式版 APK → 固定下载地址 releases/download/apk/project-kingdom.apk
+# - 网页版（HTML5 / PWA）→ GitHub Pages（需在仓库 Settings → Pages 把 Source 设为 GitHub Actions，只需一次）
+# - 推送 v* 标签时额外创建版本发布：APK + 网页版压缩包 + 美术素材压缩包
 name: Build Android APK
 
 on:
   push:
     branches: [main]
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 jobs:
   apk:
@@ -34,21 +39,62 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npx cap sync android
-      - name: Gradle assembleDebug
+      - name: Gradle assembleRelease（签名正式版）
         working-directory: android
+        env:
+          PK_VERSION_CODE: ${{ github.run_number }}
+          # 可选：在仓库 Secrets 中配置自己的私有密钥（见 INSTALL.md），未配置时使用仓库内的固定密钥
+          PK_KEYSTORE_B64: ${{ secrets.PK_KEYSTORE_B64 }}
+          PK_KEYSTORE_PASSWORD: ${{ secrets.PK_KEYSTORE_PASSWORD }}
+          PK_KEY_ALIAS: ${{ secrets.PK_KEY_ALIAS }}
+          PK_KEY_PASSWORD: ${{ secrets.PK_KEY_PASSWORD }}
         # Maven 仓库偶尔限流（429），失败后等待再试
         run: |
+          if [ -n "$PK_KEYSTORE_B64" ]; then echo "$PK_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"; export PK_KEYSTORE="$RUNNER_TEMP/release.jks"; echo "使用私有签名密钥"; else unset PK_KEYSTORE_PASSWORD PK_KEY_ALIAS PK_KEY_PASSWORD; echo "使用仓库内固定签名密钥"; fi
           chmod +x gradlew
-          for i in 1 2 3; do ./gradlew assembleDebug --no-daemon && exit 0; echo "重试 $i"; sleep $((60*i)); done; exit 1
+          for i in 1 2 3; do ./gradlew assembleRelease --no-daemon && exit 0; echo "重试 $i"; sleep $((60*i)); done; exit 1
+      - name: 签名证书指纹
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          ls -la $APK
+          keytool -printcert -jarfile $APK | grep -E "SHA256|Owner"
       - uses: actions/upload-artifact@v4
         with:
-          name: project-kingdom-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: project-kingdom-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
       # 发布到固定下载地址：https://github.com/<用户>/<仓库>/releases/download/apk/project-kingdom.apk
       - name: Publish APK to release "apk"
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk project-kingdom.apk
-          gh release view apk >/dev/null 2>&1 || gh release create apk --title "最新测试版 APK" --notes "每次推送 main 分支自动更新。手机浏览器打开下载链接即可安装。" --prerelease
+          cp android/app/build/outputs/apk/release/app-release.apk project-kingdom.apk
+          gh release view apk >/dev/null 2>&1 || gh release create apk --title "最新版 APK" --notes "每次推送 main 分支自动更新。手机浏览器打开下载链接即可安装。" --prerelease
           gh release upload apk project-kingdom.apk --clobber
+      # 版本发布（推送 v* 标签时）
+      - name: Versioned release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=${GITHUB_REF_NAME}
+          cp project-kingdom.apk project-kingdom-$V.apk
+          (cd dist && zip -qr ../project-kingdom-web-$V.zip .)
+          zip -qr project-kingdom-art-$V.zip public/assets tools src/data
+          gh release create $V project-kingdom-$V.apk project-kingdom-web-$V.zip project-kingdom-art-$V.zip \
+            --title "王国物语 $V" --notes-file docs/RELEASE_NOTES.md || \
+          gh release upload $V project-kingdom-$V.apk project-kingdom-web-$V.zip project-kingdom-art-$V.zip --clobber
+
+  # 网页版部署到 GitHub Pages。仓库尚未开启 Pages 时这一步会失败，但不影响 APK。
+  pages:
+    needs: apk
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

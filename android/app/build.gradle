@@ -7,14 +7,18 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// 版本号：versionName 取 package.json；versionCode 取构建序号（GitHub Actions 的 run number），保证每次都能覆盖安装
+def pkgJson = new groovy.json.JsonSlurper().parse(file('../../package.json'))
+def ciVersionCode = (System.getenv('PK_VERSION_CODE') ?: '1') as Integer
+
 android {
     namespace = "com.projectkingdom.game"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.projectkingdom.game"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode ciVersionCode
+        versionName pkgJson.version
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,9 +26,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // 固定签名：所有版本使用同一把密钥，新版本可以直接覆盖安装（存档保留）。
+    // 可用环境变量 PK_KEYSTORE / PK_KEYSTORE_PASSWORD / PK_KEY_ALIAS / PK_KEY_PASSWORD 换成自己的私有密钥，说明见 INSTALL.md。
+    signingConfigs {
+        release {
+            storeFile file(System.getenv('PK_KEYSTORE') ?: '../keystore/project-kingdom.jks')
+            storePassword System.getenv('PK_KEYSTORE_PASSWORD') ?: 'kingdom-release'
+            keyAlias System.getenv('PK_KEY_ALIAS') ?: 'kingdom'
+            keyPassword System.getenv('PK_KEY_PASSWORD') ?: 'kingdom-release'
+        }
+    }
     buildTypes {
         release {
-            minifyEnabled true
+            signingConfig signingConfigs.release
+            // 游戏逻辑都在网页资源里，原生代码很少；不混淆，避免插件被误删
+            minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }

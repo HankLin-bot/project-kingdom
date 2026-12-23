@@ -10,6 +10,8 @@
 | vite-plugin-pwa | 2.0.0 | 支持 Vite 8，Workbox 7 |
 | Capacitor core/cli/android | 9.2.0 | 要求 Node ≥ 24；Android compileSdk/targetSdk 37，minSdk 26（Android 8.0+） |
 | @capacitor/app | 9.0.2 | 前后台、返回键 |
+| @capacitor/haptics | 9.0.0 | 原生震动（WebView 不支持 navigator.vibrate） |
+| @capacitor/filesystem、@capacitor/share | 9.0.0 / 9.0.2 | Android 导出存档（系统分享面板） |
 | @capacitor-community/sqlite | 9.0.0 | Android 存档 |
 | idb | 8.0.4 | IndexedDB 封装 |
 | Vitest | 5.1.2 | 单元 / 集成测试 |
@@ -35,7 +37,8 @@ src/ (TypeScript + Phaser，唯一一套游戏逻辑)
 | onPause/onResume | visibilitychange / pagehide | Capacitor App.appStateChange |
 | 返回键 | — | 转成 `pk:back` 窗口事件交给场景 |
 | Service Worker | 生产构建注册 | 不注册（资源已在 APK 内） |
-| exportFile | Blob 下载 | Phase 8 接入 Filesystem + Share |
+| exportFile | Blob 下载 | Filesystem 写入缓存目录 + Share 分享面板 |
+| vibrate | navigator.vibrate | @capacitor/haptics |
 
 `detectPlatform()` 用动态 import，Web 包不会执行 SQLite 插件代码。
 
@@ -101,6 +104,30 @@ SaveManager → StorageAdapter (IndexedDB / SQLite / Memory)
 自写 `src/sw.ts`（vite-plugin-pwa `injectManifest` 模式）：所有监听器同步注册；预缓存构建产物；导航回落到 index.html；
 新版本安装完成后进入 waiting，由游戏内弹窗确认后 `SKIP_WAITING` 接管；安装失败时旧版本继续工作。
 
-## 8. 性能策略（Phase 4/8 落实）
-对象池（敌人、子弹、特效）、纹理图集（每类一张 atlas，WebP）、世界地图按区块加载、后台 `game.loop.sleep()`、
-UI 尽量用 Phaser 对象，DOM 只用于少量弹窗。
+## 8. 渲染分辨率与性能（Phase 8）
+- 画布按设备像素比渲染（最高 2 倍），Phaser 缩放模式 NONE + `zoom = 1/RES`，窗口变化时手动 resize。
+  所有“屏幕像素”数值统一经 `src/game/utils/Resolution.ts` 换算：相机缩放 × RES、手势阈值 × RES、文字纹理分辨率 RES×1.5，
+  测试辅助返回的屏幕坐标 ÷ RES（CSS 像素）。全屏固定画面（开始、加载、英雄大厅）用相机放大 RES 倍，继续按 CSS 像素布局。
+- 帧率上限：默认 60（120Hz 屏幕省电），“高刷新率”不限，“省电模式”1 倍分辨率 + 30 帧。
+- 战斗对象池（敌人、弹道、特效、士兵视图以模拟器状态为准同步回收）；DOM 只在事件触发时更新；后台 `game.loop.sleep()` + 声音暂停。
+- 素材总量约 3.5MB（PNG + OGG），未做图集 / WebP 转换：加载与内存都不是瓶颈（浸泡测试 25 轮内存稳定在 20–48MB）。
+- 实测每帧 JavaScript 耗时 1.4–3.6ms（`tests/e2e/perf.spec.ts`）。
+
+## 9. 游戏系统（Phase 3–7）
+| 模块 | 文件 | 说明 |
+|---|---|---|
+| 经济 | `systems/EconomySystem.ts`、`managers/{Resource,Population,Building,Time}Manager.ts` | 产量、居民、施工、离线分段推进（在完成/到达时间点切分） |
+| 塔防 | `battle/BattleSim.ts`（确定性，STEP 1/30，种子随机） | 敌人、防御塔、英雄、士兵、技能；`AutoPlayer` 平衡测试 |
+| 英雄 | `heroes/`、`managers/HeroManager.ts` | 属性公式、招募、训练、升星、技能、装备 |
+| 科技 | `tech/`、`managers/TechManager.ts` | 效果统一出口 `tech/effects.ts`，经济/建筑/战斗/军队只读这里 |
+| 军事 | `military/`、`managers/MilitaryManager.ts` | 训练、容量、编组、伤兵、战斗力 |
+| 世界 | `world/`、`managers/WorldManager.ts` | 区域、据点、行军、野外战斗（种子可复现）、战报 |
+| 任务 | `quests/`、`managers/QuestManager.ts` | 订阅事件累计计数器 + 读取状态；主线/支线/每日/成就 |
+| 声音 | `audio/AudioManager.ts` | Phaser WebAudio，音效限频，音乐淡入淡出 |
+
+存档版本：v1（Phase 0）→ v7（Phase 7），每次升级都有 `SaveMigration` 迁移与单元测试。
+
+## 10. 构建与发布（Phase 9）
+- GitHub Actions：测试 → 构建 → `cap sync` → `assembleRelease`（固定密钥签名，versionCode = 构建序号）→ 发布到固定下载地址；
+  网页版部署到 GitHub Pages；推送 `v*` 标签时创建版本发布（APK、网页版、美术素材压缩包）。
+- 签名密钥：`android/keystore/project-kingdom.jks`，可用 Secrets 换成私有密钥（见 `INSTALL.md`）。
